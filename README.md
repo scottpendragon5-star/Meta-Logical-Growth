@@ -1,0 +1,138 @@
+# Meta-Logical Growth Theory
+
+This repository contains a series of four working papers on *growth envelopes* and
+*optimal translation costs* of description systems for natural numbers, together with a
+Lean 4 formalization of parts of the series.
+
+A description system assigns values to strings. Its growth envelope $G(n)$ is the largest
+value describable within length $n$. The optimal translation cost $\tau(n)$ from one system to
+another is the worst-case length needed to redescribe, in the target system, a value that has
+a description of length $n$ in the source. The papers compare these invariants for machine
+systems with oracles (Paper I), set-theoretic definitions (Paper II), proofs in arithmetic
+(Paper III) and operations on oracles (Paper IV).
+
+## Status
+
+These are **working drafts**. They have not been peer-reviewed. Several sections, and the
+Lean development, were drafted with AI assistance, as each paper explains in its disclosure
+section. Results that are only proved on paper have not been checked by an independent
+expert. Each paper states which of its parts are machine-checked, and which sources were
+checked in the original and which only through secondary literature.
+
+## Papers
+
+| File | Title | Pages |
+|:--|:--|:--:|
+| [`paper1/paper1.pdf`](paper1/paper1.pdf) | Paper I: *Growth Envelopes and Optimal Translation Costs for Positive, Negative and Limit Descriptions of Integers* | 40 |
+| [`paper2/paper2.pdf`](paper2/paper2.pdf) | Paper II: *Definability Envelopes, Projective Complexity, and Forcing Absoluteness* | 19 |
+| [`paper3/paper3.pdf`](paper3/paper3.pdf) | Paper III: *Proof-Budget Growth Envelopes and Value-Preserving Translation under Reflection* | 26 |
+| [`paper4/paper4.pdf`](paper4/paper4.pdf) | Paper IV: *Meta-Operations on Oracles and the Observables That See Them* | 20 |
+
+**Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
+to $X$ and $X'$, max and min approximations, and co-singleton enumerations. It determines all
+twenty translation costs between them up to a constant input shift and identifies their
+Turing degrees. Some of these degrees depend on the universal machine. Paper I also treats the
+arithmetical hierarchy, the oracles needed to compute translation maps, and Busy Beaver
+functions relative to random and generic oracles. All lower bounds come from one abstract
+missing-value diagonalization principle.
+
+**Paper II** studies the envelope $R^{\mathrm{set}}_{\Sigma_1}$ of Lévy-$\Sigma_1$ definitions
+in set theory. The envelope is absolute between $V$, its inner models and its set-forcing
+extensions. It is linearly equivalent to the envelope of lightface $\Sigma^1_2$ singletons, and
+the sets computable from every upper bound are exactly the hyperarithmetic sets. One level up,
+the Lévy-$\Sigma_2$ envelope can be changed by ccc forcing.
+
+**Paper III** studies the proof-budget system $S^P_T$, in which a number is described by a
+bounded formula $\delta$ together with a $T$-proof of $\exists x\,\delta$. The value is the
+least witness, and the cost is the total length. Totality of the envelope is equivalent to
+uniform $\Sigma_1$ reflection, and the paper estimates the translation cost across the
+reflection boundary. For Peano arithmetic, with a concrete Hilbert calculus, the budget needed
+for values $\ge F_{\varepsilon_0}(n)$ is $\Theta(n^2)$, so
+$G^P_{\mathrm{PA}}\approx_{\mathrm{Lin}}F_{\varepsilon_0}(\lceil\sqrt n\,\rceil)$.
+
+**Paper IV** compares two observables of an oracle, the execution envelope
+$\mathrm{BB}^X$ and the semantic envelope of arithmetic with a predicate for $X$. It asks
+which meta-operations (the Turing jump and the $\omega$-jump) they can see. It characterizes
+the oracles invisible to each observable in terms of randomness, genericity and domination.
+
+Paper I is the base of the series. Papers II–IV use its definitions.
+
+### Building the papers
+
+Each paper is a single LaTeX file. Run `pdflatex` twice in the paper's directory, for example:
+
+```
+cd paper1
+pdflatex paper1.tex
+pdflatex paper1.tex
+```
+
+## Lean formalization
+
+### The `lean/` project
+
+The project uses Lean 4.35.0 and Mathlib v4.35.0. It contains no `sorry`.
+
+```
+cd lean
+lake exe cache get                      # optional: download prebuilt Mathlib
+lake build
+lake env lean MetaGrowth/Audit.lean     # prints the axioms used
+```
+
+The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
+
+| File | Contents |
+|:--|:--|
+| `MetaGrowth/Basic.lean` | Description systems, the envelope `G`, `Missing`, the optimal translation cost `tau`, input-shift equivalence. Paper I, Proposition 2.3 and the abstract diagonalization Theorem 2.4 (`diag_lower`, `diag_upper`, `diag_shiftEquiv`). The construction for (M1) and its inheritance by subsystems. |
+| `MetaGrowth/Corollaries.lean` | Abstract form of Paper I, Corollary 6.4: $\tau(n)\le a\log(G(n)+1)+b$. |
+| `MetaGrowth/PropF.lean` | Description systems built from description languages, and an oracle example with $G_A\approx_{+O(1)}G_\emptyset$ and $G_A\equiv_T A$. |
+| `MetaGrowth/Jump.lean` | Computing the halting problem from a pointwise upper bound of the time Busy Beaver function (unrelativized form of Paper I, Lemma 3.2(4)). The common lower cone lemma (Paper II, Lemma 1.2), allowing computable argument changes and finitely many exceptions. |
+| `MetaGrowth/Matrix.lean` | Paper I, Lemma 2.6: monotonicity of translation costs and envelopes, and infinitude of hard values. |
+| `MetaGrowth/Histories.lean` | The combinatorial core of Paper I, Lemma 4.6 (witness absorption). |
+| `MetaGrowth/MinToCo.lean` | Paper I, Theorem 3.14(2): machine dependence of $\tau_{\mathrm{Min}\to\mathrm{Co}}$, at the level of output sets. Computability and degree computations are not formalized. |
+| `MetaGrowth/Hardy.lean` | Paper III, Lemma B.1(a)–(h): fundamental sequences on Cantor normal forms, the relations $\preceq_n$ and $\lhd_n$, Hardy functions $\mathsf H_\alpha$ and $F_\alpha=\mathsf H_{\omega^\alpha}$. |
+| `MetaGrowth/OmegaCalc.lean` | Paper III, Lemmas B.2, B.3 and B.5–B.7: controlled infinitary derivations with the rules (Ax), (∧), (∨), (∀), (∃), (Cut) and (Grow); inversion, reduction, cut elimination, bounding, and the ordinal comparison used for Proposition 6.3. |
+| `MetaGrowth/PAEmbed.lean` | Paper III, Lemma B.4 and Proposition 6.3 for a concrete Hilbert calculus for PA: a proof of length $\le\ell$ of $\exists x\,\delta$ has a witness $\le F_{\varepsilon_0}(2\ell+12)$ (`PA_upper`). |
+| `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
+
+### Standalone files
+
+These two files import only the Lean standard library and are checked on their own:
+
+```
+lean +leanprover/lean4:v4.35.0 paper2/Q10Kernels.lean
+lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
+```
+
+| File | Contents |
+|:--|:--|
+| `paper2/Q10Kernels.lean` | The finite combinatorial steps of Paper II, Sections 8–11 (Remark 11.4): the König step, the slot lemma for an abstract machine, and the record values. |
+| `paper3/Q83Syntax.lean` | The syntactic part of Paper III, Appendix C: the truncation map commutes with substitution, preserves the axioms and rules, and its rank satisfies rank² ≤ 32 × number of nodes. |
+
+### Scope of the formalization
+
+Only the parts listed above are machine-checked. The following are proved on paper only:
+
+- The construction of the machine systems and the forbidding arguments of Paper I.
+- The arithmetization, and the relativized Busy Beaver lemmas.
+- The set theory of Paper II.
+- In Paper III: the transfer to other proof systems, the embedding with two parameters, and the quadratic construction.
+- Paper IV.
+
+The Lean definitions (for example the Hilbert calculus and its length measure in
+`PAEmbed.lean`) have been checked against the papers' conventions only by the authors.
+
+## License
+
+- The papers (the `.tex` and `.pdf` files in `paper1/`–`paper4/`) and this README are licensed
+  under the [Creative Commons Attribution 4.0 International License](LICENSE-CC-BY-4.0)
+  (CC BY 4.0).
+- The Lean code (`lean/`, `paper2/Q10Kernels.lean`, `paper3/Q83Syntax.lean`) is licensed under
+  the [Apache License, Version 2.0](LICENSE-APACHE).
+
+## Notes
+
+The disclosure sections of the papers mention unpublished AI-assisted research notes and
+internal reviews. They are not part of this repository. Every file that the papers cite by
+name (the Lean files above) is included.

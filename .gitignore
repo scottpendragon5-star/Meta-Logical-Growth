@@ -1,0 +1,22 @@
+# Lean build output and dependencies
+lean/.lake/
+.lake/
+
+# LaTeX intermediate files
+*.aux
+*.log
+*.out
+*.toc
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+paper1/build.txt
+
+# Research reports, reviews and research notes are not published
+meta_logical_growth_theory_v0.*
+paper1/Paper_I_Open_Problems_ja.md
+paper1/Q84_Busy_Beaver_Degrees.*
+paper2/Q10_Upper_Bounds_and_Recodings.*
+paper2/Q10_Proofs.*
+paper3/Intermediate_Costs.*
+paper3/Q83_Quadratic_Budgets.*

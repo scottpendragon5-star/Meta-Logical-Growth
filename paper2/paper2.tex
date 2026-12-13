@@ -1,0 +1,1394 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\Arith}{\mathrm{Arith}}
+\newcommand{\HYP}{\mathrm{HYP}}
+\newcommand{\Ocal}{\mathcal O}
+\newcommand{\pair}[1]{\langle #1\rangle}
+\newcommand{\shift}{\approx_{+O(1)}}
+\newcommand{\Tle}{\le_T}
+\newcommand{\Teq}{\equiv_T}
+\newcommand{\Rset}{R^{\mathrm{set}}}
+\newcommand{\code}[1]{\ulcorner #1\urcorner}
+\newcommand{\Tinc}{\mathrel{|_T}}
+
+\title[Definability envelopes and forcing]{Definability Envelopes, Projective Complexity,\\ and Forcing Absoluteness}
+\date{Working draft, revised 13 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+Let $\Rset_{\Sigma_1}(n)$ be one more than the largest natural number that is the unique
+solution of a Lévy-$\Sigma_1$ formula of the language of set theory of length at most $n$.
+We show that this envelope is absolute between $V$, its inner models and its set-forcing
+extensions. It is linearly equivalent to the envelope of lightface $\Sigma^1_2$ singleton
+definitions, via value-preserving translations of linear cost in both directions. It
+dominates every function with a lightface $\Sigma^1_2$ graph. The sets computable from
+\emph{every} pointwise upper bound of $\Rset_{\Sigma_1}$ are exactly the hyperarithmetic
+sets. More generally, for each finite $r$ the sets computable from the $r$th jump of every
+upper bound are exactly the sets hyperarithmetic in the $r$th iterated hyperjump, and the
+sets c.e.\ in it are exactly the $\Pi^1_1$ sets relative to that hyperjump. In particular
+Kleene's $\Ocal$ is c.e.\ in every upper bound. The optimal cost of translating Lévy-$\Sigma_1$ descriptions into arithmetic ones is
+equivalent to $\Rset_{\Sigma_1}$ up to a constant input shift. One level up the picture
+changes: there is a fixed budget $n_0$ such that the Lévy-$\Sigma_2$ envelope at $n_0$ can be
+made arbitrarily large by ccc forcing over a model of GCH. Neither $\Rset_{\Sigma_1}$ nor the
+translation cost is computable from any lightface $\Delta^1_2$ set, in particular from
+$\Ocal$. Whether $\Rset_{\Sigma_1}$ computes $\Ocal$ remains open, and growth alone does not
+decide it. Within a constant input shift of $\Rset_{\Sigma_1}$ there are upper bounds of a
+degree incomparable with $\Ocal$, and upper bounds of the degree of $\Sigma^1_2$ truth.
+Linear recodings of the formulas that change each length by at most one bit give envelopes
+and translation costs that independently take three different degrees. By contrast,
+the set of valid Lévy-$\Sigma_1$ descriptions is enumerable in $B$ exactly when $B$ computes
+$\Sigma^1_2$ truth.
+\end{abstract}
+
+\maketitle
+
+\begin{remark*}[Status of this draft]
+This is a working draft that accompanies Paper~I (\emph{Growth envelopes and optimal
+translation costs for positive, negative and limit descriptions of integers}), whose definitions we use. The arguments
+combine standard tools: Lévy's reflection $H_{\omega_1}\prec_{\Sigma_1}V$, Shoenfield
+absoluteness, Kleene's normal form, H-sets, Solovay's characterization of computably
+encodable sets, Cohen forcing, a Gandy--Kreisel--Tait preservation argument, the
+Novikov--Kondo--Addison basis theorem, Kleene--Brouwer orders, and Baire category for the
+Hechler topology. We do not claim novelty for any of these tools. The
+contribution is to calibrate them against the envelope invariants. None of the
+set-theoretic arguments has been formalized. Some finite combinatorial steps of Section~\ref{sec:recode} and of
+Lemma~\ref{lem:hyperce} are checked in Lean (Remark~\ref{rem:lean}).
+\end{remark*}
+
+\section{Background from Paper~I}\label{sec:background}
+
+We recall the abstract notions of Paper~I in a form that can be cited directly. A
+\emph{description system} $\mathcal S$ is a set of strings over a finite alphabet, each with a
+value in $\N$. $K_{\mathcal S}(m)$ is the length of a shortest string with value $m$
+($\infty$ if there is none), and only finitely many $m$ have $K_{\mathcal S}(m)\le n$. Put
+\begin{align*}
+ G_{\mathcal S}(n)&=1+\max(\{0\}\cup\{m:K_{\mathcal S}(m)\le n\}),\\
+ \tau_{\mathcal S_1\to\mathcal S_2}(n)&=\sup\{K_{\mathcal S_2}(m):K_{\mathcal S_1}(m)\le n\}\quad(\sup\emptyset=0).
+\end{align*}
+$\tau$ is the least cost of a value-preserving translation, computable or not. We write
+$f\shift g$ (\emph{input-shift equivalence}) if there is $c$ with $f(n)\le g(n+c)$ and
+$g(n)\le f(n+c)$ for all $n$. $f\approx_{\Lin}g$ means the same with $n+c$ replaced by
+$an+c$.
+
+\begin{theorem}[Missing-value diagonalization; Paper~I, Theorem~2.4]\label{thm:B}
+Let $\mu:\N\to\N$ and $c\in\N$ satisfy (M1) $K_{\mathcal S_2}(\mu(H))>H$ and (M2)
+$K_{\mathcal S_1}(\mu(H))\le K_{\mathcal S_1}(H)+c$ for all $H$. Then
+$\tau_{\mathcal S_1\to\mathcal S_2}(n+c)\ge G_{\mathcal S_1}(n)$ whenever
+$G_{\mathcal S_1}(n)\ge2$. Suppose moreover:
+\begin{enumerate}
+\item[(N)] $K_{\mathcal S_2}\le\nu$ for a nondecreasing $\nu$;
+\item[(L)] some $f$ satisfies $f>\nu$ and $K_{\mathcal S_1}(f(H))\le K_{\mathcal S_1}(H)+c'$;
+\item[(D)] some $m_0$ satisfies $K_{\mathcal S_1}(m_0)<\infty$ and $K_{\mathcal S_2}(m_0)\ge1$.
+\end{enumerate}
+Then $\tau_{\mathcal S_1\to\mathcal S_2}\shift G_{\mathcal S_1}$. (M1) holds for
+$\mu(H)=\min(\N\setminus V_H)$ whenever $V_H$ is a finite set containing every $m$ with
+$K_{\mathcal S_2}(m)\le H$.
+\end{theorem}
+
+This theorem is machine-checked in Lean~4 (Paper~I, Appendix~A). So is the following
+elementary fact, which we use in Section~\ref{sec:J}. For $f:\N\to\N$ let
+$\mathcal U(f)=\{g:\N\to\N:\forall n\ g(n)\ge f(n)\}$ and
+$\mathcal C(f)=\bigcap_{g\in\mathcal U(f)}\{B:B\Tle g\}$.
+
+\begin{lemma}[Lean: \texttt{cone\_mono\_of\_comp}, \texttt{cone\_eq\_of\_shiftEquiv}]\label{lem:cone}
+If $h$ is computable and $f(n)\le f'(h(n))$ for all but finitely many $n$, then
+$\mathcal C(f)\subseteq\mathcal C(f')$. Hence $f\shift f'$ implies
+$\mathcal C(f)=\mathcal C(f')$. The same holds for equivalence under computable argument
+transformations ($\approx_{\mathrm{Comp}}$ in Paper~I).
+\end{lemma}
+
+\begin{proof}
+If $g\in\mathcal U(f')$, then the function equal to $g(h(n))$ except at the finitely many
+exceptions, where it takes the value $f(n)$, lies in $\mathcal U(f)$. It is computable
+from $g$, using a finite table.
+\end{proof}
+
+\begin{remark}\label{rem:coneHYP}
+For \emph{every} $f:\N\to\N$ we have $\mathcal C(f)\subseteq\HYP$. Let $B\in\mathcal C(f)$,
+and let $X$ be infinite. Thin $X$ out to an infinite $Y\subseteq X$ whose increasing
+enumeration $p_Y$ satisfies $p_Y\ge f$. Then $B\Tle p_Y\Teq Y$. So $B$ is computably
+encodable, hence hyperarithmetic by Solovay's theorem \cite{Solovay}. Therefore, in
+Theorem~\ref{thm:E} below, the inclusion $\mathcal C(\Rset_{\Sigma_1})\subseteq\HYP$ is
+general. What is specific to the set-theoretic envelope is the converse, i.e.\ the uniform
+recovery of every $H_b$ from every upper bound. Theorem~\ref{thm:upperincl} gives a direct
+proof of the inclusion, which also covers finite jumps of the upper bounds.
+\end{remark}
+
+\section{Setting}\label{sec:setting}
+
+Formulas of the language $\{\in\}$ are written in negation normal form over a finite
+alphabet, with variables indexed in binary. \emph{Lévy-$\Delta_0$} formulas are those with
+only bounded quantifiers $\exists x\in y$, $\forall x\in y$. Lévy-$\Sigma_{k+1}$ and
+Lévy-$\Pi_{k+1}$ are rank classes, defined from Lévy-$\Delta_0$ exactly as in Paper~I.
+A \emph{description} is a formula $\varphi(x_0)$ with $x_0$ as its only free variable. It
+describes $m\in\omega$ (in a model $W$ of ZFC) if
+$W\models\forall x(\varphi(x)\leftrightarrow x=m)$, where $m$ is the von Neumann numeral.
+The resulting complexity and envelope are $K^W_{\Gamma}$ and $R^W_\Gamma$. We write
+$\Rset_{\Sigma_1}=R^V_{\text{Lévy-}\Sigma_1}$.
+
+\begin{convention}[Arithmetic inside set theory; numerals]\label{conv:numerals}
+Let $\mathrm{Ar}(w,P,T)$ be the Lévy-$\Delta_0$ formula saying that $w$ is the least
+nonzero limit ordinal and $P,T\subseteq w^3$ are the graphs of $+$ and $\times$ on $w$.
+Ordered triples are coded by Kuratowski pairs, and each check involves a fixed number of
+bounded quantifiers. Every arithmetic formula $\theta$ translates into a Lévy-$\Delta_0$
+formula $\theta^{w,P,T}$ by bounding all quantifiers by $w$ and replacing $+,\times$ by
+$P,T$. We use this only for \emph{fixed} formulas $\theta$, whose translations are fixed
+formulas. We make no claim that the length of $\theta^{w,P,T}$ is linear in $|\theta|$ for
+arbitrary $\theta$: compound terms need auxiliary variables. Where a linear bound for
+arbitrary arithmetic formulas is needed, we use the uniform Tarski satisfaction formula
+instead (Proposition~\ref{prop:abs}(2)).
+
+The pure language $\{\in\}$ has no terms, so numerals must be formulas. For a binary string
+$s=s_1\cdots s_r$ define $N_s(v_0)$ by Horner evaluation, alternating the two variables
+$v_0,v_1$:
+\[
+ N_\varepsilon(v_0):\equiv v_0=1,\qquad N_{s b}(v_0):\equiv\exists v_1\in w\,[N_s(v_1)\land v_0=2v_1+b]^{w,P,T},
+\]
+where $N_s(v_1)$ is $N_s$ with $v_0,v_1$ swapped and ``$v_0=2v_1+b$'' is a fixed
+formula in $P$. Since the recursion starts from the value $1$, $N_s$ defines the number
+whose binary expansion is $1s$, not the number with expansion $s$. For $m\ge1$ let
+$\mathrm{bin}^-(m)$ be the binary expansion of $m$ \emph{with its leading $1$ removed}, and
+put $\mathrm{Num}_m(x_0):\equiv N_{\mathrm{bin}^-(m)}(x_0)$. For $m=0$ put
+$\mathrm{Num}_0(x_0):\equiv\forall y\in x_0\,(y\ne y)$. Each $\mathrm{Num}_m$ is a
+Lévy-$\Delta_0$ formula in the parameters $w,P,T$ that defines $m$.
+Its length is $O(\log(m+2))$, since each bit adds a bounded number of symbols and
+only two variable names are used. Wherever a numeral for $m$ is needed we put
+$\exists w\,\exists P\,\exists T\,[\mathrm{Ar}(w,P,T)\land\cdots]$ around the formula,
+once, and use $\mathrm{Num}_m$ inside.
+\end{convention}
+
+\section{Absoluteness and arithmetic absorption}\label{sec:abs}
+
+\begin{proposition}\label{prop:abs}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item The relation ``$\varphi$ describes $m$'', for Lévy-$\Sigma_1$ formulas $\varphi$ and
+ $m\in\omega$, is the same in $V$, in every inner model $M\supseteq\mathrm{Ord}$ of ZFC, and in
+ every set-forcing extension $V[G]$. Hence $\Rset_{\Sigma_1}$ is the same function in all of
+ them.
+\item $R_{\Arith}(n)\le\Rset_{\Sigma_1}(an+b)$ for all $n$: arithmetic descriptions translate
+ into Lévy-$\Delta_1$ descriptions at linear cost.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) ``$\varphi$ describes $m$'' is the conjunction of the Lévy-$\Sigma_1$ sentence
+$\varphi(m)$ and the Lévy-$\Pi_1$ sentence $\forall x(\varphi(x)\to x=m)$, both with the
+parameter $m\in H_{\omega_1}$. By Lévy, $H_{\omega_1}\prec_{\Sigma_1}V$. A Lévy-$\Sigma_1$
+statement about $m$ is therefore equivalent to the existence of a countable transitive
+witness. That is a lightface $\Sigma^1_2$ statement about $m$, obtained by coding
+countable transitive sets by reals: the real must code a well-founded extensional relation
+($\Pi^1_1$) satisfying the arithmetized $\Delta_0$ matrix. For a fixed formula this matrix is
+arithmetical in the real, and no uniform satisfaction relation is needed. Shoenfield
+absoluteness compares two universes that share the ordinals, or at least contain
+$\omega_1$ of the larger one. It therefore applies to $V$ and an inner model
+$M\supseteq\mathrm{Ord}$, and to $V$ and $V[G]$, with $V[G]$ as the larger universe.
+
+(2) Truth of arithmetic formulas is Lévy-$\Delta_1$, uniformly, in the sense that it has a
+Lévy-$\Sigma_1$ form and a Lévy-$\Pi_1$ form that are equivalent in ZFC. Let
+$\mathrm{Tar}(w,P,T,S)$ be the Lévy-$\Delta_0$ formula saying that $S\subseteq w$ satisfies
+Tarski's clauses for $(w,0,1,P,T)$ on all (codes of) formulas and assignments. Such an $S$
+exists and is unique. So $\mathrm{True}(e,a)$ is expressed both by
+$\exists w,P,T,S[\mathrm{Ar}\land\mathrm{Tar}\land\pair{e,a}\in S]$ and by
+$\forall w,P,T,S[\mathrm{Ar}\land\mathrm{Tar}\to\pair{e,a}\in S]$.
+We do not expand an arithmetic formula $\theta$ into the relational language term by term.
+Compound terms would need auxiliary variables with binary indices, and linear length would
+not be automatic. Instead, an arithmetic description $\theta(x_0)$ becomes
+\[
+ \exists w,P,T,S,\varepsilon\,\bigl[\mathrm{Ar}\land\mathrm{Tar}\land
+ \mathrm{Num}_{\code\theta}(\varepsilon)\land x_0\in w\land\pair{\varepsilon,x_0}\in S\bigr],
+\]
+where $\pair{\varepsilon,x_0}\in S$ abbreviates the fixed formula saying that $S$ holds of
+the formula $\varepsilon$ under the assignment $x_0$. This is a fixed frame plus one
+numeral of length $O(\log(\code\theta+2))=O(|\theta|)$, and it defines the same number.
+\end{proof}
+
+\section{Projective calibration}\label{sec:proj}
+
+Let $R^{\mathrm{proj}}_{\Sigma^1_2}$ be the envelope of lightface $\Sigma^1_2$ formulas
+$\varphi(x_0)$ of second-order arithmetic with a number variable $x_0$, again over a finite
+alphabet and with Horner numerals.
+
+\begin{theorem}[Theorem D]\label{thm:D}
+There are value-preserving translations of linear cost in both directions between
+Lévy-$\Sigma_1$ descriptions and lightface $\Sigma^1_2$ descriptions. In particular
+$\Rset_{\Sigma_1}\approx_{\Lin}R^{\mathrm{proj}}_{\Sigma^1_2}$, and the two complexity
+functions are linearly related.
+\end{theorem}
+
+\begin{proof}
+Both directions use the same pattern. One fixed formula of the target class evaluates all
+formulas of the source class, and the code of the source formula is plugged in as a numeral.
+Codes of formulas of length $\ell$ are below $2^{O(\ell)}$, so the numerals have length
+$O(\ell)$.
+
+\emph{From Lévy-$\Sigma_1$ to $\Sigma^1_2$.} There is a fixed lightface $\Sigma^1_2$ formula
+$\mathrm{Sat}_1(e,x)$ that is equivalent, for $x\in\omega$, to ``the Lévy-$\Sigma_1$ formula
+with code $e$ holds of $x$''. Truth in a structure coded by a real is not, in general,
+expressible by finitely many arithmetic quantifiers uniformly in the formula code. So we
+quantify over the satisfaction relation as a second real:
+\[
+ \mathrm{Sat}_1(e,x):\equiv\exists Z\,\exists S\,\bigl[\mathrm{WF}(Z)\land\mathrm{Ext}(Z)\land
+ \mathrm{Om}(Z,x)\land\mathrm{Tarski}(Z,S)\land\pair{e,\underline x}\in S\bigr].
+\]
+Here $Z$ codes a binary relation $E_Z$ on $\omega$. $\mathrm{WF}(Z)$ says that $E_Z$ is
+well-founded, which is $\Pi^1_1$. $\mathrm{Ext}(Z)$ says that it is extensional. $\mathrm{Om}(Z,x)$
+says that the element $0$ of $\omega$ represents the ordinal $\omega$, and that a designated
+sequence of elements $r_0,r_1,\dots$ (coded in $Z$) satisfies: $r_0$ has no
+$E_Z$-predecessors, $r_{n+1}$ has exactly the $E_Z$-predecessors $r_0,\dots,r_n$, and the
+$E_Z$-predecessors of the element $0$ are exactly the $r_n$. In
+$\pair{e,\underline x}\in S$, the satisfaction relation is evaluated at the formula coded by
+$e$ under the assignment of the \emph{element} $r_x$ of the structure to its free
+variable. The external number $x$ only selects this element. $\mathrm{Tarski}(Z,S)$ says
+that $S$ satisfies Tarski's clauses for $(\omega,E_Z)$. Apart
+from $\mathrm{WF}$, all conditions are arithmetical in $Z,S$. So $\mathrm{Sat}_1$ is
+$\Sigma^1_2$.
+If $\mathrm{Sat}_1(e,x)$ holds, the Mostowski collapse of $(\omega,E_Z)$ is a transitive set
+in which $r_n$ collapses to $n$, by induction on $n$. Formulas of the rank class
+Lévy-$\Sigma_1$ are upward absolute from transitive sets to $V$, by induction on the
+formula: bounded quantifiers range over the same elements, and existential witnesses in
+the transitive set remain witnesses in $V$. So the formula holds of $x$ in $V$. Conversely,
+suppose the Lévy-$\Sigma_1$ formula $\varphi$ holds of $x$ in $V$. By the reflection theorem
+it holds of $x$ in some $(V_\alpha,\in)$ with $\omega\in V_\alpha$. Take a countable
+elementary substructure that contains $\omega$ and all natural numbers, and collapse it. The
+collapse is a countable transitive set containing $\omega$, isomorphic to the substructure,
+so $\varphi$ holds of $x$ there. Coding it by a real on $\omega$ yields $Z$ and its
+satisfaction relation $S$. This argument needs no prenex form. A prenex form
+$\exists y\,\delta$ with $\delta$ Lévy-$\Delta_0$ exists by Collection and can be computed
+effectively, but it is not needed here, and its length would not matter. The translation of $\varphi$ is $\mathrm{Sat}_1(t_{\code\varphi},x_0)$.
+
+\emph{From $\Sigma^1_2$ to Lévy-$\Sigma_1$.} Fix a universal lightface $\Sigma^1_2$ formula
+$\exists X\forall Y\,\theta(e,X,Y,x)$, with $\theta$ arithmetical. By Kleene's normal form,
+$\forall Y\,\theta$ is equivalent to the well-foundedness of a tree $T_{e,X,x}$ that is
+computable in $X$ uniformly in $e,x$; we write $\mathrm{Tr}_{e,X,x}$ for this tree, to
+keep it apart from the multiplication graph $T$. In ZFC, well-foundedness is equivalent to
+the existence of a rank function into the ordinals. Let $L(e,x_0)$ be the fixed formula
+\begin{multline*}
+ \exists w,P,T,X,\mathcal Y,\rho\ \bigl[\mathrm{Ar}\land x_0\in w\land X\subseteq w\land
+ \mathcal Y=\mathrm{Tr}_{e,X,x_0}\\ \land\rho:\mathcal Y\to\mathrm{Ord}\text{ strictly decreasing along extension}\bigr],
+\end{multline*}
+where ``$\mathcal Y=\mathrm{Tr}_{e,X,x_0}$'' is the Lévy-$\Delta_0$ translation of a fixed
+arithmetical condition, and the rank condition is Lévy-$\Delta_0$. For instance, ``$\rho$
+is a function on $\mathcal Y$'' says that every $\pi\in\rho$ is a Kuratowski pair
+$\{\{s\},\{s,\alpha\}\}$ with $s\in\mathcal Y$, reached by $\exists u\in\pi\,\exists s\in u$,
+and that each $s\in\mathcal Y$ has exactly one such pair. ``$\alpha$ is an ordinal'' says that
+$\alpha$ is transitive and linearly ordered by $\in$, and ``strictly decreasing'' says
+$\rho(t)\in\rho(s)$ whenever $t$ properly extends $s$; all quantifiers are bounded by
+$\rho$, $\mathcal Y$, their elements, or $w$. $L$ is Lévy-$\Sigma_1$ and
+equivalent to the universal formula for $x_0\in\omega$. The translation of $\psi$ is
+$\exists e\in w\,[\mathrm{Num}_{\code\psi}(e)\land L(e,x_0)]$, with the $\exists w,P,T$ of
+$L$ shared.
+
+Both translations preserve the set of solutions in $\omega$ and add no solutions outside
+$\omega$. So they map descriptions of $m$ to descriptions of $m$, at linear cost.
+\end{proof}
+
+\begin{theorem}\label{thm:domination}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $f:\omega\to\omega$ has a lightface $\Sigma^1_2$ graph, then there are $c_f,c$ with
+ $f(n)<\Rset_{\Sigma_1}(c_f+c\log_2(n+2))$ for all $n$.
+\item The graph of $\Rset_{\Sigma_1}$ is not $\Sigma^1_2$, and
+ $\Rset_{\Sigma_1}\Tle S$, where $S$ is the set of true Lévy-$\Sigma_1$ sentences with
+ natural number parameters ($S\Teq$ lightface $\Sigma^1_2$ truth).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Apply the second translation of Theorem~\ref{thm:D} to the $\Sigma^1_2$ definition
+of the graph with the numeral for $n$ substituted. (2) If the graph were $\Sigma^1_2$, (1)
+would give $\Rset(n)<\Rset(c+c'\log_2(n+2))\le\Rset(n)$ for large $n$. For the upper bound, note that a description must be a singleton among \emph{all} sets,
+not only among natural numbers. For each formula $\varphi$ of length $\le n$, $S$ first
+decides the Lévy-$\Sigma_1$ sentence $\exists m\in\omega\,\varphi(m)$. If it holds, $S$
+finds the least such $m$ by deciding $\varphi(m)$ for $m=0,1,\dots$. Then it decides the
+Lévy-$\Sigma_1$ sentence $\exists x\,(x\ne m\land\varphi(x))$, which excludes all other
+solutions, including those outside $\omega$. Both questions are Lévy-$\Sigma_1$ with
+natural-number parameters, so $S$ answers them.
+\end{proof}
+
+\section{The common information of all upper bounds}\label{sec:E}
+
+We use the following convention for H-sets. For $b$ in Kleene's $\Ocal$:
+$H_1=\emptyset$, $H_{2^a}=H_a'$, and $H_{3\cdot5^e}=\bigoplus_kH_{\varphi_e(k)}$. Every
+hyperarithmetic set is computable in some $H_b$, $b\in\Ocal$, and each $H_b$ is
+hyperarithmetic.
+
+\begin{lemma}[H-sets as Lévy-$\Sigma_1$ witnesses]\label{lem:Hset}
+There is a Lévy-$\Delta_0$ formula $\mathrm{HSys}(w,P,T,\mathcal H,b)$ with the following
+property. For $b\in\Ocal$, $\mathcal H$ satisfies it iff $\mathcal H$ is the function
+$a\mapsto H_a$ on the set $\mathrm{Dep}(b)$ of notations reachable from $b$ by the steps
+$2^a\to a$ and $3\cdot5^e\to\varphi_e(k)$. Such an $\mathcal H$ exists and is unique. For
+$b\notin\Ocal$ nothing is claimed.
+\end{lemma}
+
+\begin{proof}
+$\mathrm{Dep}(b)$ is defined in $(\omega,+,\times)$ by ``there is a finite path from $b$''
+(which is $\Sigma^0_1$). Its translation relative to $w,P,T$ is Lévy-$\Delta_0$, since all
+its quantifiers are bounded by $w$. $\mathrm{HSys}$ is the conjunction of the following
+clauses:
+\begin{enumerate}[label=\textup{(H\arabic*)}]
+\item $\mathcal H$ is a function, and for every $a\in w$: $a\in\mathrm{dom}(\mathcal H)$ iff
+ $a\in\mathrm{Dep}(b)$. Every element of $\mathrm{dom}(\mathcal H)$ lies in $w$.
+\item Every value $\mathcal H(a)$ is a subset of $w$.
+\item If $1\in\mathrm{dom}(\mathcal H)$, then $\mathcal H(1)=\emptyset$.
+\item (Jump) For each $2^a\in\mathrm{dom}(\mathcal H)$ and each $x\in w$: $x\in\mathcal H(2^a)$
+ iff some $s\in w$ codes a halting computation of $\Phi_x(x)$ whose oracle answers agree
+ with $\mathcal H(a)$. Such a computation is a finite object, coded by a natural number.
+\item (Join) For each $3\cdot5^e\in\mathrm{dom}(\mathcal H)$ and all $k,v\in w$:
+ $\pair{k,v}\in\mathcal H(3\cdot5^e)$ iff $v\in\mathcal H(\varphi_e(k))$, and every element of
+ $\mathcal H(3\cdot5^e)$ has this form. Here ``$\varphi_e(k)\simeq a$'' is the translation of a
+ $\Sigma^0_1$ formula.
+\end{enumerate}
+All quantifiers range over $w$, over $\mathrm{dom}(\mathcal H)$, or over the values of
+$\mathcal H$, so $\mathrm{HSys}$ is Lévy-$\Delta_0$. Explicitly, $\mathcal H$ is a set of
+Kuratowski pairs $\pi=\{\{a\},\{a,y\}\}$. ``$a\in\mathrm{dom}(\mathcal H)$'' is
+$\exists\pi\in\mathcal H\,\exists u\in\pi\,(a\in u\land\cdots)$, ``$\mathcal H(a)=y$'' is
+$\exists\pi\in\mathcal H\,(\pi=\{\{a\},\{a,y\}\})$ with $y$ bound by
+$\exists u\in\pi\,\exists y\in u$, and ``$x\in\mathcal H(a)$'' is
+$\exists\pi\in\mathcal H\,\exists u\in\pi\,\exists y\in u\,(\pi=\{\{a\},\{a,y\}\}\land
+x\in y)$. Each of these is a fixed Lévy-$\Delta_0$ formula. Existence and uniqueness for $b\in\Ocal$ follow by recursion and induction
+along the well-founded relation $\mathrm{Dep}$. This is the point of quantifying over the
+whole dependency system rather than over a single set $H_b$.
+\end{proof}
+
+For a set $X$, let $\BB^X_{\mathrm t}(n)$ be the largest running time of a halting
+computation $U^X(p)$, $|p|\le n$ (Paper~I, Convention~3.1).
+
+\begin{lemma}\label{lem:Hbound}
+There are constants $c,c',d$ such that for all $b\in\Ocal$ and all $n$:
+\[
+ \BB^{H_b}_{\mathrm t}(n)<\Rset_{\Sigma_1}\bigl(c+c'\log_2(b+2)+dn\bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For $|p|\le n$ consider the Lévy-$\Sigma_1$ formula
+\begin{multline*}
+ \exists w,P,T,\mathcal H,\beta,\pi\,\bigl[\mathrm{Ar}\land\mathrm{Num}_b(\beta)\land
+ \mathrm{Num}_{\code p}(\pi)\land\mathrm{HSys}(w,P,T,\mathcal H,\beta)\\
+ \land x_0=\text{the running time of }U^{\mathcal H(\beta)}(\pi)\bigr].
+\end{multline*}
+Here $x_0\in w$ is required. The last clause is Lévy-$\Delta_0$ in the parameters: it says
+that a halting computation with oracle $\mathcal H(\beta)$ exists in $w$ and has length
+$x_0$. The value $\mathcal H(\beta)$ is accessed by bounded quantification over the
+ordered pairs in the graph of $\mathcal H$ and over their components. For $b\in\Ocal$ it
+describes the running time whenever $U^{H_b}(p)$ halts. Its length is
+at most $c+c'\log_2(b+2)+d|p|$. The running time is \emph{not} the output of the
+computation. It is the number of steps of the relative machine $U^{H_b}$, where each oracle
+query counts as one step. The cost of computing the oracle answers is not counted.
+\end{proof}
+
+\begin{theorem}[Theorem E]\label{thm:E}
+Let $\mathcal U=\{g:\omega\to\omega:\forall n\ g(n)\ge\Rset_{\Sigma_1}(n)\}$. Then
+\[
+ \bigcap_{g\in\mathcal U}\{B\subseteq\omega:B\Tle g\}=\HYP.
+\]
+More precisely, there is a single Turing functional $\Psi$ with $\Psi^g(b,\cdot)=H_b$ for
+all $g\in\mathcal U$ and $b\in\Ocal$.
+\end{theorem}
+
+\begin{proof}
+\emph{$\HYP\subseteq$ the intersection.} Define $\Psi$ by the recursion theorem.
+\begin{itemize}
+\item $\Psi^g(1,x)=0$.
+\item $\Psi^g(2^a,x)$: run $\Phi_x(x)$ with oracle $\Psi^g(a,\cdot)$ for
+ $g(c+c'\log_2(a+2)+d(|x|+c''))$ steps, and answer whether it halted. Here $c''$
+ accounts for the prefix that turns ``$\Phi_x(x)$'' into a $U$-program.
+\item $\Psi^g(3\cdot5^e,\pair{k,v})=\Psi^g(\varphi_e(k),v)$.
+\end{itemize}
+Let $g\in\mathcal U$. By induction along $\mathrm{Dep}$, $\Psi^g(b,\cdot)=H_b$ for every
+$b\in\Ocal$. At successor steps, Lemma~\ref{lem:Hbound} and $g\ge\Rset_{\Sigma_1}$ show that the
+step bound exceeds the halting time of every halting computation in question. The
+inequality holds for all inputs, so there are no finite exceptions to patch, and the
+construction is uniform in $b$ and $g$.
+
+\emph{The intersection is contained in $\HYP$.} This holds for every function in place of
+$\Rset_{\Sigma_1}$ (Remark~\ref{rem:coneHYP}). The new content of the theorem is the
+first inclusion.
+\end{proof}
+
+\begin{corollary}\label{cor:E}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\Rset_{\Sigma_1}$ computes every hyperarithmetic set, uniformly in notations, and is
+ not itself hyperarithmetic.
+\item Some $g\in\mathcal U$ does not compute $\Ocal$. So $\Ocal\Tle\Rset_{\Sigma_1}$, if
+ true, cannot be proved from the growth rate of $\Rset_{\Sigma_1}$ alone. Such a proof would
+ have to use information in the exact values. Theorem~\ref{thm:N} finds such $g$ with
+ $g(n)\le\Rset_{\Sigma_1}(n+c)$ for all large $n$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Take $g=\Rset_{\Sigma_1}$ in Theorem~\ref{thm:E}. If $\Rset_{\Sigma_1}$ were
+hyperarithmetic, $\Rset_{\Sigma_1}+1$ would have a $\Delta^1_1$ graph, contradicting
+Theorem~\ref{thm:domination}(1). (2) $\Ocal$ is not hyperarithmetic.
+\end{proof}
+
+\section{Translation cost across the set-theoretic boundary}\label{sec:tau}
+
+\begin{theorem}\label{thm:settau}
+$\tau_{\text{Lévy-}\Sigma_1\to\Arith}\shift\Rset_{\Sigma_1}$. Moreover
+$\tau_{\text{Lévy-}\Sigma_1\to\Arith}$ computes every hyperarithmetic set, uniformly, and
+is computable from $S$.
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:B}. Let $V_H$ be the set of
+least solutions of arithmetic descriptions of length $\le H$, and $\mu(H)=\min(\omega\setminus V_H)$.
+(M1) holds by construction. For (M2), ``$y\in V_H$'' is Lévy-$\Delta_1$ by
+Proposition~\ref{prop:abs}(2): the Tarski satisfaction relation $S$ is unique and can be
+quantified existentially or universally. So the graph of $\mu$ has a fixed Lévy-$\Sigma_1$
+definition $\mathrm{Mu}(x_1,x_0)$. Lévy-$\Sigma_1$ is closed under $\exists$ and $\land$, so
+$\exists x_1[\exists x_0(x_0=x_1\land\psi)\land\mathrm{Mu}]$ describes $\mu(H)$ whenever
+$\psi$ describes $H$, at constant extra cost. Numerals in $\Arith$ and linear closure of
+Lévy-$\Sigma_1$ (via $\mathrm{Ar}$) give the upper bound. Since the shift equivalence holds
+for all $n$, $g(n)=\tau(n+c)$ lies in $\mathcal U$, and Theorem~\ref{thm:E} applies. For the
+upper bound, $S$ computes the descriptions and their values, and
+$0^{(\omega)}\Tle S$ computes arithmetic complexities.
+\end{proof}
+
+\section{Lower bounds against $\Delta^1_2$}\label{sec:J}
+
+Write $R=\Rset_{\Sigma_1}$ and $\tau=\tau_{\text{Lévy-}\Sigma_1\to\Arith}$. Below,
+$\Delta^1_2$ means lightface $\Delta^1_2$: sets $B\subseteq\omega$ such that $B$ and
+$\omega\setminus B$ are both definable by lightface $\Sigma^1_2$ formulas.
+
+\begin{theorem}[Theorem J]\label{thm:J}
+For every lightface $\Delta^1_2$ set $B$: $R\not\Tle B$ and $\tau\not\Tle B$. In particular
+$R\not\Tle\Ocal$ and $\tau\not\Tle\Ocal$, so neither $R$ nor $\tau$ is Turing equivalent
+to $\Ocal$.
+\end{theorem}
+
+\begin{proof}
+Let $B\in\Delta^1_2$ and let $F=\Phi^B$ be total. The graph of $F$ is $\Sigma^1_2$:
+$F(n)=v$ iff there is a finite halting computation of $\Phi$ on $n$ with output $v$ such
+that every recorded query $q$ with answer $1$ satisfies $q\in B$, and every recorded query
+with answer $0$ satisfies $q\notin B$. Both conditions are $\Sigma^1_2$, and $\Sigma^1_2$ is
+closed under number quantifiers and finite Boolean combinations without negation.
+
+If $R\Tle B$, then the graph of $R$ is $\Sigma^1_2$, which contradicts
+Theorem~\ref{thm:domination}(2). Suppose $\tau\Tle B$. By Theorem~\ref{thm:settau} there is
+$c$ with $R(n)\le\tau(n+c)$ for all $n$. So $g(n):=\tau(n+c)$ is $B$-computable, has a
+$\Sigma^1_2$ graph, and satisfies $g\ge R$. By Theorem~\ref{thm:domination}(1),
+$g(n)<R(c_g+c'\log_2(n+2))\le R(n)$ for all large $n$, a contradiction. Finally,
+$\Ocal$ is $\Pi^1_1$, hence $\Delta^1_2$.
+\end{proof}
+
+\begin{corollary}\label{cor:tauHYP}
+$\bigcap_{g\in\mathcal U(\tau)}\{B:B\Tle g\}=\HYP$.
+\end{corollary}
+
+\begin{proof}
+$\tau\shift R$ by Theorem~\ref{thm:settau}. Apply Lemma~\ref{lem:cone} and
+Theorem~\ref{thm:E}.
+\end{proof}
+
+So the degrees of $R$ and $\tau$ lie above every hyperarithmetic degree and are not below
+any $\Delta^1_2$ degree. They are below $S$, the lightface $\Sigma^1_2$ truth set
+(Theorem~\ref{thm:domination}(2) and Theorem~\ref{thm:settau}). By
+Theorem~\ref{thm:H}, $\Ocal$ is c.e.\ in $R$, so $\Ocal\Tle R'$. It remains open whether
+$\Ocal\Tle R$. Either $R$ is strictly above $\Ocal$, or the two are incomparable. It is
+also open whether $R<_TS$. Sections~\ref{sec:nearby} and~\ref{sec:recode} show that neither
+question is decided by growth up to a constant shift or by coding-invariant arguments.
+
+The validity of descriptions behaves differently from their growth. Let $D_{\mathrm{set}}$
+be the set of codes of Lévy-$\Sigma_1$ formulas that describe a natural number, where the
+singleton condition ranges over all sets.
+
+\begin{proposition}\label{prop:Dset}
+For every $B\subseteq\omega$: $D_{\mathrm{set}}$ is computably enumerable in $B$ iff
+$S\Tle B$. Consequently, a $B$-computable partial map with domain exactly
+$D_{\mathrm{set}}$ that sends each description to an arithmetic description of the same
+number exists iff $S\Tle B$.
+\end{proposition}
+
+\begin{proof}
+Write $\mathbf0(x)$ and $\mathbf1(x)$ for the Lévy-$\Delta_0$ formulas $x=\emptyset$ and
+$x=\{\emptyset\}$. For a Lévy-$\Sigma_1$ sentence $\sigma$, with natural-number parameters
+replaced by numerals, put
+\[
+ d^+_\sigma(x_0):=\sigma\land\mathbf0(x_0),\qquad
+ d^-_\sigma(x_0):=\mathbf0(x_0)\lor(\sigma\land\mathbf1(x_0)).
+\]
+Both are Lévy-$\Sigma_1$. The first describes $0$ iff $\sigma$ is true, and otherwise defines
+$\emptyset$. The second describes $0$ iff $\sigma$ is false, and otherwise defines
+$\{0,1\}$. If $D_{\mathrm{set}}$ is $B$-c.e., enumerate it until one of $d^\pm_\sigma$ appears.
+This decides $\sigma$, so $S\Tle B$. Conversely, $S$ decides $D_{\mathrm{set}}$ and computes
+the values, by the procedure in the proof of Theorem~\ref{thm:domination}(2). Since
+$0^{(\omega)}\Tle S$, it also finds shortest arithmetic descriptions. For the second claim,
+the domain of a $B$-partial computable map is $B$-c.e.
+\end{proof}
+
+Proposition~\ref{prop:Dset} determines the degree of the validity set:
+$D_{\mathrm{set}}\Teq S$. It says nothing about the exact degrees of $R$ and $\tau$, which
+are observables of growth rather than of validity. We know $R,\tau\Tle S$
+(Theorems~\ref{thm:domination}(2) and~\ref{thm:settau}). The next proposition sharpens the
+form of these reductions. For $f:\omega\to\omega$ let $L_f=\{(n,h):f(n)>h\}$ be its
+\emph{lower cut}.
+
+\begin{proposition}\label{prop:tt}
+$L_R\le_{tt}S$ and $L_\tau\le_{tt}S$, where $S$ is the set of true Lévy-$\Sigma_1$ sentences
+with natural-number parameters. Hence the graphs of $R$ and $\tau$ are also truth-table
+reducible to $S$.
+\end{proposition}
+
+\begin{proof}
+For $h=0$, $R(n)>0$ always holds. Let $h\ge1$. For each formula $\varphi$ of length $\le n$
+with only $x_0$ free, consider the Lévy-$\Sigma_1$ sentences
+\[
+ E_{\varphi,h}:\ \exists x\in\omega\,(x\ge h\land\varphi(x)),\qquad
+ M_\varphi:\ \exists x\,\exists y\,(x\ne y\land\varphi(x)\land\varphi(y)),
+\]
+where $x,y$ in $M_\varphi$ range over all sets. Then $\varphi$ describes a number $\ge h$ iff
+$E_{\varphi,h}\land\neg M_\varphi$. So $R(n)>h$ iff the disjunction over all such $\varphi$
+holds. The list of $\varphi$ and of the queries is computable from $(n,h)$ before any answer
+is known, so this is a truth-table reduction. For $\tau$ replace $E_{\varphi,h}$ by
+\[
+ E^*_{\varphi,h}:\ \exists x\in\omega\,\bigl(\varphi(x)\land K_{\Arith}(x)>h\bigr).
+\]
+The relation $K_{\Arith}(x)>h$ says that no arithmetic formula of length $\le h$ describes
+$x$ in $(\omega,+,\times)$. Using the Tarski satisfaction set of
+Proposition~\ref{prop:abs}(2), it has a Lévy-$\Sigma_1$ form (and a Lévy-$\Pi_1$ form), so
+$E^*_{\varphi,h}$ is Lévy-$\Sigma_1$. Then $\tau(n)>h$ iff some $\varphi$ of length $\le n$
+satisfies $E^*_{\varphi,h}\land\neg M_\varphi$. Finally $f(n)=v$ iff
+$(v=0\lor f(n)>v-1)\land\neg(f(n)>v)$, a truth-table condition on the lower cut.
+\end{proof}
+
+Proposition~\ref{prop:tt} bounds the threshold and graph questions by non-adaptive queries.
+It does not determine the degrees of $R$ and $\tau$, and it does not claim that the
+truth-table reducibility transfers to other sets Turing equivalent to $S$. Whether
+$R<_TS$, and whether $R\Teq\tau$, remains open. Under recodings that change lengths by one
+bit, the two observables can have different degrees (Theorem~\ref{thm:R}).
+
+\section{Hyperjumps from upper bounds}\label{sec:hyper}
+
+Sections~\ref{sec:hyper}--\ref{sec:recode} sharpen Theorem~\ref{thm:E} and explain why
+Question~\ref{q:Q10} is not settled by growth alone. As in Section~\ref{sec:J},
+$R=\Rset_{\Sigma_1}$, $\tau=\tau_{\text{Lévy-}\Sigma_1\to\Arith}$, and $S$ is the set of true
+Lévy-$\Sigma_1$ sentences with natural-number parameters, so that $S$ is Turing equivalent
+to lightface $\Sigma^1_2$ truth. Projective pointclasses are lightface unless a parameter is
+shown. For an oracle $A$ fix a uniform list $(T^A_e)_e$ of trees on $\omega^{<\omega}$,
+primitive recursive in $A$, such that $\{e:T^A_e\text{ is well-founded}\}$ is
+$\Pi^1_1(A)$-complete, and take this set as the hyperjump $\Ocal^A$. For a set $X$ put
+$J^X_0=X$ and $J^X_{r+1}=\Ocal^{J^X_r}$, and write $J_r=J^\emptyset_r$, so
+$J_1\equiv_m\Ocal$. As usual $\HYP(A)=\Delta^1_1(A)$. For $g:\omega\to\omega$, $g^{(r)}$ is
+the $r$th jump of the graph of $g$, and $g\ge f$ means $g(n)\ge f(n)$ for all $n$.
+
+\begin{lemma}\label{lem:param}
+Let $A$ be lightface $\Delta^1_2$. Every $\Sigma^1_2(A)$ relation on $\omega$ is lightface
+$\Sigma^1_2$. In particular every set computable in $A$, and the hyperjump $\Ocal^A$, are
+lightface $\Delta^1_2$.
+\end{lemma}
+
+\begin{proof}
+Let $\varphi_1,\varphi_0$ be $\Sigma^1_2$ definitions of $A$ and of its complement. A
+$\Sigma^1_2(A)$ relation $\psi(A,\vec n)$ is equivalent to
+\[
+ \exists A'\,\bigl[\forall k\,\bigl((k\notin A'\lor\varphi_1(k))\land(k\in A'\lor\varphi_0(k))\bigr)
+ \land\psi(A',\vec n)\bigr],
+\]
+because the first conjunct forces $A'=A$. Lightface $\Sigma^1_2$ is closed under number
+quantifiers, $\land$, $\lor$ and existential real quantifiers, so this is $\Sigma^1_2$. A set
+computable in $A$ and its complement are $\Delta^1_1(A)$. $\Ocal^A$ is $\Pi^1_1(A)$, and its
+complement is $\Sigma^1_1(A)$.
+\end{proof}
+
+\begin{lemma}[Uniform bounds]\label{lem:unifbound}
+Let $f\in\{R,\tau\}$, and let $P\subseteq\omega^3$ be a lightface $\Sigma^1_2$ relation such
+that each section $P(e,n,\cdot)$ has at most one element. There is a computable $b$ such
+that for all $g\ge f$ and all $e,n,v$: if $P(e,n,v)$, then $v<g(b(e,n))$.
+\end{lemma}
+
+\begin{proof}
+Apply the second translation of Theorem~\ref{thm:D} to the $\Sigma^1_2$ formula
+$P(\underline e,\underline n,x_0)$, with numerals for $e$ and $n$ substituted. The result is
+a Lévy-$\Sigma_1$ formula of length at most $\ell(e,n)=c+c'(\log_2(e+2)+\log_2(n+2))$. Its
+solutions are exactly the $v$ with $P(e,n,v)$, and it has none outside $\omega$. So if
+$P(e,n,v)$ holds, the formula describes $v$, and $v<R(\ell(e,n))$. For $f=R$ put $b=\ell$.
+For $f=\tau$, Theorem~\ref{thm:settau} gives $a$ with $R(m)\le\tau(m+a)$ for all $m$; put
+$b=\ell+a$.
+\end{proof}
+
+The lemma never decides whether a value exists. It only bounds the value when there is one.
+
+\begin{lemma}\label{lem:hyperce}
+Let $A$ be lightface $\Delta^1_2$ and $f\in\{R,\tau\}$. Then $\Ocal^A$ is c.e.\ in $A\oplus g$
+for every $g\ge f$, by one enumeration procedure that does not depend on $g$.
+\end{lemma}
+
+\begin{proof}
+If $T^A_e$ is ill-founded, it has a leftmost path $\pi_e$: at each step take the least child
+above which the tree is ill-founded. Let $P(e,i,v)$ say that $T^A_e$ is ill-founded and
+$\pi_e(i)=v$. This relation is single-valued in $v$. It is $\Sigma^1_2(A)$: some path $x$
+through $T^A_e$ has $x(i)=v$, and no path $y$ through $T^A_e$ satisfies
+$y<_{\mathrm{lex}}x$. The second clause is $\Pi^1_1(A,x)$. By Lemma~\ref{lem:param} the
+relation is lightface $\Sigma^1_2$.
+
+Let $b$ be given by Lemma~\ref{lem:unifbound} for this $P$. Let $\widehat T_e$ be the set of
+nodes $\sigma\in T^A_e$ with $\sigma(i)<g(b(e,i))$ for all $i<|\sigma|$. This tree is finitely
+branching, and $A\oplus g$ lists each of its levels. If $T^A_e$ is well-founded, so is its
+subtree $\widehat T_e$. If $T^A_e$ is ill-founded, $\pi_e$ is a path through $\widehat T_e$
+by the choice of $b$. By König's lemma, $\widehat T_e$ is well-founded iff one of its levels
+is empty. So searching for an empty level enumerates $\Ocal^A$ from $A\oplus g$.
+\end{proof}
+
+While the search has not found an empty level, nothing has been certified. The complement
+of $\Ocal$ is not c.e.\ in every upper bound (Remark~\ref{rem:hechler}).
+
+\begin{theorem}[Theorem H: finite jumps of upper bounds]\label{thm:H}
+Let $f\in\{R,\tau\}$, let $X$ be lightface $\Delta^1_2$, and let $r\ge0$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $J^X_r$ is lightface $\Delta^1_2$. For every $g\ge f$, $J^X_r\Tle(X\oplus g)^{(r)}$ and
+ $J^X_{r+1}$ is c.e.\ in $(X\oplus g)^{(r)}$, uniformly in $g$. In particular $\Ocal$ is c.e.\
+ in $R$ and in $\tau$, and $J_r\Tle R^{(r)}$.
+\item $\bigcap_{g\ge f}\{B\subseteq\omega:B\text{ is c.e.\ in }(X\oplus g)^{(r)}\}=\Pi^1_1(J^X_r)$.
+\item $\bigcap_{g\ge f}\{B\subseteq\omega:B\Tle(X\oplus g)^{(r)}\}=\HYP(J^X_r)$.
+\end{enumerate}
+The inclusions $\subseteq$ in \textup{(2)} and \textup{(3)} hold for every function
+$f:\omega\to\omega$ and every set $X$.
+\end{theorem}
+
+For $X=\emptyset$ and $r=0$, (3) is Theorem~\ref{thm:E}. Part (2) adds that the sets
+enumerable from every upper bound are exactly the $\Pi^1_1$ sets. For $X=\emptyset$ and
+$r=1$, the sets computable from the jump of every upper bound are exactly the sets
+hyperarithmetic in $\Ocal$. For $X=\Ocal$ and $r=0$, the sets computable from $\Ocal\oplus g$
+for every upper bound $g$ are exactly the sets hyperarithmetic in $\Ocal$.
+
+\begin{proof}[Proof of \textup{(1)} and of the inclusions $\supseteq$]
+(1) By Lemma~\ref{lem:param} and induction, every $J^X_r$ is $\Delta^1_2$. Next,
+$J^X_0=X\Tle X\oplus g$. If $J^X_r\Tle(X\oplus g)^{(r)}$, Lemma~\ref{lem:hyperce} with
+$A=J^X_r$ shows that $J^X_{r+1}$ is c.e.\ in $J^X_r\oplus g\Tle(X\oplus g)^{(r)}$, so
+$J^X_{r+1}\Tle(X\oplus g)^{(r+1)}$.
+
+$\supseteq$ in (2) and (3): every $\Pi^1_1(J^X_r)$ set is many-one reducible to $J^X_{r+1}$,
+hence c.e.\ in $(X\oplus g)^{(r)}$. If $B\in\HYP(J^X_r)=\Delta^1_1(J^X_r)$, then $B$ and its
+complement are c.e.\ in $(X\oplus g)^{(r)}$, so $B\Tle(X\oplus g)^{(r)}$.
+\end{proof}
+
+The inclusions $\subseteq$ are proved in Section~\ref{sec:hechler} (Theorem~\ref{thm:upperincl}).
+
+\begin{proposition}\label{prop:criterion}
+Let $f\in\{R,\tau\}$. For each $e$, let $\widehat T_e$ be the tree of
+Lemma~\ref{lem:hyperce} for $A=\emptyset$ and $g=f$. Let $h_f(e)$ be the least empty level
+of $\widehat T_e$ if $T_e$ is well-founded, and $0$ otherwise.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\Ocal\le_mf'$.
+\item $\Ocal\Tle f$ iff $h_f\le q$ for some $f$-computable function $q$.
+\item If $J_r\Tle f$, then $J_{r+1}$ is c.e.\ in $f$ and every set in $\HYP(J_r)$ is
+ computable in $f$. In particular, if $\Ocal\Tle f$, then every set hyperarithmetic in $\Ocal$
+ is computable in $f$, and $\Ocal^{\Ocal}$ is c.e.\ in $f$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) An index of the search for an empty level of $\widehat T_e$, with oracle $f$, is
+computable from $e$.
+
+(2) Given such a $q$, $f$ decides $e\in\Ocal$ by checking whether one of the levels
+$0,\dots,q(e)$ of $\widehat T_e$ is empty. Conversely, if $\Ocal\Tle f$, then $f$ computes
+$h_f$. It decides whether $T_e$ is well-founded and, if so, searches for the first empty
+level.
+
+(3) By Lemma~\ref{lem:hyperce} with $A=J_r$ and $g=f$, $J_{r+1}$ is c.e.\ in
+$J_r\oplus f\Teq f$. Every $\Pi^1_1(J_r)$ set reduces to $J_{r+1}$. Apply this to a set in
+$\HYP(J_r)$ and to its complement.
+\end{proof}
+
+So $\Ocal\Tle R$ holds exactly when $R$ can bound the heights $h_R$. Lemma~\ref{lem:unifbound}
+applies to the coordinates of leftmost paths, but not to $h_R$. The tree whose height is
+measured is pruned by $R$ itself, and $h_R$ has no evident $\Sigma^1_2$ graph. By part (3), a
+positive answer to Question~\ref{q:Q10} would yield every set hyperarithmetic in $\Ocal$
+without any jump of $R$. By contrast, $\Ocal$ being c.e.\ in $R$ by itself gives only
+$\Ocal\Tle R'$. Theorem~\ref{thm:H} concerns the whole family of upper bounds. It shows that
+the complement of $\Ocal$ is not c.e.\ in every upper bound, but it does not rule out that the
+complement is c.e.\ in $R$ or in $\tau$ itself.
+
+\section{Sharpness: category on Hechler trees}\label{sec:hechler}
+
+A \emph{condition} is a tree $H\subseteq\omega^{<\omega}$ with a \emph{stem} $s\in H$
+such that every node of $H$ is comparable with $s$, and every $t\in H$ with $s\subseteq t$
+has cofinitely many immediate successors in $H$. These are the Hechler trees of
+\cite{Miller}. We write $[H]$ for the set of paths through $H$. For instance,
+$H_f=\{\sigma:\forall i<|\sigma|\ \sigma(i)\ge f(i)\}$ is a condition with empty stem, and
+$[H_f]=\{g:g\ge f\}$.
+
+\begin{lemma}\label{lem:hechtop}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Let $H_1,H_2$ be conditions with stems $s_1\subseteq s_2$ and
+ $[H_1]\cap[H_2]\ne\emptyset$. Then the nodes of $H_1\cap H_2$ that are comparable with $s_2$
+ form a condition with stem $s_2$. Hence the sets $[H]$ form a base of a topology on
+ $\omega^\omega$. We call it the \emph{Hechler topology}. It refines the usual topology.
+\item No nonempty open set is meager in the Hechler topology.
+\item Every set that is Borel in the usual topology has the Baire property in the Hechler
+ topology.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) A common path passes through $s_2$, so $s_2\in H_1$. Above $s_2$, every node of the
+intersection has cofinitely many successors in each tree, hence in both. A usual basic set
+$[\sigma]$ is $[H]$ for the condition $H$ of all nodes comparable with $\sigma$.
+
+(2) Let $H$ be a condition and $D_0,D_1,\dots$ dense open sets. Choose conditions
+$H\supseteq H_0\supseteq H_1\supseteq\cdots$ with $[H_k]\subseteq D_k$ and stems
+$s_0\subsetneq s_1\subsetneq\cdots$. To get $H_k$, extend the stem of $H_{k-1}$ by one
+successor $t$ in $H_{k-1}$. The nodes of $H_{k-1}$ comparable with $t$ form a condition.
+Its body meets $D_k$, so it contains a basic set inside $D_k$, and (1) gives $H_k$. The path
+$x=\bigcup_ks_k$ lies in every $[H_k]$, since each of its initial segments lies in some $s_j$
+with $j\ge k$ and $s_j\in H_j\subseteq H_k$.
+
+(3) Usual open sets are Hechler open, and the sets with the Baire property form a
+$\sigma$-algebra.
+\end{proof}
+
+Below, \emph{meager} always refers to the Hechler topology. For a set $P\subseteq\omega^\omega$
+and a finite sequence $s$, let $D(P,s)$ say that some condition with stem exactly $s$ makes
+$P$ meager in its body. If $s$ is the stem of a condition $H$ and $P$ is comeager on $[H]$,
+then $D(P,s)$ fails. Indeed, a witness $H'$ would give, by (1), a condition inside $H\cap H'$
+with stem $s$ on which $P$ is both meager and comeager, contradicting (2).
+
+\begin{lemma}\label{lem:Dcomplexity}
+Let $X$ be any set. For effectively $\Sigma^0_{r+1}(X)$ sets $P$ (in the usual topology,
+given by an index), $D(P,s)$ is $\Sigma^1_1(J^X_r)$, uniformly in the index and $s$.
+\end{lemma}
+
+\begin{proof}
+Let $r=0$, so $P$ is effectively open relative to $X$. If $P$ is meager on $[H]$, then $P\cap[H]$ is Hechler
+open and meager, hence empty by (2). So $D(P,s)$ says that some condition $H$ with stem $s$
+contains no node of the enumeration of $P$. Since $H$ is closed under initial segments, this
+is equivalent to $[H]\cap P=\emptyset$. It is an existential real quantifier over a
+matrix arithmetical in $X$.
+
+Now let $P=\bigcup_i(\omega^\omega\setminus P_i)$ with $P_i$ uniformly effectively
+$\Sigma^0_{r+1}(X)$. We claim that $D(P,s)$ holds iff some condition $H$ with stem $s$
+satisfies
+\begin{equation}\label{eq:Dstep}
+ \forall t\in H\ \bigl(s\subseteq t\ \Longrightarrow\ \forall i\ \neg D(P_i,t)\bigr).
+\end{equation}
+If $P$ is meager on $[H]$, every $P_i$ is comeager on $[H]$, hence on the body of the
+condition of nodes of $H$ comparable with $t$. By the remark before the lemma, $D(P_i,t)$
+fails. Conversely, suppose that $H$ satisfies \eqref{eq:Dstep} but $P$ is not meager on $[H]$.
+Then some $(\omega^\omega\setminus P_i)\cap[H]$ is nonmeager. By Lemma~\ref{lem:hechtop}(3)
+it is comeager on some nonempty Hechler open set. That open set may be taken inside $[H]$,
+since $[H]$ is closed. So it contains the body of a condition $H'\subseteq H$, whose stem $t$
+extends $s$ by (1). Then $P_i$ is meager on $[H']$, so $D(P_i,t)$ holds, contradicting
+\eqref{eq:Dstep}. By induction, $D(P_i,t)$ is $\Sigma^1_1(J^X_r)$ uniformly, so $J^X_{r+1}$
+decides it. Hence \eqref{eq:Dstep} is arithmetical in $H\oplus J^X_{r+1}$, and $D(P,s)$ is
+$\Sigma^1_1(J^X_{r+1})$.
+\end{proof}
+
+\begin{theorem}\label{thm:upperincl}
+Let $f:\omega\to\omega$ be any function, $X$ any set, and $r\ge0$. If $B$ is c.e.\ in
+$(X\oplus g)^{(r)}$ for every $g\ge f$, then $B\in\Pi^1_1(J^X_r)$. If $B\Tle(X\oplus g)^{(r)}$
+for every $g\ge f$, then $B\in\HYP(J^X_r)$.
+\end{theorem}
+
+\begin{proof}
+The sets $\{g:W_e^{(X\oplus g)^{(r)}}=B\}$, $e\in\omega$, are Borel in the usual topology, and they cover
+$[H_f]$. By Lemma~\ref{lem:hechtop}(2), one of them is nonmeager on $[H_f]$. By
+Lemma~\ref{lem:hechtop}(3), it is comeager on $[H]$ for a condition $H\subseteq H_f$; let $s$
+be the stem of $H$. Put $P_n=\{g:n\in W_e^{(X\oplus g)^{(r)}}\}$. By the relativized normal
+form for the jump, it is effectively $\Sigma^0_{r+1}(X)$, uniformly in $n$. We claim
+\[
+ n\in B\iff\neg D(P_n,s).
+\]
+If $n\notin B$, $P_n$ is disjoint from a comeager subset of $[H]$, so $D(P_n,s)$ holds. If
+$n\in B$, $P_n$ is comeager on $[H]$, so $D(P_n,s)$ fails. By Lemma~\ref{lem:Dcomplexity},
+$B\in\Pi^1_1(J^X_r)$. Only the finite constants $e$ and $s$ enter besides this oracle. If $B$
+is computable in every $(X\oplus g)^{(r)}$, apply this to $B$ and to its complement. Then
+$B\in\Delta^1_1(J^X_r)=\HYP(J^X_r)$.
+\end{proof}
+
+This completes the proof of Theorem~\ref{thm:H}.
+
+\begin{remark}\label{rem:hechler}
+The definition $\neg D(P_n,s)$ does not mention $f$. Only the finite stem $s$ remains of the
+upper bounds. For $r=0$ the theorem gives Remark~\ref{rem:coneHYP} again, without Solovay's
+theorem. The argument is a variant of Solovay's, and we claim no novelty for it. The
+reduction may use a different program for each $g$. For $f=R$ and $r=0$, the complement of
+$\Ocal$ is not $\Pi^1_1$, so it is not c.e.\ in every upper bound of $R$, although $\Ocal$ is.
+\end{remark}
+
+\section{Upper bounds within a constant shift}\label{sec:nearby}
+
+Corollary~\ref{cor:E}(2) says that some upper bound of $R$ does not compute $\Ocal$. We now
+find such bounds within a constant input shift of $R$, and also bounds of the full degree of
+$S$. Let $D$ be the set of true arithmetic sentences, so $D\Teq\emptyset^{(\omega)}$. A tree
+$T\subseteq\omega^{<\omega}$ is \emph{infinitely splitting} if it is nonempty, closed under
+initial segments, and every node has infinitely many immediate successors. The last entry of
+a node is its \emph{label}. If $V$ is infinitely splitting and $\sigma\in V$, then $V\oplus\sigma$
+computes a bijection $\iota$ from $\omega^{<\omega}$ onto the nodes of $V$ extending $\sigma$.
+It sends the empty sequence to $\sigma$ and the $k$th child of a node to the $k$th child, in
+increasing order of labels, of its image. We call $\iota$ the \emph{coordinates} of $V$ above
+$\sigma$.
+
+\begin{lemma}[Preservation]\label{lem:pres}
+Let $C\notin\Delta^1_1(A)$, and let $P$ be a nonempty $\Sigma^1_1(A)$ class of reals. Some
+$Y\in P$ satisfies $C\notin\Delta^1_1(A\oplus Y)$.
+\end{lemma}
+
+\begin{proof}
+This is a form of the Gandy--Kreisel--Tait basis argument. List all pairs $(U_0,U_1)$ of
+$\Sigma^1_1(A)$ relations $U_b(Y,n)$. We build $Y$ so that, for each pair, it is false that
+$U_1(Y,\cdot)$ defines $C$ and $U_0(Y,\cdot)$ defines its complement. At each stage the set
+$Q$ of candidates is a nonempty $\Sigma^1_1(A)$ subclass of $P$. Consider the next pair.
+\begin{itemize}
+\item If some $n$ and $b\ne\chi_C(n)$ make $Q\cap\{Y:U_b(Y,n)\}$ nonempty, replace $Q$ by
+ this intersection. Every later candidate satisfies $U_b(Y,n)$ with the wrong bit $b$.
+\item Otherwise some $n$ has no $Y\in Q$ with $U_{\chi_C(n)}(Y,n)$. If not, $n\in C$ would be
+ equivalent to $\exists Y\in Q\ U_1(Y,n)$, and $n\notin C$ to $\exists Y\in Q\ U_0(Y,n)$.
+ Then $C\in\Delta^1_1(A)$. Keep $Q$. Every later candidate fails $U_{\chi_C(n)}(Y,n)$.
+\end{itemize}
+The candidate sets decrease, so a common member is needed. Write $P$ and each positive
+constraint $U_b(Y,n)$ as the projection of a closed set that is effectively closed relative to
+$A$. At stage $k$, extend the finite prefix of $Y$ and the prefixes of the witnesses of all
+constraints imposed so far to length at least $k+1$. Keep these finite restrictions at later
+stages. Since only finitely many witnesses are involved at each stage, the feasible set stays
+nonempty and $\Sigma^1_1(A)$. In the limit each tuple of $Y$ and a witness lies in its closed
+set. So $Y\in P$, and $Y$ defeats every pair.
+\end{proof}
+
+\begin{lemma}\label{lem:avoid}
+Let $C\notin\Delta^1_1(X)$. There is an infinitely splitting tree $U$ such that
+$C\not\Tle X\oplus z$ for every $z\in[U]$. If $C$ and $X$ are lightface $\Delta^1_2$, then $U$
+can be chosen lightface $\Delta^1_2$.
+\end{lemma}
+
+\begin{proof}
+A \emph{state} is a triple $(\sigma,V,A)$: $V$ is an infinitely splitting tree, $\sigma\in V$,
+$X\oplus V\Tle A$, and $C\notin\Delta^1_1(A)$.
+
+\emph{One requirement.} Fix a state $(\sigma,V,A)$, an index $e$, and the coordinates $\iota$
+of $V$ above $\sigma$. For $n\in\omega$ and $b<2$, the set
+$\{z:\Phi_e^{X\oplus\iota(z)}(n){\downarrow}=b\}$ is effectively open relative to $A$. Call a
+node $\rho$ a \emph{$b$-witness for $n$} if this computation halts with output $b$ using only
+the oracle bits determined by $\iota(\rho)$. Call the open set \emph{unavoidable} if it meets
+$[H]$ for every condition $H$ with empty stem. Unavoidability is $\Pi^1_1(A)$, uniformly in
+$n,b$ (the case $r=0$ of Lemma~\ref{lem:Dcomplexity}, relativized to $A$). If for every $n$
+the set for the correct bit $C(n)$ were unavoidable and the set for the wrong bit avoidable,
+then $C(n)=b$ iff the set for $b$ is unavoidable. Both $C$ and its complement would be
+$\Pi^1_1(A)$, which is impossible. So one of two cases occurs.
+
+\emph{Case (a): for some $n$ the wrong bit $b=1-C(n)$ is unavoidable.} Assign ranks:
+$b$-witnesses for $n$ get rank $0$, and a node gets rank $\le\alpha$ if it has infinitely many
+children of rank $<\alpha$. If the root has no rank, the nodes all of whose initial segments
+have no rank form a condition with empty stem. Indeed, each node without rank has only
+finitely many children with a rank. This condition contains no witness, contradicting
+unavoidability. So the root has a rank. Let $W$ consist of the nodes reached from the root by
+repeatedly passing from a node of positive rank to its children of smaller rank, together
+with all extensions of witnesses so reached. Every path through $W$ meets a witness by
+well-foundedness of the ordinals. $W$ is infinitely splitting. Every $z\in[\iota(W)]$
+satisfies $\Phi_e^{X\oplus z}(n)=b\ne C(n)$. Above each first witness $\rho$, the
+construction continues in $V$ itself, with the old oracle $A$: for every child $\sigma'$ of
+$\iota(\rho)$ in $V$, the next requirement starts at the state $(\sigma',V,A)$. The witness
+node is a finite parameter, and the ranks are not added to the oracle.
+
+\emph{Case (b): for some $n$ the correct bit $b=C(n)$ is avoidable.} The conditions $H$ with
+empty stem whose bodies avoid the set for $b$ form a nonempty $\Sigma^1_1(A)$ class. By
+Lemma~\ref{lem:pres}, it has a member $H$ with $C\notin\Delta^1_1(A\oplus H)$. Every
+$z\in[\iota(H)]$ satisfies $\Phi_e^{X\oplus z}(n)\ne C(n)$ or diverges. For every child
+$\sigma'$ of $\sigma$ in $\iota(H)$, the next requirement starts at the state
+$(\sigma',\iota(H),A\oplus H)$.
+
+\emph{The tree.} Start requirement $0$ at $(\emptyset,\omega^{<\omega},X)$ and proceed as
+above. In both cases the next requirement starts at least one level higher, at a prefix-free
+set of nodes that meets every retained branch. Each later tree is a subtree of the earlier
+ones. Let $U_0$ be the set of nodes that occur in the construction. Every node of $U_0$ has
+infinitely many children in $U_0$. Along every path through $U_0$, requirement $e$ is handled
+at a finite level, and the path stays inside the tree that handles it. So
+$\Phi_e^{X\oplus z}\ne C$ for every $e$ and every $z\in[U_0]$. Different branches may use
+different oracles; this does not matter, because only the existence of $U_0$ is used.
+
+\emph{Definability.} The class of infinitely splitting trees $U$ with
+$\forall z\in[U]\ \forall e\ \Phi_e^{X\oplus z}\ne C$ is $\Pi^1_1(X\oplus C)$. If $X$ and $C$
+are $\Delta^1_2$, it is lightface $\Sigma^1_2$ by Lemma~\ref{lem:param}. It is nonempty, since
+it contains $U_0$. By the Novikov--Kondo--Addison basis theorem \cite{Kechris},
+\cite[Ch.~4]{Moschovakis}, every nonempty lightface $\Sigma^1_2$ set of reals has a
+$\Delta^1_2$ member.
+\end{proof}
+
+\begin{lemma}\label{lem:avoid2}
+There is a lightface $\Delta^1_2$ infinitely splitting tree $T$ such that, for every
+$p\in[T]$, $\Ocal\not\Tle D\oplus p$ and $S\not\Tle p\oplus\Ocal$.
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:avoid} with $C=\Ocal$ and $X=D$. Since $D$ is hyperarithmetic,
+$\Delta^1_1(D)=\Delta^1_1$, and $\Ocal$ is not hyperarithmetic. Call the resulting
+$\Delta^1_2$ tree $T_0$. So $\Ocal\not\Tle D\oplus p$ for every $p\in[T_0]$. Next put
+$Y=T_0\oplus\Ocal\oplus D$, and apply Lemma~\ref{lem:avoid} with $C=\Ocal^Y$ and $X=Y$. Here
+$\Ocal^Y\notin\Delta^1_1(Y)$, and $Y,\Ocal^Y$ are $\Delta^1_2$ by Lemma~\ref{lem:param}. Call
+the result $U$. Map $U$ into $T_0$ by the coordinates of $T_0$ above the root, and let $T$ be
+the image. It is computable in $U\oplus T_0$, hence $\Delta^1_2$, and infinitely splitting.
+Every $p\in[T]$ is the image of some $z\in[U]$, with $p\Tle T_0\oplus z$. Since $p\in[T_0]$,
+$\Ocal\not\Tle D\oplus p$. If $S\Tle p\oplus\Ocal$, then
+$\Ocal^Y\Tle S\Tle p\oplus\Ocal\Tle Y\oplus z$. Here $\Ocal^Y\Tle S$ because $\Ocal^Y$ is
+$\Delta^1_2$ and $S$ is $\Sigma^1_2$-complete. This contradicts the choice of $U$.
+\end{proof}
+
+From now on $T$ denotes the tree of Lemma~\ref{lem:avoid2}.
+
+\begin{lemma}\label{lem:compose}
+Let $H:\omega\to\omega$ be total with a lightface $\Sigma^1_2$ graph. There is $c_H$ such
+that $H(m)<R(K(m)+c_H)$ whenever $m$ has a Lévy-$\Sigma_1$ description, where $K$ is its
+shortest length. In particular $H(R(n)-1)<R(n+c_H)$ whenever $R(n)\ge2$.
+\end{lemma}
+
+\begin{proof}
+Theorem~\ref{thm:D}, applied with two number variables, gives a fixed Lévy-$\Sigma_1$ formula
+$\mathrm{Gr}_H(x_1,x_0)$. For $x_1\in\omega$ it holds iff $x_0=H(x_1)$. If $\psi$ describes $m$,
+then
+$\exists x_1\,[\exists x_0(x_0=x_1\land\psi)\land\mathrm{Gr}_H(x_1,x_0)]$
+describes $H(m)$. The inner quantifier rebinds $x_0$, so $\psi$ is used verbatim, as in the
+proof of Theorem~\ref{thm:settau}. The added length is constant. If $R(n)\ge2$, then $R(n)-1$
+has a description of length $\le n$.
+\end{proof}
+
+\begin{theorem}[Theorem N: nearby upper bounds]\label{thm:N}
+Let $f\in\{R,\tau\}$. There are a constant $c$ and strictly increasing functions
+$u,v\Tle S$ such that
+\[
+ f(n)\le u(n)\le f(n+c)\quad\text{and}\quad f(n)\le v(n)\le f(n+c)\quad\text{for all large }n,
+\]
+$u$ is Turing incomparable with $\Ocal$, $u\oplus\Ocal<_TS$, and $v\Teq S$.
+\end{theorem}
+
+\begin{proof}
+Let $f=R$. Define $p\in[T]$ greedily: $p(i)$ is the least label $y$ such that
+$(p(0),\dots,p(i-1),y)\in T$, $y\ge R(i)$, and $y>p(i-1)$ if $i>0$. Then $p\ge R$, $p$ is
+strictly increasing, and $p\Tle T\oplus R\Tle S$. Here $T\Tle S$ because $T$ is $\Delta^1_2$,
+and $R\Tle S$ by Theorem~\ref{thm:domination}(2).
+
+For the upper bound, let $H(x)$ be one more than the largest label chosen when the greedy
+rule is run on all finite sequences of lower bounds of length $\le x+2$ with entries
+$\le x+1$. $H$ is total and computable in $T$, so its graph is $\Sigma^1_2$ (proof of
+Theorem~\ref{thm:J}). For large $n$ we have $R(n)>n$ and $R(n)\ge2$. Then
+$(R(0),\dots,R(n))$ is one of these sequences for $x=R(n)-1$, because $R$ is nondecreasing.
+The greedy rule only looks at the prefix of lower bounds, so $p(n)<H(R(n)-1)$. By
+Lemma~\ref{lem:compose},
+\[
+ R(n)\le p(n)<H(R(n)-1)<R(n+c_H).
+\]
+By Lemma~\ref{lem:avoid2}, $\Ocal\not\Tle p$ and $S\not\Tle p\oplus\Ocal$. If $p\Tle\Ocal$,
+then $p$ would have a $\Sigma^1_2$ graph and dominate $R$, contradicting
+Theorem~\ref{thm:domination}(1) as in the proof of Theorem~\ref{thm:J}. Take $u=p$.
+
+Put $v(n)=2(R(n)+n)+\chi_S(n)$. It is strictly increasing, computable in $S$, and computes $S$
+from the parities of its values. For $R(n)\ge n$, $v(n)\le4R(n)+1=H'(R(n)-1)$ with
+$H'(x)=4x+5$, so Lemma~\ref{lem:compose} gives $v(n)<R(n+c_{H'})$.
+
+For $f=\tau$, Theorem~\ref{thm:settau} gives $a$ with $\tau(n)\le R(n+a)$ and
+$R(n)\le\tau(n+a)$. The functions $n\mapsto u(n+a)$ and $n\mapsto v(n+a)$ have the same
+degrees as $u$ and $v$, and they satisfy the two inequalities with a larger constant.
+\end{proof}
+
+\begin{corollary}\label{cor:N}
+The input-shift class of $R$ contains a function Turing incomparable with $\Ocal$ and a
+function of degree $\deg_T(S)$. So no argument that uses only the growth of $R$ up to a
+constant input shift can prove $\Ocal\Tle R$, $R<_TS$, or $R\Teq S$. The same holds for $\tau$.
+\end{corollary}
+
+\begin{proof}
+Patch finitely many values of the functions of Theorem~\ref{thm:N}. Then they are
+input-shift equivalent to $f$, and their degrees do not change.
+\end{proof}
+
+\section{Recodings that differ by one bit}\label{sec:recode}
+
+The envelope and the translation cost depend on how the length of a formula is measured. We
+show that their exact Turing degrees are not invariant under very mild changes of this
+measure, even when the formulas and their meanings stay the same.
+
+A \emph{coding} is a computable injective map $c$, with decidable range, from the Lévy-$\Sigma_1$
+formulas with only $x_0$ free into $\{0,1\}^*$. Put
+$K^c(m)=\min\{|c(\varphi)|:\varphi\text{ describes }m\}$ and
+\[
+ R^c(n)=1+\max(\{0\}\cup\{m:K^c(m)\le n\}),\qquad
+ \tau^c(n)=\max(\{0\}\cup\{K_\Arith(m):K^c(m)\le n\}).
+\]
+The arithmetic side keeps its symbol count. The coding is \emph{linear} if there is $a$
+with $|\varphi|/a-a\le|c(\varphi)|\le a|\varphi|+a$ for all $\varphi$. Write $\Tinc$ for
+Turing incomparability.
+
+\begin{theorem}[Theorem R: one-bit recodings]\label{thm:R}
+There are a function $p\Tle S$ with $p\Tinc\Ocal$ and $p\oplus\Ocal<_TS$, and nine linear
+codings $c_{B,C}$, $B,C\in\{\emptyset,\Ocal,S\}$, with the following properties. For all
+formulas $\varphi$ and all indices, $\bigl||c_{B,C}(\varphi)|-|c_{B',C'}(\varphi)|\bigr|\le1$.
+Moreover
+\[
+ R^{c_{B,C}}\Teq p\oplus B\qquad\text{and}\qquad\tau^{c_{B,C}}\Teq p\oplus C.
+\]
+\end{theorem}
+
+Let $d=\deg_T(p)$, $e=\deg_T(p\oplus\Ocal)$ and $s=\deg_T(S)$. Then $d<e<s$, and $d$ is
+incomparable with $\deg_T(\Ocal)$. The pair of degrees of $(R^c,\tau^c)$ takes all nine values:
+\[
+\begin{array}{c|ccc}
+ (\deg_TR^c,\deg_T\tau^c)& C=\emptyset&C=\Ocal&C=S\\ \hline
+ B=\emptyset &(d,d)&(d,e)&(d,s)\\
+ B=\Ocal &(e,d)&(e,e)&(e,s)\\
+ B=S &(s,d)&(s,e)&(s,s)
+\end{array}
+\]
+The rest of this section proves Theorem~\ref{thm:R}.
+
+\subsection*{Numerical values}
+Let $b_r$ be the least number with $K_\Arith(b_r)>r$, and let $k_r=K_\Arith(b_r)$. Both are
+computable in $D$. Counting formulas and using binary numerals, fix $M\ge2$ with
+$b_r<2^{M(r+1)}$ and $r<k_r\le M(r+1)$ for all $r$. Put
+\[
+ r_l=(4M)^{l+1},\qquad I_l=(r_l,M(r_l+1)],\qquad A_j=2^{(r_{2j+1}+1)^2},\qquad
+ B_{j,b}=b_{r_{2j+b}}\quad(b<2).
+\]
+\begin{enumerate}[label=\textup{(V\arabic*)}]
+\item The intervals $I_l$ are decidable, and $\max I_l<\min I_{l+1}$, since
+ $M(r_l+1)<4Mr_l$.
+\item $K_\Arith(B_{j,b})=k_{r_{2j+b}}\in I_{2j+b}$.
+\item $B_{j,b}<2^{M(r_{2j+1}+1)}\le A_j$, $A_j+1<A_{j+1}$, $j<A_j$, and $j<r_{2j}$.
+\item $j\mapsto A_j$ and $j\mapsto A_j+1$ are computable, so $K_\Arith(A_j)$ and
+ $K_\Arith(A_j+1)$ are $O(\log(j+2))$. Fix $j_0$ such that both are $<r_{2j}$ for $j\ge j_0$.
+\end{enumerate}
+
+\subsection*{Raw codes and events}
+Fix a binary code of fixed width $w$ for the symbols. The \emph{raw code} of a formula $\varphi$
+is $0^{12}$ followed by the codes of its symbols. Its \emph{raw length} is
+$\rho(\varphi)=w|\varphi|+12$. Raw codes are given to \emph{all} formulas, before any special
+coding is chosen. No formula has $\rho<12$, and for $n\ge12$ fewer than $2^{n-11}$ formulas
+have $\rho(\varphi)\le n$.
+
+By the first translation of Theorem~\ref{thm:D}, ``$\varphi$ holds of $x$'' is $\Sigma^1_2$,
+uniformly in the code of $\varphi$ and in $x\in\omega$. By Kleene's normal form there are
+linear orders $W(\varphi,x,Y)$ on subsets of $\omega$, computable in $Y$ uniformly in
+$\varphi$ and $x$, such that $\varphi(x)$ holds iff $W(\varphi,x,Y)$ is a well-order for some
+real $Y$. Take the Kleene--Brouwer order of the tree in the normal form \cite{Sacks}.
+
+A formula $\varphi$ has an \emph{event} if some $x$ and $Y$ make $W(\varphi,x,Y)$ a
+well-order. Then let $\alpha_\varphi$ be the least order type so obtained, and $x_\varphi$ the
+least $x$ realizing it. The \emph{key} of the event is $(\alpha_\varphi,\code\varphi)$. If
+$\varphi$ describes $m$, then $m$ is the only $x$ with $\varphi(x)$, so $x_\varphi=m$. A formula
+that describes nothing may still have an event. Such events only add constraints below.
+
+For a row $i\ge0$, let $E_i$ be the list of the events of formulas with $\rho\le i+8$,
+ordered by key, and let $N_i$ be its length. For $k\le i$, the events of $E_i$ with
+$\rho\le k+8$ form exactly $E_k$, in the same order.
+
+\begin{lemma}\label{lem:events}
+The relation ``$(\varphi_1,x_1),\dots,(\varphi_s,x_s)$ are the formulas and values of the first
+$s$ events of $E_i$'' is lightface $\Sigma^1_2$, uniformly in $i$ and $s$. For $s\le N_i$ it
+holds of exactly one list, and for $s>N_i$ of none.
+\end{lemma}
+
+\begin{proof}
+For $s=0$ take the empty list. For $s>0$, check that the formulas are distinct and have
+$\rho\le i+8$. Existentially give reals $Y_1,\dots,Y_s$ such that each
+$V_t=W(\varphi_t,x_t,Y_t)$ is a well-order; this is $\Pi^1_1$. For a well-order $V$ and any
+linear order $W$, ``$W$ is isomorphic to a proper initial segment of $V$'' and
+``$W\cong V$'' are $\Sigma^1_1$, witnessed by the graph of an isomorphism. Either one
+certifies that $W$ is a well-order. Require the following.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item For each $t$, no $x',Y'$ make $W(\varphi_t,x',Y')$ isomorphic to a proper initial
+ segment of $V_t$, or isomorphic to $V_t$ with $x'<x_t$.
+\item The keys increase. For each $t<s$, an isomorphism shows that $V_t$ is isomorphic to a
+ proper initial segment of $V_{t+1}$, or $V_t\cong V_{t+1}$ and
+ $\code{\varphi_t}<\code{\varphi_{t+1}}$.
+\item For every formula $\varphi$ with $\rho\le i+8$ outside the list, no $x',Y'$ give a key
+ below the last selected key. That is, $W(\varphi,x',Y')$ is neither isomorphic to a proper
+ initial segment of $V_s$, nor isomorphic to $V_s$ with $\code\varphi<\code{\varphi_s}$.
+\end{enumerate}
+Each prohibition is the negation of a $\Sigma^1_1$ statement. Together with the existential
+witnesses this gives a $\Sigma^1_2$ relation. Condition (i) makes $V_t$ have type
+$\alpha_{\varphi_t}$ and makes $x_t=x_{\varphi_t}$. Condition (ii) puts the list in key order.
+Condition (iii) excludes an omitted event below the last selected key. So the conditions hold
+exactly for the true initial list. No test that the list exhausts $E_i$ is made.
+\end{proof}
+
+\subsection*{A path through $T$}
+Let $T$ be the tree of Lemma~\ref{lem:avoid2}. For $v\in T$ and $b\in\omega$, let
+$\lambda(v,b)$ be the least label $\ge b$ of a child of $v$ in $T$, and let
+$v^\frown\lambda(v,b)$ be that child. Define finite sets $F_q$ of nodes and numbers $L_q$ by
+\begin{align*}
+ F_0&=\{\emptyset\}, & F_{q+1}&=F_q\cup\{v^\frown\lambda(v,L_q):v\in F_q\},\\
+ L_0&=0, & L_{q+1}&=1+\max(\{L_q\}\cup\{\lambda(v,L_q):v\in F_q\}).
+\end{align*}
+This recursion is computable in $T$, and $L_q\ge q$. For a strictly increasing sequence of
+\emph{scores} $q_0<q_1<\cdots$, the \emph{run} starts at the root and at step $k$ moves from
+the current node $v$ to $v^\frown\lambda(v,L_{q_k})$. Its \emph{output} $z_k$ at step $k$ is
+this label.
+
+\begin{enumerate}[label=\textup{(S)}]
+\item Before step $k$ the node lies in $F_{q_k}$, by induction, since the sets $F_q$ increase
+ and $q_{k+1}\ge q_k+1$. So $L_{q_k}\le z_k<L_{q_k+1}$, and $z_k\ge q_k$. Hence a larger
+ score gives a strictly larger output, \emph{even on a different run}: if $q_k<q'_{k'}$, then
+ $z_k<z'_{k'}$.
+\end{enumerate}
+
+For an event $\varepsilon$ of $\varphi$ with value $x$, put $d_\varepsilon=\rho(\varphi)-8$ and
+$w_\varepsilon=1+x+K_\Arith(x)$. For a finite list $E$ of events put
+\[
+ q_k(E)=j_0+1+k+\sum_{\varepsilon\in E,\ d_\varepsilon\le k}w_\varepsilon.
+\]
+These scores strictly increase with $k$. Let $z_k(E)$ be the output at step $k$ of the run
+for $(q_k(E))_k$. Slot $s$ of row $i$ has the label
+\[
+ y_{i,s}=z_i(E_i\restriction s)\quad(0\le s\le N_i),\qquad p_i=y_{i,N_i},
+\]
+where $E_i\restriction s$ is the list of the first $s$ events of $E_i$.
+
+\begin{lemma}\label{lem:slot}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $y_{i,s}<y_{i,s+1}$ for $s<N_i$.
+\item $p$ is a strictly increasing path through $T$ with $p_i>j_0$, and $(p_0,\dots,p_i)$ is
+ the run for $E_i$ up to step $i$.
+\item Every event of $E_i$ with value $x$ satisfies $x<p_i$ and $K_\Arith(x)<p_i$.
+\item For $i'<i$ and every slot $s$ of row $i'$, $y_{i',s}\le p_{i'}<p_i$.
+\item The relation $\mathrm{Slot}(i,s,y)$, saying ``$s\le N_i$ and $y_{i,s}=y$'', is lightface
+ $\Sigma^1_2$, uniformly, and single-valued in $y$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Appending an event of $E_i$ raises the score at step $i$ by $w_\varepsilon\ge1$, since
+$d_\varepsilon\le i$. Apply (S). (2) For $k\le i$, the scores $q_0,\dots,q_k$ of $E_i$ and of
+$E_k$ agree, since only events with $d_\varepsilon\le k$ enter them. So the run for $E_i$
+outputs $p_k=z_k(E_k)$ at step $k$, and its nodes lie in $T$. By (S), $p_k<p_{k+1}$, and
+$p_i\ge q_i(E_i)>j_0$. (3) $p_i\ge q_i(E_i)\ge w_\varepsilon>x+K_\Arith(x)$. (4) follows from (1)
+and (2). (5) Use Lemma~\ref{lem:events} for the list and compute the run from $T$ and $D$.
+These parameters are $\Delta^1_2$, so Lemma~\ref{lem:param} applies.
+\end{proof}
+
+Since $N_i<2^{i-3}$, row $i$ has fewer than $2^{i+4}$ slots. In particular $p\Tle S$: $S$
+decides which slots exist and finds the label of the last one.
+
+\subsection*{Templates and codings}
+Put $n=i+8$. A row $i$ and a slot number $s<2^{n-4}$ are coded by the single number
+$u=2^{n-4}+s$. Its binary expansion has length $n-3$, so $u$ determines $i$ and $s$. For
+$E\in\{\Ocal,S\}$, consider the following $\Sigma^1_2$ relations of $u$ and $x$:
+\begin{align*}
+ P_1&:\ \exists y\,[\mathrm{Slot}(i,s,y)\land x=A_y],\\
+ P_2&:\ \exists y\,[\mathrm{Slot}(i,s,y)\land x=B_{y,0}],\\
+ P_{3E}&:\ i\in E\land\exists y\,[\mathrm{Slot}(i,s,y)\land x=A_y+1],\\
+ P_{4E}&:\ i\in E\land\exists y\,[\mathrm{Slot}(i,s,y)\land x=B_{y,1}].
+\end{align*}
+Here $\Ocal$ is given by its $\Pi^1_1$ definition and $S$ by its $\Sigma^1_2$ definition. The
+letters $B$, $C$ in the coding index denote sets, while $B_{y,b}$ denotes a number. Each
+relation is single-valued in $x$. Let $\theta^u_t$ be the Lévy-$\Sigma_1$ formula that
+Theorem~\ref{thm:D} gives for $P_t(\underline u,x_0)$, with a fixed frame for each of the six
+types and the numeral for $u$. If slot $s$ of row $i$ exists and the condition $i\in E$ holds
+where present, then $\theta^u_t$ describes the value. Otherwise it has no solution. The map
+$(t,u)\mapsto\theta^u_t$ is computable and injective with decidable range. The symbol length
+of $\theta^u_t$ lies between $n/a$ and $an$ for a constant $a$, because the numeral for $u$
+has length $\Theta(n)$. This is why the slot number is offset by $2^{n-4}$.
+
+\emph{No recursion through the coding.} The raw codes, the satisfaction relation, the orders
+$W$, the events, the slots and the six frames are all defined without reference to any coding
+$c_{B,C}$, to $R^c$ or $\tau^c$, or to the last slot. The events inspect every formula,
+including the templates themselves, by their raw lengths. A template may thus contribute an
+event, which only adds a constraint. Truth of each $\theta^u_t$ is ordinary satisfaction in
+$V$, so no fixed point is involved.
+
+Fix six distinct tags $g_t\in\{0,1\}^4$ beginning with $1$. In the coding $c_{B,C}$, call the
+template $t$ \emph{short} if $t\in\{1,2\}$, or $t=3E$ with $E=B$, or $t=4E$ with $E=C$.
+Otherwise call it \emph{long}. Put
+\[
+ c_{B,C}(\theta^u_t)=\begin{cases}g_t\,\mathrm{bin}_{n-4}(s)&t\text{ short},\\
+ g_t\,0\,\mathrm{bin}_{n-4}(s)&t\text{ long},\end{cases}
+\]
+where $\mathrm{bin}_{n-4}(s)$ is $s$ in binary padded to $n-4$ digits. Every other formula
+gets its raw code. A code that begins with $1$ is a template code; its tag gives $t$, its
+length gives $n$, and its last $n-4$ bits give $s$. The decoder uses only the names $B,C$ in
+the index, never membership in these sets. So $c_{B,C}$ is a linear coding. Two of the nine
+codings differ only in which templates are long, hence by at most one bit on each formula.
+Short templates of row $i$ have code length $n=i+8$, and long ones have length $n+1$.
+
+\subsection*{Verification}
+Fix $B,C$, put $c=c_{B,C}$, and let $i\ge0$ and $n=i+8$. We show
+\begin{equation}\label{eq:recvals}
+ R^c(n)=1+A_{p_i}+\chi_B(i),\qquad\tau^c(n)=k_{r_{2p_i+\chi_C(i)}},
+\end{equation}
+where $\chi_\emptyset=0$. The formulas $\varphi$ with $|c(\varphi)|\le n$ are of three kinds.
+\begin{itemize}
+\item Raw-coded formulas with $\rho(\varphi)\le n$. If such a formula describes a number, its
+ event lies in $E_i$. By Lemma~\ref{lem:slot}(3), the value and its arithmetic complexity
+ are below $p_i$. Moreover $p_i<A_{p_i}$ and $p_i<r_{2p_i}$ by (V3).
+\item Templates of rows $i'<i$, short or long. Their slot labels are $y<p_i$ by
+ Lemma~\ref{lem:slot}(4). Their values are at most $A_y+1<A_{p_i}$. Their complexities are
+ below $r_{2y}$ by (V4), or lie in $I_{2y}\cup I_{2y+1}$. All of these are below
+ $\min I_{2p_i}$ by (V1).
+\item Short templates of row $i$. Their slot labels satisfy $y\le p_i$, with equality at the
+ last slot $s=N_i$, which exists. They describe $A_y$ and $B_{y,0}$. If $B\neq\emptyset$ and
+ $i\in B$, the short template $3B$ also describes $A_y+1$. If $C\neq\emptyset$ and $i\in C$,
+ the short template $4C$ also describes $B_{y,1}$. Since $B_{y,b}<A_y$, the largest value is
+ $A_{p_i}+\chi_B(i)$. By (V1), (V2) and (V4), the largest complexity is
+ $K_\Arith(B_{p_i,\chi_C(i)})=k_{r_{2p_i+\chi_C(i)}}$.
+\end{itemize}
+This proves \eqref{eq:recvals}, including the case $N_i=0$. Budgets below $8$ have no codes.
+
+\emph{Reductions.} By (V3) the numbers $A_j+b$ are distinct for distinct pairs $(j,b)$. So
+$R^c$ computes $p$ and $B$, and conversely $p\oplus B$ computes $R^c$. Next, $p$ computes $D$.
+A formula of symbol length $\le m$ has raw length at most $wm+12$, so its value is below
+$p_{wm+4}$ by Lemma~\ref{lem:slot}(3). Thus $m\mapsto p_{wm+4}$ is a pointwise upper bound of
+$R$, and Theorem~\ref{thm:E} gives $D\Tle p$. Hence $p\oplus C$ computes the numbers $k_r$ and
+$\tau^c$. Conversely, $\tau^c(n)$ lies in a unique interval $I_l$ by (V1) and (V2), and
+$l=2p_i+\chi_C(i)$. So $\tau^c$ computes $p\oplus C$.
+
+\emph{Degrees.} By Lemma~\ref{lem:avoid2}, $\Ocal\not\Tle p$ and $S\not\Tle p\oplus\Ocal$. The
+function $m\mapsto p_{wm+4}$ is computable in $p$ and bounds $R$. So $p\not\Tle\Ocal$, by
+Theorem~\ref{thm:domination}(1) as in the proof of Theorem~\ref{thm:J}. Finally $p\Tle S$.
+\qed
+
+\begin{remark}[Formal verification of the finite kernels]\label{rem:lean}
+The file \texttt{paper2/Q10Kernels.lean} imports only the Lean standard library. It checks
+under Lean~4.35.0 the following finite parts of the proofs.
+\begin{itemize}
+\item \texttt{Levels.empty\_iff} and \texttt{Levels.cutoff\_iff}: a finitely branching tree,
+ given by finite successor lists, has no infinite path iff some level is empty; and the
+ bounded version used in Proposition~\ref{prop:criterion}(2). This is the König step of
+ Lemma~\ref{lem:hyperce}.
+\item \texttt{Machine.separated}, \texttt{slot\_rises}, \texttt{raw\_below},
+ \texttt{coherent} and \texttt{successive}: property (S) and
+ Lemma~\ref{lem:slot}(1)--(3), for an abstract machine whose states play the role of nodes
+ of $T$, with \texttt{pick} for $\lambda$, payload $x+K_\Arith(x)$ and base $j_0+1$.
+\item \texttt{Tracks.records}: both maxima in \eqref{eq:recvals}. It assumes the numerical
+ inequalities (V1)--(V4) and the classification of the values in budget given above.
+\end{itemize}
+The printed axioms are \texttt{propext} and \texttt{Quot.sound}, together with
+\texttt{Classical.choice} for three of the statements. No \texttt{sorry} is used. The following are not formalized: the
+instantiation of these hypotheses, projective definability, the category arguments, the basis
+theorems, the syntax and the codings, and the degree reductions. No formal verification of
+Theorems~\ref{thm:H}, \ref{thm:N} or~\ref{thm:R} as a whole is claimed.
+\end{remark}
+
+\begin{remark}\label{rem:recode}
+The nine codings keep every formula and its meaning. They change each length by at most one
+bit, and they are linearly related to the symbol count. Theorem~\ref{thm:R} therefore does
+not locate $R$ or $\tau$. It shows that their exact degrees depend on the particular record
+values selected by the unmodified symbol count. Theorem~\ref{thm:N} and
+Proposition~\ref{prop:criterion} apply to the original pair directly. The two bounding
+functions of Theorem~\ref{thm:N} need not be description envelopes, whereas
+Theorem~\ref{thm:R} produces actual envelopes under new codings. The one-bit comparison
+holds between these codings; their relation to the symbol count is only linear. In a recoded
+syntax the envelope and the translation cost may have different degrees, for instance $d$
+and $s$. We make no claim about the degrees obtained from other codings.
+\end{remark}
+
+\section{Lévy-$\Sigma_2$: failure of absoluteness}\label{sec:sigma2}
+
+\begin{theorem}[Non-absoluteness of Lévy-$\Sigma_2$ envelopes]\label{thm:forcing}
+There is a fixed $n_0$ with the following property. Let $M$ be a transitive model of
+ZFC$+$GCH, and $1\le j<\omega$. If $G$ is $M$-generic for $\mathrm{Add}(\omega,\aleph_j^M)$,
+then $R^{M[G]}_{\text{Lévy-}\Sigma_2}(n_0)\ge j+1$. Equivalently, without assuming generics
+exist: ZFC$+$GCH proves that $\mathrm{Add}(\omega,\aleph_j)$ forces
+$R_{\text{Lévy-}\Sigma_2}(n_0)\ge j+1$.
+\end{theorem}
+
+\begin{proof}
+We build a fixed formula $\varphi(x)$ with $\varphi(x)\iff x\in\omega\land2^{\aleph_0}=\aleph_x$.
+It says that there exists $W$ consisting of $\omega$, a sequence $(\kappa_i)_{i\le x}$ of
+ordinals with $\kappa_0=\omega$ and $\kappa_i<\kappa_{i+1}$, a family of bijections between
+each ordinal $\beta$ with $\kappa_i\le\beta<\kappa_{i+1}$ and $\kappa_i$, and an injection
+$f:\kappa_x\to\mathcal P(\omega)$, such that:
+(a) the bookkeeping is correct (Lévy-$\Delta_0$ in $W$);
+(b) each $\kappa_i$ is a cardinal, i.e.\ no bijection maps a smaller ordinal onto it
+(Lévy-$\Pi_1$);
+(c) every $r\subseteq\omega$ is in the range of $f$ (Lévy-$\Pi_1$).
+By (a), every ordinal in $[\kappa_i,\kappa_{i+1})$ has cardinality $\kappa_i$, so
+$\kappa_{i+1}\le\kappa_i^+$. By (b), $\kappa_{i+1}$ is a cardinal greater than $\kappa_i$, so
+$\kappa_{i+1}=\kappa_i^+$. By induction $\kappa_i=\aleph_i$. By (c) and the injection $f$,
+$2^{\aleph_0}=\aleph_x$. The formula has the
+form $\exists W\forall Z\,\delta$ with $\delta$ Lévy-$\Delta_0$, so it is Lévy-$\Sigma_2$,
+and its length $n_0$ does not depend on $x$. In $M[G]$ the forcing is ccc, so cardinals are
+preserved. Counting nice names with GCH in $M$ gives
+$(2^{\aleph_0})^{M[G]}\le(\aleph_j^{\aleph_0})^M=\aleph_j$, since $\mathrm{cf}(\aleph_j)>\omega$.
+Conversely, the $\aleph_j$ coordinates of the generic give $\aleph_j$ pairwise distinct
+Cohen reals, so $(2^{\aleph_0})^{M[G]}\ge\aleph_j$.
+Hence $\varphi$ describes $j$ in $M[G]$.
+\end{proof}
+
+\begin{corollary}\label{cor:forcing}
+If ZFC is consistent, then for each standard natural number $b$ so is ZFC $+$
+``$R_{\text{Lévy-}\Sigma_2}(n_0)>b$''. So, assuming the consistency of ZFC, there is no fixed
+standard $b$ for which ZFC proves ``$R_{\text{Lévy-}\Sigma_2}(n_0)\le b$''. This does
+\emph{not} say that ZFC fails to prove that $R_{\text{Lévy-}\Sigma_2}(n_0)$ is \emph{some}
+natural number. It is one, since only finitely many formulas have length $\le n_0$. By
+contrast, $R_{\text{Lévy-}\Sigma_2}(n_0)\ge\Rset_{\Sigma_1}(n_0)$, and the right-hand side
+is absolute.
+\end{corollary}
+
+\begin{proof}
+By Theorem~\ref{thm:forcing} with $j=\max(1,b)$, applied over a model of ZFC$+$GCH (for instance
+$L$ of a model of ZFC), via the usual Boolean-valued or countable-model formulation of
+forcing.
+\end{proof}
+
+\section{Open problems}\label{sec:open}
+
+\begin{question}[Q10]\label{q:Q10}
+Is $\Ocal\Tle\Rset_{\Sigma_1}$? The following is known. The degree of $\Rset_{\Sigma_1}$ is
+above every $\HYP$ degree, below lightface $\Sigma^1_2$ truth, and not below any $\Delta^1_2$
+degree; in particular it is not the degree of $\Ocal$ (Theorems~\ref{thm:E},
+\ref{thm:domination} and~\ref{thm:J}). Its lower cut is truth-table reducible to $S$
+(Proposition~\ref{prop:tt}). $\Ocal$ is c.e.\ in $\Rset_{\Sigma_1}$, so
+$\Ocal\Tle(\Rset_{\Sigma_1})'$ (Theorem~\ref{thm:H}). Moreover $\Ocal\Tle\Rset_{\Sigma_1}$ holds
+iff $\Rset_{\Sigma_1}$ computes a bound for the heights $h_R$ of
+Proposition~\ref{prop:criterion}, and then every set hyperarithmetic in $\Ocal$ is
+computable in $\Rset_{\Sigma_1}$. An answer must use the record values selected by the
+unmodified symbol count. It is not determined by growth up to a constant input shift
+(Corollary~\ref{cor:N}), and it changes under linear recodings that alter each length by at
+most one bit (Theorem~\ref{thm:R}). Is $\Rset_{\Sigma_1}$ strictly below lightface
+$\Sigma^1_2$ truth?
+\end{question}
+
+\begin{question}\label{q:tau}
+Is there a set-theoretic analogue of Theorem~6.3 of Paper~I, i.e.\ an exact degree for
+$\tau_{\text{Lévy-}\Sigma_1\to\Arith}$? Is $\tau\Teq\Rset_{\Sigma_1}$? By
+Theorem~\ref{thm:R}, the two observables have different degrees in some recoded syntaxes, so
+a positive answer must also use the unmodified symbol count.
+\end{question}
+
+\begin{question}
+For which forcing notions, and which Lévy-$\Sigma_2$ budgets, is the envelope bounded in
+every extension? Can large cardinals restore absoluteness for $\Sigma^1_3$-type envelopes?
+\end{question}
+
+\section*{Disclosure}
+This draft was prepared with substantial assistance from an AI system. That includes
+drafting the text, and internal reviews of earlier drafts, which are not peer reviews. Those
+reviews suggested Theorem~\ref{thm:J}, Proposition~\ref{prop:Dset}, Proposition~\ref{prop:tt}, Remark~\ref{rem:coneHYP}, the general form of Lemma~\ref{lem:cone}, and the corrections to Convention~\ref{conv:numerals}
+and Theorem~\ref{thm:D}. Sections~\ref{sec:hyper}--\ref{sec:recode} (Lemma~\ref{lem:unifbound}
+to Remark~\ref{rem:recode}) come from unpublished AI-assisted research notes on
+Questions~\ref{q:Q10} and~\ref{q:tau}. We have read them critically and rewritten them, but apart from the finite kernels listed in Remark~\ref{rem:lean} they are not
+formalized, and they have not been checked by experts. The human authors are responsible for the correctness of all
+statements and citations. The disclosure will be adapted to the policy of the venue.
+
+\begin{thebibliography}{9}
+\bibitem{Jech} T.~Jech, \emph{Set Theory}, 3rd millennium ed., Springer, 2003.
+\bibitem{Kechris} A.~S.~Kechris, \emph{Measure and category in effective descriptive set theory}, Ann. Math. Logic 5 (1973), 337--384.
+\bibitem{Kunen} K.~Kunen, \emph{Set Theory}, College Publications, 2011.
+\bibitem{Sacks} G.~E.~Sacks, \emph{Higher Recursion Theory}, Springer, 1990.
+\bibitem{Miller} A.~W.~Miller, \emph{Hechler and Laver trees}, arXiv:1204.5198, 2012.
+\bibitem{Moschovakis} Y.~N.~Moschovakis, \emph{Descriptive Set Theory}, 2nd ed., Amer. Math. Soc., 2009.
+\bibitem{Solovay} R.~M.~Solovay, \emph{Hyperarithmetically encodable sets}, Trans. Amer. Math. Soc. 239 (1978), 99--122.
+\bibitem{Aaronson} S.~Aaronson, \emph{The Busy Beaver frontier}, SIGACT News 51(3) (2020).
+\end{thebibliography}
+
+\end{document}

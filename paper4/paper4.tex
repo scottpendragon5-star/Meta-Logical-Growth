@@ -1,0 +1,1475 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+\newtheorem*{remark*}{Remark}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\Arith}{\mathrm{Arith}}
+\newcommand{\Tle}{\le_T}
+\newcommand{\Teq}{\equiv_T}
+\newcommand{\J}{\mathsf J}
+\newcommand{\Tr}{\mathsf{Tr}}
+\newcommand{\Sem}{\mathrm{Sem}}
+\newcommand{\Exec}{\mathrm{Exec}}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\shift}{\approx_{+O(1)}}
+\newcommand{\dual}[1]{{\sim}#1}
+
+\title[Meta-operations and observables]{Meta-Operations on Oracles\\ and the Observables That See Them}
+\date{Working draft, 13 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We compare two observables of an oracle $X$: the execution envelope
+$\Exec(X)=\BB^X$ and the semantic envelope $\Sem(X)$, the growth envelope of arithmetic
+formulas with a predicate for $X$. Two meta-operations act on oracles: the Turing jump
+$\J$ and the $\omega$-jump $\Tr$. On Turing degrees, words in $\J$ and $\Tr$ form a monoid
+isomorphic to the ordinals below $\omega^2$ under addition. The observables see this monoid
+differently: $\Sem$ is blind to $\J$ and sees $\Tr$, while $\Exec$ sees both, so whether
+$\J$ and $\Tr$ commute depends on the observable. On a fixed orbit, $\Exec$ is faithful to
+the monoid while $\Sem$ induces the quotient $(\N,+)$. We then ask when a meta-operation
+respects the equivalence induced by an observable. The jump respects $\Sem$-equivalence.
+Using common lower cones relative to a base, $\Exec$-equivalence of $X$ and $Y$ implies
+$X'\oplus Y\equiv_TX\oplus Y'$, and similarly for $\Sem$ and the $\omega$-jump; for
+mutually jump-bounded oracles this gives congruence. In general congruence fails. Oracles
+that are random relative to $\emptyset'$ (respectively $\emptyset^{(\omega)}$) are invisible
+to $\Exec$ (respectively $\Sem$), and suitable such oracles have a visible jump (respectively
+$\omega$-jump). The class of oracles invisible to $\Exec$ has measure one but is meager: it
+contains no weakly $2$-generic set but a low $1$-generic set, it contains every Demuth random
+set but misses some weakly $2$-random set, and it is closed downward but not under joins. It is
+characterized by a domination property of halting times. The class of oracles invisible to
+$\Sem$ is also of measure one and meager. It contains an arithmetically generic set and
+every ladder random set, but it misses some arithmetically random set, and it contains a
+non-ladder random arithmetically random set. Among Martin-L\"of random sets, invisibility to
+$\Exec$ lies strictly between Demuth randomness and $\mathrm{GL}_1$-ness, and it is
+equivalent to passing one specific family of Demuth tests; every $K$-trivial set is
+invisible to $\Exec$. The largest equivalence inside $\Exec$-equivalence that the jump
+respects is $\Exec$-equivalence at all finite jump levels, and no finite number of levels
+suffices; the same holds for $\Sem$ and the $\omega$-jump. The class of $\emptyset$ under
+this equivalence is closed downward but not under joins, contains random, generic and
+$K$-trivial sets, and is incomparable with Demuth and weak $2$-randomness. Every nonempty
+$\Pi^0_1$ class of random sets contains a low set that is not invisible to $\Exec$, and the
+oracle of a $2$-random set gains at least $\log_2n-O(1)$ bits of program length infinitely
+often and at most $\log_2n+2\log_2\log_2n+O(1)$ bits, so invisibility holds up to linear but not up to additive changes of the
+argument. Still, the Busy Beaver function relative to a $2$-random oracle is not computable
+from $\emptyset'$, so its degree differs from that of $\BB$; by a result of the companion
+Paper~I it is in fact the jump of the oracle.
+\end{abstract}
+
+\maketitle
+
+\begin{remark*}[Status]
+Research note in a series; we use the notation of Paper~I (\emph{Growth envelopes and
+optimal translation costs for positive, negative and limit descriptions of integers}) and
+Paper~II. The results are elementary consequences of standard facts about jumps and of
+Papers~I and~II. We do not claim them as an independent contribution; the note fixes the
+framework of observables and meta-operations used in the series and records which
+congruences hold.
+\end{remark*}
+
+\section{Observables and meta-operations}\label{sec:setup}
+
+For an oracle $X\subseteq\N$ let $\Exec(X)=\BB^X$ (Paper~I, Convention~3.1) and
+$\Sem(X)=R_{\Arith(X)}$, the envelope of arithmetic formulas with a unary predicate
+interpreted by $X$ (Paper~I, Section~4). Let $\J(X)=X'$ and
+$\Tr(X)=X^{(\omega)}=\bigoplus_nX^{(n)}$. Words in $\J,\Tr$ act on oracles in \emph{action
+order}: $(u\cdot v)(X)=v(u(X))$, so $u$ acts first. Let $o(\J)=1$, $o(\Tr)=\omega$, and for a
+word $w=O_1\cdots O_r$ let $\ord(w)=o(O_1)+\dots+o(O_r)$ (ordinal sum). For $\alpha<\omega^2$
+let $X^{(\alpha)}$ be the iterated jump, with $X^{(\omega\cdot(a+1))}=(X^{(\omega\cdot a)})^{(\omega)}$.
+
+\begin{theorem}\label{thm:monoid}
+For every word $w$, $w(X)\Teq X^{(\ord(w))}$ uniformly in $X$. The map $w\mapsto\ord(w)$
+induces an isomorphism from the monoid of words modulo uniform Turing equivalence, with
+the action-order product, onto $([0,\omega^2),+)$. With composition of functions as the
+product it is an anti-isomorphism.
+\end{theorem}
+
+\begin{proof}
+Uniformly in $Y$, $(Y')^{(\omega)}\Teq Y^{(\omega)}$, since $Y'$ is the first column of
+$Y^{(\omega)}$ shifted and conversely each $Y^{(n)}$ is computable from $(Y')^{(n-1)}$ or
+from $Y'$. Hence $1+\omega=\omega$ is reflected: a $\J$ immediately before a $\Tr$ is
+absorbed. By induction on the word, $w(X)\Teq X^{(\omega\cdot a+j)}$, where $a$ is the number
+of $\Tr$'s and $j$ the number of $\J$'s after the last $\Tr$; this is $\ord(w)$. The map is
+onto, and it is injective modulo Turing equivalence because $X^{(\alpha)}<_TX^{(\beta)}$ for
+$\alpha<\beta<\omega^2$. Products correspond to ordinal sums by the uniform equivalence
+$(X^{(\alpha)})^{(\beta)}\Teq X^{(\alpha+\beta)}$.
+\end{proof}
+
+This is a restatement of ordinal addition and is included only as the reference frame for
+the observables.
+
+\section{What the observables see}\label{sec:see}
+
+\begin{theorem}\label{thm:obs}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\Sem(\J(X))\approx_{\Lin}\Sem(X)$, via value-preserving translations of linear cost in
+ both directions.
+\item $\Exec(X)\circ h<^*\Exec(\J(X))$ for every $X'$-computable $h$.
+\item $\Sem(X)\circ h<^*\Sem(\Tr(X))$ for every $h$ computable in $X^{(\omega)}$.
+\item For every word $w$ with $a$ occurrences of $\Tr$:
+ $\Sem(w(X))\approx_{\Lin}\Sem(\Tr^a(X))$ and $\Exec(w(X))\shift\Exec(X^{(\ord(w))})$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) Formulas are in negation normal form (Paper~I, Section~4), so the predicate occurs in
+positive literals $\mathsf X'(s)$ and negative literals $\neg\mathsf X'(s)$. Reserve finitely
+many variables $y_1,\dots,y_r$ and rename every variable $x_i$ of the input formula with
+$i\ge1$ to $x_{i+r}$, keeping the free variable $x_0$; each occurrence lengthens by $O(1)$
+symbols, and the reserved variables do not occur in the renamed formula. Let $\Theta(y_1)$
+be a fixed $\Sigma_1$ formula with predicate $\mathsf X$ expressing ``$y_1\in X'$'', whose
+bound variables are among $y_2,\dots,y_r$, and let $\dual\Theta$ be its dual. Replace
+$\mathsf X'(s)$ by $\exists y_1(y_1=s\land\Theta(y_1))$ and $\neg\mathsf X'(s)$ by
+$\exists y_1(y_1=s\land\dual\Theta(y_1))$. The term $s$ is not copied, its variables are not
+reserved, and no variable is captured, so each replacement costs $|s|+O(1)$ and the total
+length grows linearly. Conversely, $X$ is $1$-reducible to $X'$ by a fixed computable
+function whose graph has a fixed formula, and the same frame replaces both kinds of
+literals of $\mathsf X$.
+(2) $\Exec(X)\circ h$ is computable in $X'$, since $\BB^X\Tle X'$. By Paper~I,
+Lemma~3.2(3) with oracle $X'$ it is eventually below $\BB^{X'}$.
+(3) $\Sem(X)\circ h$ is computable in $X^{(\omega)}$ (Paper~I, Lemma~7.2, relativized). Every
+function computable in $X^{(\omega)}$ is arithmetical in $X^{(\omega)}$, so it is eventually
+dominated by $\Sem(X^{(\omega)})$ (Paper~I, Theorem~5.1(4), relativized).
+(4) By Theorem~\ref{thm:monoid}, $w(X)\Teq X^{(\omega\cdot a+j)}$ uniformly. Arithmetic in a
+predicate for $X^{(\omega\cdot a+j)}$ and arithmetic in a predicate for
+$X^{(\omega\cdot a)}=\Tr^a(X)$ translate into each other at linear cost by $j$ applications
+of~(1) and the frame of~(1) for a fixed Turing equivalence. For $\Exec$, Turing equivalence
+by fixed functionals gives input-shift equivalence of $\BB$ (Paper~I, Lemma~3.2(2)).
+\end{proof}
+
+\begin{corollary}[Commutation depends on the observable]\label{cor:comm}
+$\Sem((\J\cdot\Tr)(X))\approx_{\Lin}\Sem((\Tr\cdot\J)(X))\approx_{\Lin}\Sem(\Tr X)$, whereas
+in action order $\Exec((\J\cdot\Tr)(X))\shift\Exec(\Tr X)$ lies strictly below
+$\Exec((\Tr\cdot\J)(X))\shift\Exec(X^{(\omega+1)})$ in the sense of
+Theorem~\ref{thm:obs}(2). All equivalences here come from uniform Turing equivalences of the
+oracles, not from identities between them.
+\end{corollary}
+
+\begin{proof}
+$\ord(\J\cdot\Tr)=1+\omega=\omega$ and $\ord(\Tr\cdot\J)=\omega+1$. Apply
+Theorem~\ref{thm:obs}(4) and, for the strictness, (2) with oracle $X^{(\omega)}$.
+\end{proof}
+
+\begin{center}\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+word (action order) & Turing degree & $\Sem$ level & $\Exec$ level\\
+\midrule
+$\J$ & $X'$ & $X^{(\omega)}$ & $X''$\\
+$\Tr$ & $X^{(\omega)}$ & $X^{(\omega\cdot2)}$ & $X^{(\omega+1)}$\\
+$\J\cdot\Tr$ & $X^{(\omega)}$ & $X^{(\omega\cdot2)}$ & $X^{(\omega+1)}$\\
+$\Tr\cdot\J$ & $X^{(\omega+1)}$ & $X^{(\omega\cdot2)}$ & $X^{(\omega+2)}$\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent Here the ``level'' of an observable is the degree of $Y\oplus\mathrm{Obs}(Y)$ for
+$Y=w(X)$: $\Exec(Y)\oplus Y\Teq Y'$ and $\Sem(Y)\oplus Y\Teq Y^{(\omega)}$ (Paper~I,
+Theorem~5.1(2) and Lemma~7.2, relativized).
+
+\subsection*{Quotients on a fixed orbit}
+Fix $X$. Two words $w,v$ are called \emph{$\Exec$-equivalent at $X$}, written
+$w\sim_{\Exec,X}v$, if $\Exec(w(X))\approx_{\Lin}\Exec(v(X))$; similarly for $\Sem$.
+
+\begin{proposition}\label{prop:quotient}
+Let $\alpha=\omega\cdot a+j$ and $\beta=\omega\cdot b+k$ be below $\omega^2$. Then
+\[
+ \Exec(X^{(\alpha)})\approx_{\Lin}\Exec(X^{(\beta)})\iff\alpha=\beta,\qquad
+ \Sem(X^{(\alpha)})\approx_{\Lin}\Sem(X^{(\beta)})\iff a=b.
+\]
+Consequently both relations are congruences of the word monoid $\mathcal M$ of
+Theorem~\ref{thm:monoid}, and
+\[
+ \mathcal M/{\sim_{\Exec,X}}\cong([0,\omega^2),+),\qquad
+ \mathcal M/{\sim_{\Sem,X}}\cong(\N,+),
+\]
+the second via $\omega\cdot a+j\mapsto a$.
+\end{proposition}
+
+\begin{proof}
+If $\alpha<\beta$, then $X^{(\alpha+1)}\Tle X^{(\beta)}$. For a computable $h$,
+$\BB^{X^{(\alpha)}}\circ h$ is computable in $X^{(\alpha+1)}$, hence in $X^{(\beta)}$, so it is
+eventually dominated by $\BB^{X^{(\beta)}}$ (Paper~I, Lemma~3.2(3)); hence the two are not
+linearly equivalent. For $\Sem$, Theorem~\ref{thm:obs}(4) gives
+$\Sem(X^{(\omega a+j)})\approx_{\Lin}\Sem(X^{(\omega a)})$. If $a<b$, then
+$\Sem(X^{(\omega a)})\circ h<^*\Sem(X^{(\omega(a+1))})$ for computable $h$ by
+Theorem~\ref{thm:obs}(3), and $\Sem(X^{(\omega(a+1))})\le_{\Lin}\Sem(X^{(\omega b)})$ because
+$X^{(\omega(a+1))}$ is defined in $(\N,X^{(\omega b)})$ by a fixed formula. The congruence
+claims follow because $\ord$ is additive and the coefficient of $\omega$ in an ordinal sum is
+the sum of the coefficients.
+\end{proof}
+
+So on a fixed orbit $\Exec$ is faithful to the monoid, while $\Sem$ forgets the finite
+jumps. This is a direct consequence of Theorems~\ref{thm:monoid} and~\ref{thm:obs}; it is
+not a congruence result for different base oracles.
+
+\section{Congruence}\label{sec:congruence}
+
+\begin{definition}
+An \emph{observable} assigns to each oracle an element of a preordered set; it induces an
+equivalence $\sim_{\mathrm{Obs}}$. A meta-operation $O$ is \emph{$\mathrm{Obs}$-congruent}
+if $X\sim_{\mathrm{Obs}}Y$ implies $O(X)\sim_{\mathrm{Obs}}O(Y)$. Then $O$ induces an
+operation on equivalence classes. For $\Exec$ and $\Sem$ we use $\approx_{\Lin}$
+(eventual linear equivalence, Paper~I, Definition~2.2).
+\end{definition}
+
+\begin{proposition}\label{prop:JSem}
+$\J$ is $\Sem$-congruent.
+\end{proposition}
+
+\begin{proof}
+By Theorem~\ref{thm:obs}(1),
+$\Sem(\J X)\approx\Sem(X)\approx\Sem(Y)\approx\Sem(\J Y)$.
+\end{proof}
+
+The tool for comparing different base oracles is the common lower cone of Paper~II,
+relative to a base. For $f:\N\to\N$ and $Z\subseteq\N$ let
+\[
+ \mathcal C_Z(f)=\{B\subseteq\N:B\Tle Z\oplus g\text{ for every }g\ge f\text{ pointwise}\},
+\]
+and write ${\downarrow}A=\{B:B\Tle A\}$.
+
+\begin{proposition}[Based common information]\label{prop:cone}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $X\Tle Z$, then $\mathcal C_Z(\Exec(X))={\downarrow}(Z\oplus X')$ and
+ $\mathcal C_Z(\Sem(X))={\downarrow}(Z\oplus X^{(\omega)})$.
+\item If $f\le g\circ h$ for almost all $n$, with $h$ computable, then
+ $\mathcal C_Z(f)\subseteq\mathcal C_Z(g)$. In particular $\approx_{\Lin}$-equivalent functions
+ have the same based cones.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $g\ge\BB^X$ pointwise. By Paper~I, Lemma~3.2(1), $n\mapsto g(n+c)$ bounds
+$\BB^X_{\mathrm t}$, so Lemma~3.2(4) gives $X'\Tle X\oplus g\Tle Z\oplus g$. Conversely, with
+$g=\BB^X$ itself, every $B\in\mathcal C_Z(\BB^X)$ satisfies $B\Tle Z\oplus\BB^X\Tle Z\oplus X'$.
+For $\Sem$ use Paper~I, Lemma~7.2 relativized, $X^{(\omega)}\Tle X\oplus g$ for $g\ge R_X$,
+and $R_X\Tle X^{(\omega)}$.
+(2) Given $g'\ge g$, the function $n\mapsto g'(h(n))$, with finitely many values patched by a
+fixed table, is a pointwise upper bound of $f$ computable in $g'$. This is Paper~II,
+Lemma~1.2, relativized to $Z$.
+\end{proof}
+
+\begin{corollary}\label{cor:cone}
+If $\Exec(X)\approx_{\Lin}\Exec(Y)$, then $X'\oplus Y\Teq X\oplus Y'$. If
+$\Sem(X)\approx_{\Lin}\Sem(Y)$, then $X^{(\omega)}\oplus Y\Teq X\oplus Y^{(\omega)}$.
+\end{corollary}
+
+\begin{proof}
+Take $Z=X\oplus Y$ in Proposition~\ref{prop:cone}: the equal cones give
+$X\oplus Y\oplus X'\Teq X\oplus Y\oplus Y'$, and similarly for $\Sem$.
+\end{proof}
+
+The base matters: without $Z$, the common information of all upper bounds of $\Exec(X)$ need
+not contain $X'$, as Solovay's theorem on hyperarithmetically encodable sets shows in the
+analogous situation of Paper~II. The next two propositions are the special cases in which the
+mutual bounds make the base disappear.
+
+\begin{proposition}[Exec-congruence of $\J$ for mutually jump-bounded oracles]\label{prop:JExec}
+If $\Exec(X)\approx_{\Lin}\Exec(Y)$, $X\Tle Y'$ and $Y\Tle X'$, then $X'\Teq Y'$, and hence
+$\Exec(\J X)\approx_{\Lin}\Exec(\J Y)$.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:cone}, $X'\Tle X'\oplus Y\Teq X\oplus Y'\Teq Y'$, using $X\Tle Y'$;
+symmetrically $Y'\Tle X'$. Turing equivalent oracles, via fixed functionals, have
+input-shift equivalent Busy Beaver functions (Paper~I, Lemma~3.2(2)).
+\end{proof}
+
+\begin{proposition}[Sem-congruence of $\Tr$ for mutually $\omega$-jump-bounded oracles]\label{prop:TrSem}
+If $\Sem(X)\approx_{\Lin}\Sem(Y)$, $X\Tle Y^{(\omega)}$ and $Y\Tle X^{(\omega)}$, then
+$X^{(\omega)}\Teq Y^{(\omega)}$, and hence $\Sem(\Tr X)\approx_{\Lin}\Sem(\Tr Y)$.
+\end{proposition}
+
+\begin{proof}
+By Corollary~\ref{cor:cone} and $X\Tle Y^{(\omega)}$,
+$X^{(\omega)}\Tle X^{(\omega)}\oplus Y\Teq X\oplus Y^{(\omega)}\Teq Y^{(\omega)}$, and
+symmetrically. Now
+$Y^{(\omega)}=\Phi(X^{(\omega)})$ for a fixed functional $\Phi$, so $Y^{(\omega)}$ is
+defined in $(\N,X^{(\omega)})$ by a fixed formula $\theta(u)$. Translate formulas over
+$Y^{(\omega)}$ into formulas over $X^{(\omega)}$ as in Theorem~\ref{thm:obs}(1): reserve a
+fixed number of variables for $\theta$, rename the variables of the input formula by a fixed
+shift, and replace each atom $\mathsf Y(t)$ by $\exists u\,(u=t\land\theta(u))$ with $u$
+reserved. The term $t$ is not copied and nothing is captured, so the length grows linearly.
+The converse translation is symmetric.
+\end{proof}
+
+The renaming step matters. Introducing a fresh variable with a new, ever larger index at
+each replacement would lengthen the binary indices and could destroy the linear bound.
+
+\subsection*{Random oracles: congruence fails in general}
+
+Without the mutual bounds, congruence fails. The counterexamples are random oracles. We use
+standard facts from algorithmic randomness \cite{DH,Nies}:
+\begin{itemize}
+\item Martin-L\"of randomness relative to an oracle;
+\item the relativized Ku\v cera--G\'acs theorem: for every $A$ and every $B\ge_TA'$ there is
+ an $X$ that is Martin-L\"of random relative to $A$ with $X\oplus A\Teq B$;
+\item uniform approximation of measures of arithmetical classes. For a $\Sigma^0_r$ or
+ $\Pi^0_r$ class $S$, the relation $\mu(S)<q$ is decidable in $\emptyset^{(r+1)}$, and
+ $\emptyset^{(r)}$ computes a $\Sigma^0_1(\emptyset^{(r)})$ class $V\supseteq S$ with
+ $\mu(V)\le\mu(S)+\varepsilon$. Both hold uniformly in $S$, $q$ and $\varepsilon$ (Kurtz,
+ Kautz).
+\end{itemize}
+We write $\BB^Y_{\mathrm t}$ for the running-time version of $\BB^Y$ (Paper~I,
+Lemma~3.2(1)).
+
+\begin{theorem}[Random oracles are invisible to $\Exec$]\label{thm:randExec}
+Let $X$ be Martin-L\"of random relative to $A'$. Then there are constants $c$ and $c_X$ with
+\[
+ \BB^A(n)\le\BB^{A\oplus X}(n+c)\quad\text{and}\quad\BB^{A\oplus X}(n)\le\BB^A(4n+c_X)
+ \quad\text{for all }n.
+\]
+In particular $\Exec(X)\approx_{\Lin}\Exec(\emptyset)$ for every $2$-random $X$. Hence the
+$\Exec$-class of $\emptyset$ has measure one.
+\end{theorem}
+
+\begin{proof}
+The first inequality holds because the oracle $X$ can be ignored. For the second, let
+$T_p(Z)$ be the halting time of $U^{A\oplus Z}(p)$, and let
+\[
+ \lambda_p=\mu\{Z:T_p(Z)<\infty\},\qquad\lambda_{p,s}=\mu\{Z:T_p(Z)\le s\}.
+\]
+Then $\lambda_{p,s}$ is computable from $A$ uniformly in $p$ and $s$, and $\lambda_p$ is
+left-c.e.\ relative to $A$. For $m\in\N$ let $d_{p,m}$ be the largest multiple of $2^{-m}$
+that is $<\lambda_p$, and let $s_{p,m}$ be the least $s$ with $\lambda_{p,s}>d_{p,m}$. If
+$\lambda_p=0$, put $s_{p,m}=0$; then no $Z$ makes $p$ halt, because an open set of measure
+zero is empty. Both $d_{p,m}$ and $s_{p,m}$ are computable from $A'$ uniformly. Moreover
+$\mu\{Z:s_{p,m}<T_p(Z)<\infty\}\le\lambda_p-d_{p,m}\le2^{-m}$. Hence
+\[
+ U_k:=\bigcup_p\{Z:s_{p,k+2|p|}<T_p(Z)<\infty\}
+\]
+is $\Sigma^0_1(A')$ uniformly in $k$, with
+$\mu(U_k)\le\sum_\ell2^\ell\cdot2^{-k-2\ell}\le2^{1-k}$. Since $X$ is random relative to
+$A'$, there is $k$ with $X\notin U_k$. Then $T_p(X)\le s_{p,k+2|p|}$ whenever $T_p(X)$ is
+finite.
+
+Let $M$ be the $A$-oracle machine that reads a self-delimiting code of $\ell=|p|$, then $p$,
+then a string of $m=k+2\ell$ bits giving $d$. It computes $\lambda_{p,s}$ for
+$s=0,1,\dots$ until $\lambda_{p,s}>d$, and then halts. The constant $k$ is built in. Run on
+$d=d_{p,m}$, the machine $M$ halts after at least $s_{p,m}$ steps, and its input has length
+$3\ell+2\log_2(\ell+1)+O(1)$. Therefore
+$\BB^{A\oplus X}_{\mathrm t}(n)\le\BB^A_{\mathrm t}(4n+c'_X)$. The output of a computation
+is less than $2$ to the power of its running time. A machine that simulates and outputs
+that power converts this into the bound for $\BB$, as in Paper~I, Lemma~3.2(1).
+\end{proof}
+
+\begin{theorem}[Random oracles are invisible to $\Sem$]\label{thm:randSem}
+Let $X$ be Martin-L\"of random relative to $\emptyset^{(\omega)}$. Then
+$\Sem(X)\approx_{\Lin}\Sem(\emptyset)$.
+\end{theorem}
+
+\begin{proof}
+We first need a uniform version of Paper~I, Theorem~5.1(1): there are $a,b$ with
+\begin{equation}\label{eq:unifR}
+ \BB^{\emptyset^{(d)}}(n)\le R(a(n+d)+b)\qquad\text{for all }n,d.
+\end{equation}
+Define partial satisfaction predicates by
+$\mathrm{Sat}_{\Sigma_{d+1}}(e,u):=\exists y\,\neg\mathrm{Sat}_{\Sigma_d}(e',\langle u,y\rangle)$,
+with $e'$ a $\Delta_0$-definable function of $e$. Each level contains one occurrence of the
+previous level and reuses a fixed finite set of variables. So $\mathrm{Sat}_{\Sigma_d}$ has
+length $O(d)$, and membership in $\emptyset^{(d)}$ is expressed by a formula of length
+$O(d)$, uniformly in $d$. The value $\BB^{\emptyset^{(d)}}(n)$ is ``the largest output of a
+program of length $\le n$ whose computation is correct for some finite oracle string that
+agrees with $\emptyset^{(d)}$''. It is described by a formula with a fixed number of
+occurrences of this predicate and the numeral $t_n$, which gives~\eqref{eq:unifR}.
+
+For an $X$-formula $\varphi(x_0)$ let $v_\varphi(Z)$ be the value it describes over $Z$, if
+any. Let $S_{\varphi,b}=\{Z:v_\varphi(Z)\text{ is defined and }>b\}$. This is an
+arithmetical class of level at most $|\varphi|+2$, and $\mu(S_{\varphi,b})\to0$ as
+$b\to\infty$. For $j\in\N$ let $b_{\varphi,j}$ be the least $b$ with
+$\mu(S_{\varphi,b})<2^{-j-1}$. Let $V_{\varphi,j}\supseteq S_{\varphi,b_{\varphi,j}}$ be a
+$\Sigma^0_1(\emptyset^{(\omega)})$ class with $\mu(V_{\varphi,j})<2^{-j}$, chosen uniformly.
+Let $\Lambda$ be the alphabet of formulas and $e=\lceil\log_2|\Lambda|\rceil$, and put
+$U_k=\bigcup_\varphi V_{\varphi,k+2e|\varphi|}$. Then $\mu(U_k)\le2^{1-k}$, and $X\notin U_k$
+for some $k$. So $v_\varphi(X)\le b_{\varphi,k+2e|\varphi|}$ for every $X$-formula $\varphi$
+that describes a value over $X$. Finally, $b_{\varphi,j}$ is the output of a fixed algorithm with
+oracle $\emptyset^{(|\varphi|+c)}$ on an input of length $O(|\varphi|)$, with $k$ built in.
+By~\eqref{eq:unifR}, $v_\varphi(X)\le R(a'|\varphi|+b_X)$. The converse inequality
+$R\le\Sem(X)$ is trivial.
+\end{proof}
+
+\begin{corollary}[Congruence fails]\label{cor:fail}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Let $X$ be Martin-L\"of random relative to $\emptyset'$ with
+ $X\oplus\emptyset'\Teq\emptyset''$, for example $X=\Omega^{\emptyset'}$. Then
+ $\Exec(X)\approx_{\Lin}\Exec(\emptyset)$, but $\Exec(\J X)\not\approx_{\Lin}\Exec(\J\emptyset)$.
+ So $\J$ is not $\Exec$-congruent.
+\item Let $X$ be Martin-L\"of random relative to $\emptyset^{(\omega)}$ with
+ $X\oplus\emptyset^{(\omega)}\Teq\emptyset^{(\omega\cdot2)}$; such an $X$ exists by the
+ relativized Ku\v cera--G\'acs theorem. Then $\Sem(X)\approx_{\Lin}\Sem(\emptyset)$, but
+ $\Sem(\Tr X)\not\approx_{\Lin}\Sem(\Tr\emptyset)$. So $\Tr$ is not $\Sem$-congruent.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Theorem~\ref{thm:randExec} gives the first claim. Since
+$X'\ge_TX\oplus\emptyset'\Teq\emptyset''$, Paper~I, Lemma~3.2(2) gives
+$\BB^{\emptyset''}(n)\le\BB^{X'}(n+c)$. By Theorem~\ref{thm:obs}(2) with oracle
+$\emptyset'$, $\BB^{\emptyset'}(an+b)<\BB^{\emptyset''}(n)$ for almost all $n$, for all
+$a,b$. Hence $\Exec(X')\not\le_{\Lin}\Exec(\emptyset')$.
+(2) Theorem~\ref{thm:randSem} gives the first claim. Since
+$X^{(\omega)}\ge_TX\oplus\emptyset^{(\omega)}\Teq\emptyset^{(\omega\cdot2)}$, the frame of
+Theorem~\ref{thm:obs}(1) applied to a fixed Turing reduction gives
+$\Sem(\emptyset^{(\omega\cdot2)})\le_{\Lin}\Sem(X^{(\omega)})$. Theorem~\ref{thm:obs}(3) with
+oracle $\emptyset^{(\omega)}$ shows that $\Sem(\emptyset^{(\omega)})\circ h$ is eventually
+dominated by $\Sem(\emptyset^{(\omega\cdot2)})$ for every computable $h$.
+\end{proof}
+
+The counterexamples respect Corollary~\ref{cor:cone}. In~(1),
+$X'\oplus\emptyset\Teq X\oplus\emptyset'\Teq\emptyset''$. The invariant
+$X'\oplus Y\Teq X\oplus Y'$ therefore cannot be strengthened to $X'\Teq Y'$. Conversely,
+Corollary~\ref{cor:cone} with Theorem~\ref{thm:randExec} gives $X'\Teq X\oplus\emptyset'$ for
+every $2$-random $X$. This is Kautz's theorem that $2$-random sets are $\mathrm{GL}_1$.
+
+Congruence can also hold for random oracles. If $X$ is $3$-random, then
+$X'\Teq X\oplus\emptyset'$ by a fixed functional. Theorem~\ref{thm:randExec} relativized to
+$A=\emptyset'$ then gives $\Exec(X')\approx_{\Lin}\Exec(\emptyset')$. So whether the jump
+respects the $\Exec$-equivalence $X\sim\emptyset$ depends on how random $X$ is, and not only
+on its $\Exec$-class.
+
+Theorem~\ref{thm:randExec} also explains why randomness relative to $\emptyset'$ is needed.
+$\Omega$ is Martin-L\"of random and computes $\emptyset'$, so $\Exec(\Omega)$ lies strictly
+above $\Exec(\emptyset)$.
+
+\subsection*{The largest jump-congruence inside Exec-equivalence}
+
+Corollary~\ref{cor:fail}(1) shows that $\J$ does not respect $\Exec$-equivalence. The
+largest equivalence relation inside $\Exec$-equivalence that $\J$ does respect can be
+described exactly. For $k\le\infty$ write $X\approx_kY$ if
+$\Exec(X^{(j)})\approx_{\Lin}\Exec(Y^{(j)})$ for all $j\le k$ (all $j\in\N$ if $k=\infty$).
+
+\begin{proposition}\label{prop:kernel}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $\approx_\infty$ is the largest equivalence relation contained in
+ $\Exec$-equivalence that $\J$ respects. If $X\approx_\infty Y$, then
+ $X^{(j+1)}\oplus Y^{(j)}\Teq X^{(j)}\oplus Y^{(j+1)}$ for every $j$.
+\item The relations $\approx_k$ strictly decrease: for every $k$ there is an $X$ with
+ $X\approx_k\emptyset$ but not $X\approx_{k+1}\emptyset$. So $\approx_\infty$ is not
+ determined by finitely many jump levels.
+\item $X\approx_\infty\emptyset$ if and only if
+ $\Exec(X\oplus\emptyset^{(j)})\approx_{\Lin}\Exec(\emptyset^{(j)})$ for every $j$. In that case
+ $X^{(j)}\Teq X\oplus\emptyset^{(j)}$ for every $j$. The $\approx_\infty$-class of $\emptyset$
+ contains every arithmetically random set, so it has measure one, and it contains no weakly
+ $2$-generic set.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) The relation $\approx_\infty$ is an equivalence relation contained in
+$\Exec$-equivalence ($j=0$), and $\J$ respects it, since $(X')^{(j)}=X^{(j+1)}$. If $E$ is an
+equivalence relation contained in $\Exec$-equivalence that $\J$ respects, then $X\mathrel EY$
+gives $X^{(j)}\mathrel EY^{(j)}$ for all $j$ by induction, hence
+$\Exec(X^{(j)})\approx_{\Lin}\Exec(Y^{(j)})$, that is $X\approx_\infty Y$. The last claim is
+Corollary~\ref{cor:cone} at level $j$.
+
+We first record a step used twice. Let $A=\emptyset^{(j)}$, and suppose
+$\Exec(X\oplus A)\approx_{\Lin}\Exec(A)$. Corollary~\ref{cor:cone} for $X\oplus A$ and $A$ gives
+$(X\oplus A)'\oplus A\Teq X\oplus A\oplus A'$, so
+\begin{equation}\label{eq:jumpstep}
+ (X\oplus\emptyset^{(j)})'\Teq X\oplus\emptyset^{(j+1)}.
+\end{equation}
+By Theorem~\ref{thm:randExec} with $A=\emptyset^{(j)}$, the hypothesis holds if $X$ is
+Martin-L\"of random relative to $\emptyset^{(j+1)}$.
+
+(3) Suppose $\Exec(X\oplus\emptyset^{(j)})\approx_{\Lin}\Exec(\emptyset^{(j)})$ for all $j$.
+By induction on $j$, using~\eqref{eq:jumpstep} and the invariance of the jump under $\Teq$,
+$X^{(j)}\Teq X\oplus\emptyset^{(j)}$. Turing equivalent oracles have input-shift equivalent
+Busy Beaver functions (Paper~I, Lemma~3.2(2)), so
+$\Exec(X^{(j)})\approx_{\Lin}\Exec(X\oplus\emptyset^{(j)})\approx_{\Lin}\Exec(\emptyset^{(j)})$.
+Conversely, suppose $X\approx_\infty\emptyset$. Corollary~\ref{cor:cone} at level $j$ gives
+$X^{(j+1)}\oplus\emptyset^{(j)}\Teq X^{(j)}\oplus\emptyset^{(j+1)}$. Since
+$\emptyset^{(j)}\Tle X^{(j)}$ and $X\Tle X^{(j)}$, induction on $j$ gives
+$X^{(j)}\Teq X\oplus\emptyset^{(j)}$. Hence
+$\Exec(X\oplus\emptyset^{(j)})\approx_{\Lin}\Exec(X^{(j)})\approx_{\Lin}\Exec(\emptyset^{(j)})$.
+An arithmetically random set is random relative to every $\emptyset^{(j+1)}$, so it satisfies
+the condition by Theorem~\ref{thm:randExec}. The arithmetically random sets have measure one.
+A weakly $2$-generic set is not even $\approx_0$-equivalent to $\emptyset$
+(Proposition~\ref{prop:trivial}(2)).
+
+(2) By the relativized Ku\v cera--G\'acs theorem there is an $X$ that is Martin-L\"of random
+relative to $\emptyset^{(k+1)}$ with $X\oplus\emptyset^{(k+1)}\Teq\emptyset^{(k+2)}$. For
+$j\le k$, $X$ is random relative to $\emptyset^{(j+1)}$. As in~(3), induction with~\eqref{eq:jumpstep}
+gives $X^{(j)}\Teq X\oplus\emptyset^{(j)}$ and
+$\Exec(X^{(j)})\approx_{\Lin}\Exec(\emptyset^{(j)})$ for $j\le k$, so $X\approx_k\emptyset$. But
+$\emptyset^{(k+2)}\Teq X\oplus\emptyset^{(k+1)}\Tle X^{(k+1)}$, so
+$\BB^{\emptyset^{(k+2)}}(n)\le\BB^{X^{(k+1)}}(n+c)$ by Paper~I, Lemma~3.2(2). By
+Theorem~\ref{thm:obs}(2) with oracle $\emptyset^{(k+1)}$ and $h(n)=an+b$,
+$\BB^{\emptyset^{(k+1)}}(an+b)<\BB^{\emptyset^{(k+2)}}(n)$ for almost all $n$, for all $a,b$.
+Hence $\Exec(X^{(k+1)})\not\le_{\Lin}\Exec(\emptyset^{(k+1)})$.
+\end{proof}
+
+So the answer to the question of which equivalence the jump respects is ``$\Exec$-equivalence
+at every finite jump level''. No finite number of levels suffices, and the invariant of
+Corollary~\ref{cor:cone} is a consequence. On the class of $\emptyset$ the condition reduces
+to $\Exec$-triviality relative to every $\emptyset^{(j)}$.
+
+\subsection*{Which oracles are invisible}
+Call $X$ \emph{$\Exec$-trivial} if $\Exec(X)\approx_{\Lin}\Exec(\emptyset)$, and
+\emph{$\Sem$-trivial} if $\Sem(X)\approx_{\Lin}\Sem(\emptyset)$. By
+Theorem~\ref{thm:randExec} every $2$-random set is $\Exec$-trivial, and by
+Corollary~\ref{cor:cone} with $Y=\emptyset$ every $\Exec$-trivial set $X$ is
+$\mathrm{GL}_1$, that is, $X'\Teq X\oplus\emptyset'$. Recall that $X$ is \emph{weakly
+$2$-random} if it lies in no $\Pi^0_2$ null class, and $G$ is \emph{weakly $2$-generic} if
+it meets every dense $\Sigma^0_2$ set of strings \cite{DH,Nies}.
+
+\begin{proposition}\label{prop:trivial}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Some weakly $2$-random set is not $\Exec$-trivial.
+\item No weakly $2$-generic set is $\Exec$-trivial. Hence the $\Exec$-class of $\emptyset$
+ has measure one but is meager.
+\item The $\Exec$-trivial sets are not closed under $\oplus$, and neither are the
+ $\Sem$-trivial sets.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Lewis, Montalb\'an and Nies \cite{LMN} construct a weakly $2$-random set that is not
+$\mathrm{GL}_1$. By the remark above it is not $\Exec$-trivial.
+
+(2) Let $G$ be weakly $2$-generic. For $n\ge1$ let $i_n$ be the least $i$ with
+$G(i)=\dots=G(i+n-1)=0$. It exists, because the set of strings containing $n$ consecutive
+zeros is dense and c.e. A fixed $G$-oracle machine reads a self-delimiting code of $n$,
+searches for $i_n$ and outputs it. So
+\[
+ i_n<\BB^G(2\log_2n+c)\qquad\text{for all }n\ge1.
+\]
+For $N\in\N$ let $D_N$ be the set of strings $\sigma$ for which there is $n$ with
+$N\le n\le|\sigma|$ and $\BB(n)\le|\sigma|$ such that $\sigma\restriction\BB(n)$ contains no
+$n$ consecutive zeros. For each $\sigma$ only finitely many $n$ are involved, and $\BB$ is
+computable from $\emptyset'$, so $D_N$ is $\Delta^0_2$. It is dense: given $\tau$, take
+$n\ge N$ with $n>|\tau|$ and $\BB(n)\ge n$, and extend $\tau$ by ones to length $\BB(n)$.
+Since $|\tau|<n$, every block of $n$ consecutive positions then meets a one. Since $G$ meets every $D_N$, there are infinitely
+many $n$ with $i_n>\BB(n)-n$. If $G$ were $\Exec$-trivial, there would be $a,b$ with
+$\BB^G(m)\le\BB(am+b)$ for almost all $m$. Then
+$\BB(n)-n<i_n<\BB(a(2\log_2n+c)+b)$ for infinitely many $n$. This is impossible. A
+machine that doubles the output of a program gives $\BB(n)\ge2\BB(n-c')-1$, so
+$\BB(n)-n\ge\BB(n-c')$ for almost all $n$, and $a(2\log_2n+c)+b<n-c'$ for almost all $n$. The weakly $2$-generic sets form a comeager
+class, which gives the second sentence together with Theorem~\ref{thm:randExec}.
+
+(3) Let $X$ be $2$-random and $Y=X\mathbin{\triangle}\emptyset'$. The map
+$Z\mapsto Z\mathbin{\triangle}\emptyset'$ preserves measure and is its own inverse, and it maps
+$\Sigma^0_1(\emptyset')$ classes to $\Sigma^0_1(\emptyset')$ classes. So it maps Martin-L\"of
+tests relative to $\emptyset'$ to such tests, and $Y$ is $2$-random. Both $X$ and $Y$ are
+$\Exec$-trivial by Theorem~\ref{thm:randExec}. But $X\oplus Y$ computes
+$\emptyset'=X\mathbin{\triangle}Y$, so $\BB^{\emptyset'}(n)\le\BB^{X\oplus Y}(n+c)$ by
+Paper~I, Lemma~3.2(2), and $X\oplus Y$ is not $\Exec$-trivial by Theorem~\ref{thm:obs}(2).
+For $\Sem$ take $X$ random relative to $\emptyset^{(\omega)}$ and
+$Y=X\mathbin{\triangle}\emptyset^{(\omega)}$, and use Theorem~\ref{thm:randSem} and the
+argument of Corollary~\ref{cor:fail}(2).
+\end{proof}
+
+Triviality is strictly stronger than $\mathrm{GL}_1$: every $1$-generic set is
+$\mathrm{GL}_1$ (Jockusch; see \cite{DH}), but by~(2) the weakly $2$-generic ones are not
+$\Exec$-trivial. The proof of~(2) is a category version of the argument for $\Omega$: a
+generic oracle can wait for a pattern whose first occurrence it pushes beyond any
+$\emptyset'$-computable bound. At the level of $1$-genericity this can be avoided.
+
+\begin{proposition}\label{prop:generic}
+There is a $1$-generic set $G\Tle\emptyset'$ that is $\Exec$-trivial. In fact
+$\BB^G(m)\le\BB(8m+c)$ for all $m\ge1$.
+\end{proposition}
+
+\begin{proof}
+For a string $\sigma$ write $U^\sigma(p)\!\downarrow_t$ if $U$ with oracle $\sigma$ halts on
+$p$ within $t$ steps and queries only numbers $<|\sigma|$, and $U^\sigma(p)\!\downarrow$ if
+this holds for some $t$. This is monotone in $\sigma$, and $U^G(p)$ halts within $t$ steps iff
+$U^{G\restriction m}(p)\!\downarrow_t$ for some $m$. Let $(W_e)$ be a standard numbering of the
+c.e.\ sets of strings. We build strings $\sigma_0\subseteq\sigma_1\subseteq\cdots$, with
+$\sigma_0$ empty, and put $G=\bigcup_j\sigma_j$. At stage $j$:
+\begin{enumerate}[label=(\roman*),nosep]
+\item If some $\tau\supseteq\sigma_j$ lies in $W_j$, let $b_j=1$ and let $\sigma'$ be the first
+ such $\tau$ in a fixed enumeration. Otherwise let $b_j=0$ and $\sigma'=\sigma_j$.
+\item Let $M_j=2^j$, and let $k_j$ be the largest $k$ such that some $\tau\supseteq\sigma'$
+ satisfies $U^\tau(p)\!\downarrow$ for at least $k$ programs $p$ with $|p|\le M_j$. Let
+ $(\tau,t_j)$ be the first pair found, in a fixed search, such that $\tau\supseteq\sigma'$ and
+ at least $k_j$ programs $p$ with $|p|\le M_j$ satisfy $U^\tau(p)\!\downarrow_{t_j}$. Put
+ $\sigma_{j+1}=\tau0$.
+\end{enumerate}
+The bit $b_j$ and the number $k_j<2^{M_j+1}$ answer $\Sigma_1$ questions, so $G\Tle\emptyset'$.
+By~(i), at stage $j$ either $G$ meets $W_j$ or $\sigma_j$ has no extension in $W_j$, so $G$ is
+$1$-generic.
+
+Let $|p|\le M_j$ and suppose $U^G(p)$ halts. Then $U^\rho(p)\!\downarrow$ for some
+$\rho\supseteq\tau$, where $\tau$ is the string chosen in~(ii). Every program that halts with
+oracle $\tau$ also halts with oracle $\rho$, and by the choice of $k_j$ at most $k_j$ programs
+of length $\le M_j$ halt with oracle $\rho$. At least $k_j$ of them halt with oracle $\tau$
+within $t_j$ steps. Hence these are exactly the programs that halt with oracle $\rho$, $p$ is
+one of them, and $U^G(p)$ halts within $t_j$ steps.
+
+To bound $t_j$, note that an oracle-free machine can recompute $\sigma_{j+1}$ and $t_j$ from
+$j$, the bits $b_0,\dots,b_j$ and the numbers $k_0,\dots,k_j$, because every search in~(i)
+and~(ii) then succeeds. Write $j$ self-delimitingly, and each $k_i$ in exactly $2^i+2$ bits.
+This gives a halting program of length at most $2^{j+1}+4j+2\log_2(j+1)+c_1\le2^{j+2}+c_2$
+that runs for at least $t_j$ steps, so $t_j\le\BB_{\mathrm t}(2^{j+2}+c_2)$. Now let $|p|=m\ge1$
+and choose $j$ with $2^{j-1}<m\le2^j$, so $2^{j+2}<8m$. If $U^G(p)$ halts, it does so within
+$\BB_{\mathrm t}(8m+c_2)$ steps, and its output is less than $2$ to that power. As at the end of
+the proof of Theorem~\ref{thm:randExec}, $\BB^G(m)\le\BB(8m+c)$. The converse
+$\BB(n)\le\BB^G(n+c)$ is trivial.
+\end{proof}
+
+By Corollary~\ref{cor:cone}, the set $G$ is $\mathrm{GL}_1$, and being $\Delta^0_2$ it is low.
+So the picture is the same on both sides. Among random sets, every $2$-random set is
+$\Exec$-trivial and some weakly $2$-random set is not. Among generic sets, some $1$-generic
+set is $\Exec$-trivial and no weakly $2$-generic set is. The construction decides all programs
+of length $\le2^j$ at once through the single number $k_j$. Deciding them one at a time would
+cost one bit of advice per program, and the halting times would no longer be bounded by
+$\BB$ of a linear function.
+
+\subsection*{Demuth randomness and a domination characterization}
+
+A \emph{Demuth test} is a sequence $(S_m)$ of $\Sigma^0_1$ classes with $\mu(S_m)\le2^{-m}$
+and $S_m=[W_{f(m)}]$ for an $\omega$-c.e.\ function $f$. Thus $f$ has a computable
+approximation whose number of changes at $m$ is bounded by a computable function, and only
+the final version of $S_m$ has to satisfy the measure bound. A set $Z$ passes the test if
+$Z\notin S_m$ for almost every $m$, and $Z$ is \emph{Demuth random} if it passes every Demuth
+test. If the tests are restricted to $S_m\supseteq S_{m+1}$, one obtains \emph{weak Demuth
+randomness}. Every $2$-random set is Demuth random, and every Demuth random set is
+Martin-L\"of random \cite{KN,Nies}.
+
+\begin{proposition}\label{prop:demuth}
+Every Demuth random set $X$ is $\Exec$-trivial. In fact $\BB^X(m)\le\BB(4m+c_X)$ for all $m$.
+Consequently:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item some low Martin-L\"of random set is $\Exec$-trivial;
+\item some high $\Delta^0_2$ weakly Demuth random set is not $\Exec$-trivial.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $T_p(Z)$ be the halting time of $U^Z(p)$, and let $\lambda_{p,s}=\mu\{Z:T_p(Z)\le s\}$
+and $\lambda_p=\lim_s\lambda_{p,s}$. For $m\in\N$ put
+$\Lambda_m(s)=\sum_{|p|\le m}\lambda_{p,s}$. This is a rational computable uniformly in $m$
+and $s$, nondecreasing in $s$, and bounded by $2^{m+1}$. Define a computable approximation
+$s_m[t]$ by $s_m[0]=0$, and $s_m[t+1]=t+1$ if
+$\Lambda_m(t+1)\ge\Lambda_m(s_m[t])+2^{-2m}$, and $s_m[t+1]=s_m[t]$ otherwise. Each change
+raises $\Lambda_m(s_m[t])$ by at least $2^{-2m}$, so there are at most $2^{3m+1}$ changes.
+Let $s_m$ be the final value. Then $\Lambda_m(t)<\Lambda_m(s_m)+2^{-2m}$ for all $t$, so
+$\sum_{|p|\le m}(\lambda_p-\lambda_{p,s_m})\le2^{-2m}$. Put
+\[
+ S_m=\{Z:\text{there is }p\text{ with }|p|\le m\text{ and }s_m<T_p(Z)<\infty\}.
+\]
+Then $\mu(S_m)\le2^{-2m}$. An index of $S_m$ is computable from $s_m$, so $(S_m)$ is a Demuth
+test. Hence there is $m_X$ with $X\notin S_m$ for all $m\ge m_X$. If $|p|=m\ge m_X$ and
+$U^X(p)$ halts, then $T_p(X)\le s_m$.
+
+An oracle-free machine reads a self-delimiting code of $m$ and then $3m+2$ bits giving the
+number of changes of $s_m[t]$. It runs the approximation until that many changes have
+occurred and then halts. Run on the right input, it computes $\Lambda_m(t)$ for all
+$t\le s_m$, so it runs for at least $s_m$ steps. Its input has length at most
+$3m+2\log_2(m+1)+c$. Hence $s_m\le\BB_{\mathrm t}(4m+c')$. The finitely many programs of
+length $<m_X$ only change the constant. As at the end of the proof of
+Theorem~\ref{thm:randExec}, $\BB^X(m)\le\BB(4m+c_X)$.
+
+(1) Demuth showed that for every $A\ge_T\emptyset'$ there is a Demuth random set $B$ with
+$B'\Teq A$ \cite[Proposition~2.2(ii)]{KN}. With $A=\emptyset'$ this gives a low Demuth random
+set. (2) Ku\v cera and Nies construct a weakly Demuth random $\Delta^0_2$ set $B$ that is high
+\cite[Theorem~3.1]{KN}. Then $B\oplus\emptyset'\Teq\emptyset'<_T\emptyset''\Tle B'$, so $B$
+is not $\mathrm{GL}_1$, and by Corollary~\ref{cor:cone} it is not $\Exec$-trivial.
+\end{proof}
+
+With Corollary~\ref{cor:cone}, Proposition~\ref{prop:demuth} gives a new proof of Demuth's
+theorem that every Demuth random set is $\mathrm{GL}_1$ \cite[Proposition~2.2(i)]{KN}. The
+proof of Theorem~\ref{thm:randExec} needs $\emptyset'$ to locate the stages $s_{p,m}$ exactly. Here
+the stages are only approximated, with a computably bounded number of changes, and the
+number of changes, $3m+O(1)$ bits, is the advice. The same advice is what the construction
+of Proposition~\ref{prop:generic} uses. Among the Martin-L\"of random sets, $\Omega$, some
+weakly $2$-random set and some weakly Demuth random set are not $\Exec$-trivial, while all
+Demuth random sets are.
+
+Next, $\Exec$-triviality has a characterization by a domination property. Let
+$H=\{q:U(q)\!\downarrow\}$, where $U$ is the oracle-free universal machine.
+
+\begin{proposition}\label{prop:domination}
+For every oracle $X$ the following are equivalent.
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $X$ is $\Exec$-trivial.
+\item There are $a,b$ such that whenever $U^X(p)$ halts, it halts within
+ $\BB_{\mathrm t}(a|p|+b)$ steps.
+\item There are $a,b$ and a function $F$, computed from $H$ by a Turing functional that on
+ input $p$ queries only programs of length $\le a|p|+b$, such that whenever $U^X(p)$ halts, it
+ halts within $F(p)$ steps.
+\end{enumerate}
+Moreover, if $Y\Tle X$ and $X$ is $\Exec$-trivial, then so is $Y$. In particular
+$\Exec$-triviality is a property of Turing degrees.
+\end{proposition}
+
+\begin{proof}
+(1)$\Rightarrow$(2). By Lemma~3.2(1) of Paper~I, $T_p(X)\le\BB^X_{\mathrm t}(|p|)<\BB^X(|p|+c)
+\le\BB(a(|p|+c)+b)$. A machine that simulates a program and then counts up to its output
+runs at least as long as that output, so $\BB(k)\le\BB_{\mathrm t}(k+c)$.
+(2)$\Rightarrow$(3). Let $F(p)=\BB_{\mathrm t}(a|p|+b)$. It is computable from the
+programs of length $\le a|p|+b$ in $H$.
+(3)$\Rightarrow$(1). Let $k=a|p|+b$ and let $N_k<2^{k+1}$ be the number of programs of
+length $\le k$ in $H$. An oracle-free machine reads a self-delimiting code of $p$ and then
+$N_k$ in $k+1$ bits. It enumerates $H$ until $N_k$ such programs have appeared, which gives
+the part of $H$ that $F(p)$ queries, and then outputs $F(p)$. Its input has length at most
+$(a+2)|p|+b'$, so $T_p(X)\le F(p)\le\BB((a+2)|p|+b')$ whenever $U^X(p)$ halts. As at the end of
+the proof of Theorem~\ref{thm:randExec}, this bound on halting times gives
+$\BB^X(m)\le\BB(a'm+b'')$.
+For the last claim, Lemma~3.2(2) of Paper~I gives $\BB^Y(n)\le\BB^X(n+c)$ when $Y\Tle X$.
+\end{proof}
+
+Programs of length $k$ have codes of size about $2^k$, so in~(3) the use is polynomial in the
+code of $p$. So $X$ is $\Exec$-trivial if and only if the halting-time function of $X$ is
+dominated by a function that is $\mathrm{wtt}$-reducible to $\emptyset'$ with a polynomial use
+bound. The $\Exec$-trivial degrees are closed downward but not under joins
+(Proposition~\ref{prop:trivial}(3)).
+
+\subsection*{Semantic triviality and genericity}
+
+For $\Sem$ the generic side can be settled completely. A set $G$ is \emph{arithmetically
+generic} if for every sentence $\psi$ of $\mathcal L_A$ (Paper~I, Section~4), with $\mathsf A$
+read as $G$, some initial segment of $G$ forces $\psi$ or forces its negation. Here forcing is
+strong Cohen forcing with strings as conditions \cite{DH}. For this we write sentences with
+$\neg,\land,\exists$ only, which changes lengths by a constant factor. The clauses are:
+$\sigma\Vdash\mathsf A(t)$ if the value $v$ of $t$ satisfies $v<|\sigma|$ and $\sigma(v)=1$;
+an atomic sentence without $\mathsf A$ is forced if it is true; $\sigma\Vdash\psi\land\chi$ if
+$\sigma$ forces both; $\sigma\Vdash\exists x\,\psi$ if $\sigma\Vdash\psi(t_n)$ for some $n$;
+and $\sigma\Vdash\neg\psi$ if no $\tau\supseteq\sigma$ forces $\psi$. We use three standard
+facts.
+\begin{enumerate}[label=(F\arabic*),nosep]
+\item Forcing is preserved under extension of $\sigma$, and every $\sigma$ has an extension
+ that forces $\psi$ or $\neg\psi$.
+\item The relation $\sigma\Vdash\psi$ is $\Sigma^0_{|\psi|+1}$, uniformly in $\sigma$ and
+ $\psi$. So $\emptyset^{(|\psi|+1)}$ decides it, uniformly.
+\item If $G$ is arithmetically generic, then $G\models\psi$ if and only if some initial
+ segment of $G$ forces $\psi$.
+\end{enumerate}
+An arithmetically generic set is $n$-generic for every $n$, and in particular $1$-generic.
+
+\begin{proposition}\label{prop:semgeneric}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item There is an arithmetically generic set $G\Tle\emptyset^{(\omega)}$ that is
+ $\Sem$-trivial. In particular some $1$-generic set is $\Sem$-trivial.
+\item No set that is $1$-generic relative to $\emptyset^{(\omega)}$ is $\Sem$-trivial. Hence
+ the $\Sem$-class of $\emptyset$ has measure one but is meager.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $\psi_0,\psi_1,\dots$ list all sentences of $\mathcal L_A$ in order of length, so
+$|\psi_i|\le c_1\log_2(i+2)$. For a description $\varphi$ let $\theta_\varphi$ be the
+sentence $\exists x_0(\varphi(x_0)\land\forall x_1(\varphi(x_1)\to x_1=x_0))$, which says
+that $\varphi$ describes a number. Its length is at most $c_2(|\varphi|+1)$. Let $M_j=2^j$.
+We build $\sigma_0\subseteq\sigma_1\subseteq\cdots$ with $\sigma_0$ empty. At stage $j$:
+\begin{enumerate}[label=(\roman*),nosep]
+\item If some $\tau\supseteq\sigma_j$ forces $\psi_j$, let $\sigma'$ be the first such $\tau$.
+ Otherwise let $\sigma'=\sigma_j$, which then forces $\neg\psi_j$.
+\item Let $k_j$ be the largest $k$ such that some $\tau\supseteq\sigma'$ forces
+ $\theta_\varphi$ for at least $k$ descriptions $\varphi$ with $|\varphi|\le M_j$. Let
+ $\sigma_{j+1}$ be the first such $\tau$ for $k=k_j$. For each $\varphi$ with
+ $|\varphi|\le M_j$ and $\sigma_{j+1}\Vdash\theta_\varphi$, let $x_\varphi$ be the least $n$
+ with $\sigma_{j+1}\Vdash\varphi(t_n)\land\forall x_1(\varphi(x_1)\to x_1=t_n)$. It exists
+ by the clause for $\exists$.
+\end{enumerate}
+Let $G=\bigcup_j\sigma_j$. By~(i) every sentence is decided by an initial segment of $G$, so
+$G$ is arithmetically generic. The construction is computable in $\emptyset^{(\omega)}$.
+
+Let $|\varphi|\le M_j$, and suppose that $\varphi$ describes a number $v$ over $G$. By~(F3)
+some $\rho\subset G$ forces $\theta_\varphi$, and we may take $\rho\supseteq\sigma_{j+1}$.
+By~(F1), $\rho$ forces every $\theta_{\varphi'}$ that $\sigma_{j+1}$ forces. By the maximality
+of $k_j$, $\varphi$ is among these, so $\sigma_{j+1}\Vdash\theta_\varphi$. By~(F3) the
+sentence forced in the definition of $x_\varphi$ is true in $G$, so $v=x_\varphi$.
+
+A fixed algorithm with oracle $\emptyset^{(d_j)}$, $d_j=c_3(2^j+1)$, computes from $j$ the
+strings $\sigma_0,\dots,\sigma_{j+1}$ and the largest $x_\varphi$ with $|\varphi|\le M_j$.
+By~(F2) the oracle decides every forcing question that occurs, together with the
+existential question in~(ii), and every search terminates. Its input has length
+$2\log_2(j+1)+c$. By~\eqref{eq:unifR}, every value described over $G$ by a description of
+length $m$ with $2^{j-1}<m\le2^j$ is at most $R(a(2\log_2(j+1)+c+d_j)+b)\le R(a'm+b')$. So
+$\Sem(G)\le_{\Lin}\Sem(\emptyset)$, and the converse is trivial.
+
+(2) Let $G$ be $1$-generic relative to $\emptyset^{(\omega)}$, and let $i_n$ be the least
+$i$ with $G(i)=\dots=G(i+n-1)=0$. It exists by $1$-genericity. The description
+$\forall x_1<t_n\,\neg\mathsf A(x_0+x_1)\land\forall x_2<x_0\,\exists x_1<t_n\,\mathsf
+A(x_2+x_1)$ has length $\le c\log_2(n+2)$, so $i_n\le\Sem(G)(c\log_2(n+2))$. The function $R$
+is computable in $\emptyset^{(\omega)}$. Repeat the proof of Proposition~\ref{prop:trivial}(2)
+with $R$ in place of $\BB$. The sets $D_N$ are then $\Delta^0_1(\emptyset^{(\omega)})$ and
+dense, so $G$ meets all of them, and $i_n>R(n)-n$ for infinitely many $n$. The description
+$\exists x_1(\varphi(x_1)\land x_0=(1+1)\cdot x_1)$ gives $R(n+c_4)\ge2R(n)$. So
+$R(n)-n\ge R(n-c_4)$ for almost all $n$, and $R(x)<R(y)$ whenever $y\ge x+c_4$ and $R(x)>0$.
+If $G$ were $\Sem$-trivial, then $i_n\le R(a(c\log_2(n+2))+b)<R(n-c_4)$ for almost all $n$,
+which is a contradiction. The sets that are $1$-generic relative to $\emptyset^{(\omega)}$
+form a comeager class. Together with Theorem~\ref{thm:randSem} this gives the second
+sentence.
+\end{proof}
+
+So $\Sem$ repeats the pattern of $\Exec$ one level up. Some sufficiently generic set is
+trivial, while full genericity relative to the oracle that computes the envelope is never
+trivial. For $\Sem$ the construction needs no advice. The oracle $\emptyset^{(d_j)}$ is already
+part of the budget, because by~\eqref{eq:unifR} it costs only a linear increase in length.
+
+\subsection*{Semantic triviality and randomness}
+
+By Theorem~\ref{thm:randSem}, every set random relative to $\emptyset^{(\omega)}$ is
+$\Sem$-trivial. A set is \emph{arithmetically random} if it is Martin-L\"of random relative
+to $\emptyset^{(n)}$ for every $n$. This does not suffice. Call a sequence $(T_m)$ a
+\emph{ladder test} if $T_m$ is a $\Sigma^0_1(\emptyset^{(m)})$ class, uniformly in $m$, with
+$\mu(T_m)\le2^{-m}$. Call $X$ \emph{ladder random} if for every ladder test, $X\notin T_m$
+for almost all $m$. Ladder tests play the role of Demuth tests one level up: the oracle of
+the $m$-th component grows with $m$.
+
+\begin{proposition}\label{prop:arith}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item There is an arithmetically random set $X\Tle\emptyset^{(\omega)}$ that is not
+ $\Sem$-trivial.
+\item Every set random relative to $\emptyset^{(\omega)}$ is ladder random, every ladder random
+ set is arithmetically random, and every ladder random set is $\Sem$-trivial. The set $X$
+ of~(1) is not ladder random.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Fix universal Martin-L\"of tests $(U^{(n)}_c)_c$ relative to $\emptyset^{(n)}$, uniformly in
+$n$, with $U^{(n)}_{c+1}\subseteq U^{(n)}_c$ and $\mu(U^{(n)}_c)\le2^{-c}$. So $Z$ is random
+relative to $\emptyset^{(n)}$ if and only if $Z\notin U^{(n)}_c$ for some $c$, and every
+$\emptyset^{(n)}$-computable set lies in every $U^{(n)}_c$. For $Z$ random relative to
+$\emptyset^{(n)}$ let $d_n(Z)$ be the least $c$ with $Z\notin U^{(n)}_c$.
+
+(1) \emph{A short description of $d_n$.} By the proof of Theorem~\ref{thm:randSem},
+membership in $\emptyset^{(n)}$ is expressed by a formula of length $O(n)$, uniformly in $n$.
+Now $Z\in U^{(n)}_y$ if and only if some initial segment $\sigma$ of $Z$ is enumerated into a
+fixed $\emptyset^{(n)}$-c.e.\ set at index $y$, which is witnessed by a finite initial segment
+of $\emptyset^{(n)}$. This is expressed by a formula $\mathrm{In}_n(y)$ with the predicate
+$\mathsf A$ for $Z$, with a fixed number of occurrences of the formula for $\emptyset^{(n)}$, of
+length $O(n)$. So $\neg\mathrm{In}_n(x_0)\land\forall y<x_0\,\mathrm{In}_n(y)$ describes $d_n(Z)$
+and has length at most $a_0n+b_0$. Hence $d_n(Z)\le\Sem(Z)(a_0n+b_0)$ whenever $Z$ is random
+relative to $\emptyset^{(n)}$.
+
+\emph{A density lemma.} Let $Q$ be a $\Pi^0_1(\emptyset^{(k)})$ class with $\mu(Q)>0$. Then
+there is a $\emptyset^{(k+1)}$-computable $Z\in Q$ with $\mu([Z\restriction m]\cap Q)>0$ for all
+$m$. Indeed, by the Lebesgue density theorem some $Z_0\in Q$ and $m_0$ satisfy
+$\mu([Z_0\restriction m]\cap Q)\ge2^{-m-1}$ for all $m\ge m_0$. The relation
+$\mu([\tau]\cap Q)\ge q$ is $\Pi^0_1(\emptyset^{(k)})$, so
+$Q^*=\{Z\supseteq Z_0\restriction m_0:\mu([Z\restriction m]\cap Q)\ge2^{-m-1}\text{ for all }m\ge m_0\}$
+is a nonempty $\Pi^0_1(\emptyset^{(k)})$ class. Its leftmost member $Z$ is computable in
+$\emptyset^{(k+1)}$. Every initial segment of $Z$ meets $Q$ in positive measure, and $Q$ is
+closed, so $Z\in Q$.
+
+\emph{Construction.} Let $D_n=R(n^2)+1$. We build strings $\sigma_0\subseteq\sigma_1\subseteq\cdots$
+and numbers $c_0,c_1,\dots$ such that
+$Q_k=[\sigma_k]\cap\bigcap_{i<k}(2^\omega\setminus U^{(i)}_{c_i})$ has positive measure, starting
+with $\sigma_0$ empty. At stage $k$, choose $c_k$ with $\mu(Q_k\setminus U^{(k)}_{c_k})>0$, which
+is possible since $\mu(U^{(k)}_c)\to0$. The class $Q'_k=Q_k\setminus U^{(k)}_{c_k}$ is
+$\Pi^0_1(\emptyset^{(k)})$. Let $Z$ be given by the density lemma for $Q'_k$. Since $Z$ is
+$\emptyset^{(k+1)}$-computable, it lies in the open set $U^{(k+1)}_{D_{k+1}}$, so there is
+$m>|\sigma_k|$ with $[Z\restriction m]\subseteq U^{(k+1)}_{D_{k+1}}$. Put
+$\sigma_{k+1}=Z\restriction m$. Then $Q_{k+1}=[\sigma_{k+1}]\cap Q'_k$ has positive measure.
+
+Let $X=\bigcup_k\sigma_k$. The $Q_k$ are closed, nonempty and decreasing, and their
+intersection is contained in $\bigcap_k[\sigma_k]=\{X\}$, so $X\in Q_k$ for all $k$. Hence
+$X\notin U^{(i)}_{c_i}$ for every $i$, and $X$ is arithmetically random. Moreover
+$X\in U^{(n)}_{D_n}$ for every $n\ge1$, so $d_n(X)>D_n>R(n^2)$. If $X$ were $\Sem$-trivial,
+there would be $a,b$ with $R(n^2)<d_n(X)\le\Sem(X)(a_0n+b_0)\le R(a(a_0n+b_0)+b)$ for almost
+all $n$. This contradicts the monotonicity of $R$. Every step of the construction is
+computable in $\emptyset^{(\omega)}$, using the uniform measure approximations listed before
+Theorem~\ref{thm:randExec}, so $X\Tle\emptyset^{(\omega)}$.
+
+(2) A ladder test is a sequence of uniformly $\Sigma^0_1(\emptyset^{(\omega)})$ classes with
+$\sum_m\mu(T_m)<\infty$, so every set random relative to $\emptyset^{(\omega)}$ passes it, by
+Solovay's characterization relativized to $\emptyset^{(\omega)}$. If $(V_c)$ is a Martin-L\"of
+test relative to $\emptyset^{(n)}$, then $T_m=V_m$ for $m\ge n$ and $T_m=\emptyset$ for $m<n$
+is a ladder test, so a ladder random set avoids some $V_c$. The set $X$ of~(1) lies in
+$U^{(m)}_{D_m}\subseteq U^{(m)}_m$ for all $m\ge1$, and $(U^{(m)}_m)$ is a ladder test.
+
+For $\Sem$-triviality, return to the proof of Theorem~\ref{thm:randSem}. The class
+$S_{\varphi,b}$ is $\Sigma^0_r$ or $\Pi^0_r$ with $r\le|\varphi|+2$. So $b_{\varphi,j}$ is
+computable in $\emptyset^{(|\varphi|+3)}$, and the class $V_{\varphi,j}\supseteq
+S_{\varphi,b_{\varphi,j}}$ with $\mu(V_{\varphi,j})<2^{-j}$ can be chosen
+$\Sigma^0_1(\emptyset^{(|\varphi|+3)})$, uniformly in $\varphi$ and $j$. With $e$ as there,
+$T'_m=\bigcup_{|\varphi|=m}V_{\varphi,(e+1)m+3}$ is $\Sigma^0_1(\emptyset^{(m+3)})$ uniformly,
+and $\mu(T'_m)\le2^{-m-3}$. So $T_{m}=T'_{m-3}$ for $m\ge3$ defines a ladder test. If $X$ is
+ladder random, then $v_\varphi(X)\le b_{\varphi,(e+1)|\varphi|+3}$ for all but finitely many
+$\varphi$. The end of the proof of Theorem~\ref{thm:randSem} then gives
+$\Sem(X)\le_{\Lin}\Sem(\emptyset)$.
+\end{proof}
+
+The two observables therefore show the same picture. For $\Exec$, every $2$-random set and
+every Demuth random set is trivial, and some weakly $2$-random set is not. For $\Sem$, every
+set random relative to $\emptyset^{(\omega)}$ and every ladder random set is trivial, and
+some arithmetically random set is not. Neither sufficient condition is necessary
+(Propositions~\ref{prop:mlexec}(3) and~\ref{prop:ladder} below). The set of
+Proposition~\ref{prop:arith}(1) is the analogue of $\Omega$. It is random at
+every finite level, but it is computable in $\emptyset^{(\omega)}$, and its randomness
+deficiencies grow faster than the envelope can describe.
+
+\subsection*{Refinements}
+
+Demuth randomness is sufficient but not necessary for $\Exec$-triviality among the
+Martin-L\"of random sets. What is needed is to pass one particular family of Demuth tests.
+For $k\in\N$ and $m\ge1$ let
+\[
+ L^k_m=\{Z:\text{there is }p\text{ with }|p|\le m\text{ and }
+ \BB_{\mathrm t}((k+4)m+k)<T_p(Z)<\infty\}.
+\]
+A set is \emph{$K$-trivial} if $K(A\restriction n)\le K(n)+O(1)$, where $K$ is prefix-free
+complexity; equivalently, $A$ is low for $K$ \cite{Nies}.
+
+\begin{proposition}\label{prop:mlexec}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item There is $k_0$ such that $(L^k_m)_{m\ge1}$ is a Demuth test for every $k\ge k_0$. An
+ oracle $X$ is $\Exec$-trivial if and only if it passes $(L^k_m)_m$ for some $k\ge k_0$.
+\item Every $K$-trivial set $A$ is $\Exec$-trivial, with $\BB^A(n)\le\BB(2n+c_A)$.
+\item There is an $\omega$-c.e.\ Martin-L\"of random set that is $\Exec$-trivial. It is not
+ Demuth random.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) $\BB_{\mathrm t}(N)$ has a computable approximation, the largest halting time among the
+programs of length $\le N$ seen so far, with at most $2^{N+1}$ changes. So an index of
+$L^k_m$ is $\omega$-c.e. In the proof of Proposition~\ref{prop:demuth},
+$s_m\le\BB_{\mathrm t}(4m+c')$. For $k\ge k_0:=c'$ this gives $L^k_m\subseteq S_m$, so
+$\mu(L^k_m)\le2^{-2m}$. If $X$ passes $(L^k_m)_m$, then $T_p(X)\le\BB_{\mathrm t}((k+4)|p|+k)$
+whenever $U^X(p)$ halts and $|p|$ is large, and $X$ is $\Exec$-trivial by
+Proposition~\ref{prop:domination}. Conversely, Proposition~\ref{prop:domination}(2) gives
+$a,b$ with $T_p(X)\le\BB_{\mathrm t}(a|p|+b)$. For $k\ge\max(a,b,k_0)$ and $|p|\le m$ this is
+at most $\BB_{\mathrm t}((k+4)m+k)$, so $X\notin L^k_m$ for every $m$.
+
+(2) Let $U^A(p)=v$ with $|p|\le n$. Then the plain complexity of $v$ relative to $A$ is at
+most $n+O(1)$, so its prefix-free complexity relative to $A$ is at most $2n+O(1)$. Since $A$
+is low for $K$, $K(v)\le2n+O(1)$, and so $v=U(q)$ for some $q$ with $|q|\le2n+c_A$.
+
+(3) Let $s_m$ and $S_m$ be as in the proof of Proposition~\ref{prop:demuth}, let $(U_c)$ be
+a universal Martin-L\"of test, and for $K\ge1$ put
+$P_K=2^\omega\setminus(U_2\cup\bigcup_{1\le k\le K}S_k)$ and $P_\infty=\bigcap_KP_K$. These
+are closed sets. Let $Q(\tau,K)$ say that $\mu([\tau]\cap P_K)\ge2^{-2K}$.
+
+If $Q(\sigma,K)$ holds, then some child $\tau$ of $\sigma$ has
+$\mu([\tau]\cap P_K)\ge2^{-2K-1}$, and since $\mu(S_{K+1})\le2^{-2K-2}$, $Q(\tau,K+1)$
+holds. Also $\mu(P_1)\ge1-\frac14-\frac14>2^{-2}$, so $Q(\emptyset,1)$ holds. Let
+$\sigma_0$ be empty and let $\sigma_{m+1}$ be the leftmost child $\tau$ of $\sigma_m$ with
+$Q(\tau,m+2)$. Then $|\sigma_m|=m$ and $Q(\sigma_m,m+1)$ for all $m$. Since
+$\sum_{k>m+1}\mu(S_k)<2^{-2m-2}$, every $[\sigma_m]$ meets $P_\infty$ in positive measure.
+So $X=\bigcup_m\sigma_m$ lies in the closed set $P_\infty$. Hence $X\notin U_2$, and $X$ is
+Martin-L\"of random. Also $X\notin S_k$ for every $k$, so, as in the proof of
+Proposition~\ref{prop:demuth}, $T_p(X)\le s_{|p|}\le\BB_{\mathrm t}(4|p|+c')$ whenever
+$U^X(p)$ halts, and $X$ is $\Exec$-trivial by Proposition~\ref{prop:domination}.
+
+It remains to approximate $X$. Fix values of $s_1,\dots,s_K$. With these values the set
+$[\tau]\setminus P_K$ is effectively open, so ``$\mu([\tau]\cap P_K)\ge2^{-2K}$'' is a
+$\Pi^0_1$ statement, and its stagewise approximation changes at most once. The approximation
+of $(s_1,\dots,s_K)$ changes at most $\prod_{k\le K}(2^{3k+1}+1)$ times. So $Q(\tau,K)$ has a
+computable approximation with a computably bounded number of changes, and so does
+$\sigma_m$, which depends on $Q(\tau,K)$ for $|\tau|\le m$ and $K\le m+1$. Thus $X$ is
+$\omega$-c.e. Finally, $G_m=[\sigma_m]$ is a Demuth test ($\mu(G_m)=2^{-m}$, with an
+$\omega$-c.e.\ index) and $X\in G_m$ for every $m$, so $X$ is not Demuth random.
+\end{proof}
+
+Among the Martin-L\"of random sets we therefore have
+\[
+ \text{Demuth random}\subsetneq\Exec\text{-trivial}\subseteq\mathrm{GL}_1,
+\]
+and by~(1) $\Exec$-triviality means passing one of the specific Demuth tests $(L^k_m)_m$,
+whose number of changes is exponential in $m$. The second inclusion is also strict
+(Proposition~\ref{prop:lowrandom} below). By~(2)
+the $\Exec$-trivial sets also include the $K$-trivial sets, which form an ideal, so
+large subclasses of the $\Exec$-trivial sets are closed under joins although the whole class
+is not (Proposition~\ref{prop:trivial}(3)).
+
+For $\Sem$, ladder randomness is likewise sufficient but not necessary.
+
+\begin{proposition}\label{prop:ladder}
+There is an arithmetically random $\Sem$-trivial set $X\Tle\emptyset^{(\omega)}$ that is
+not ladder random.
+\end{proposition}
+
+\begin{proof}
+Let $U^{(n)}_c$ be as in the proof of Proposition~\ref{prop:arith}, and $V_{\varphi,j}$ and
+$e$ as in the proof of Theorem~\ref{thm:randSem}, with $V_{\varphi,j}$ a
+$\Sigma^0_1(\emptyset^{(|\varphi|+3)})$ class, uniformly (proof of
+Proposition~\ref{prop:arith}(2)). For $k\ge1$ let
+\[
+ R_k=U^{(k)}_{4k+3}\cup\bigcup_{|\varphi|=k}V_{\varphi,(e+5)k+3}.
+\]
+This is a $\Sigma^0_1(\emptyset^{(k+3)})$ class, uniformly in $k$, with
+$\mu(R_k)\le2^{-4k-3}+2^{ek}2^{-(e+5)k-3}\le2^{-4k-2}$. Let
+$P_K=2^\omega\setminus\bigcup_{1\le k\le K}R_k$ and $P_\infty=\bigcap_KP_K$, let
+$K(m)=\lfloor m/2\rfloor$ and $r_m=2^{-2m-1}$. Let $\sigma_0$ be empty, and let
+$\sigma_{m+1}$ be the leftmost child $\tau$ of $\sigma_m$ with
+$\mu([\tau]\cap P_{K(m+1)})\ge r_{m+1}$.
+
+This is well defined. We have $\mu(P_K)\ge1-\sum_k2^{-4k-2}>r_0$. If
+$\mu([\sigma_m]\cap P_{K(m)})\ge r_m$, some child $\tau$ has
+$\mu([\tau]\cap P_{K(m)})\ge r_m/2$, and passing to $P_{K(m+1)}$ removes at most
+$\mu(R_{K(m)+1})\le2^{-4K(m)-6}\le2^{-2m-4}$, so
+$\mu([\tau]\cap P_{K(m+1)})\ge2^{-2m-2}-2^{-2m-4}\ge r_{m+1}$. Moreover
+$\sum_{k>K(m)}\mu(R_k)\le\frac{16}{15}2^{-4K(m)-6}<r_m$, so every $[\sigma_m]$ meets the
+closed set $P_\infty$, and $X=\bigcup_m\sigma_m\in P_\infty$.
+
+Hence $X\notin U^{(k)}_{4k+3}$ for every $k\ge1$, so $X$ is arithmetically random. Also
+$X\notin V_{\varphi,(e+5)|\varphi|+3}$ for every $\varphi$, so
+$v_\varphi(X)\le b_{\varphi,(e+5)|\varphi|+3}$. As at the end of the proof of
+Theorem~\ref{thm:randSem}, $b_{\varphi,j}$ with $j$ linear in $|\varphi|$ is computed by a
+fixed algorithm with oracle $\emptyset^{(|\varphi|+c)}$ on an input of length $O(|\varphi|)$,
+so $X$ is $\Sem$-trivial.
+
+The statement $\mu([\tau]\cap P_K)\ge r$ is $\Pi^0_1(\emptyset^{(K+3)})$, so $\emptyset^{(K+4)}$
+decides it. Hence $\sigma_m$ is computable in $\emptyset^{(K(m)+4)}$, and so in
+$\emptyset^{(m)}$ for $m\ge8$, uniformly. Then $T_m=[\sigma_m]$ for $m\ge8$ and
+$T_m=\emptyset$ for $m<8$ is a ladder test, and $X\in T_m$ for every $m\ge8$. So $X$ is not
+ladder random, and $X\Tle\emptyset^{(\omega)}$.
+\end{proof}
+
+Finally, the description of the largest jump-congruence
+(Proposition~\ref{prop:kernel}) extends to other bases and to $\Sem$ and $\Tr$.
+It works over any base below $X$, but the cone invariant alone does not determine the class.
+
+\begin{proposition}\label{prop:base}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item Let $Z\Tle X$. Then $X\approx_\infty Z$ if and only if
+ $\Exec(X\oplus Z^{(j)})\approx_{\Lin}\Exec(Z^{(j)})$ for every $j$. In that case
+ $X^{(j)}\Teq X\oplus Z^{(j)}$ for every $j$.
+\item There is an $X$ with $X^{(j+1)}\oplus\emptyset^{(j)}\Teq X^{(j)}\oplus\emptyset^{(j+1)}$
+ for every $j$ (the invariant of Corollary~\ref{cor:cone} at every level) that is not
+ $\approx_0$-equivalent to $\emptyset$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Replace $\emptyset^{(j)}$ by $Z^{(j)}$ in the proof of
+Proposition~\ref{prop:kernel}(3). Corollary~\ref{cor:cone} for $X\oplus Z^{(j)}$ and $Z^{(j)}$
+gives $(X\oplus Z^{(j)})'\Teq X\oplus Z^{(j+1)}$, since $Z^{(j)}\Tle(X\oplus Z^{(j)})'$. With
+$X\Teq X\oplus Z$ this gives $X^{(j)}\Teq X\oplus Z^{(j)}$ by induction, and hence
+$\Exec(X^{(j)})\approx_{\Lin}\Exec(Z^{(j)})$. Conversely, if $X\approx_\infty Z$, then
+Corollary~\ref{cor:cone} at level $j$ and $Z^{(j)}\Tle X^{(j)}$ give
+$X^{(j+1)}\Teq X^{(j)}\oplus Z^{(j+1)}$, so again $X^{(j)}\Teq X\oplus Z^{(j)}$ by induction,
+and $\Exec(X\oplus Z^{(j)})\approx_{\Lin}\Exec(X^{(j)})\approx_{\Lin}\Exec(Z^{(j)})$.
+(2) Let $X$ be arithmetically generic. For every $n$, $X$ is $n$-generic, so
+$X^{(n)}\Teq X\oplus\emptyset^{(n)}$ (Jockusch; see \cite{DH}). Both sides of the invariant at
+level $j$ are then Turing equivalent to $X\oplus\emptyset^{(j+1)}$. But $X$ is weakly
+$2$-generic, so $X\not\approx_0\emptyset$ by Proposition~\ref{prop:trivial}(2).
+\end{proof}
+
+For $\Sem$ and $\Tr$ the picture is the same, one $\omega$-jump at a time. The jump causes no
+difficulty here, since it respects $\Sem$-equivalence (Proposition~\ref{prop:JSem}). For
+$k\le\infty$ write $X\approx^{\Sem}_kY$ if
+$\Sem(X^{(\omega\cdot j)})\approx_{\Lin}\Sem(Y^{(\omega\cdot j)})$ for all $j\le k$.
+
+\begin{proposition}\label{prop:kernelSem}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $\approx^{\Sem}_\infty$ is the largest equivalence relation inside
+ $\Sem$-equivalence that $\Tr$ respects, and $\J$ also respects it.
+\item The relations $\approx^{\Sem}_k$ strictly decrease.
+\item $X\approx^{\Sem}_\infty\emptyset$ if and only if
+ $\Sem(X\oplus\emptyset^{(\omega\cdot j)})\approx_{\Lin}\Sem(\emptyset^{(\omega\cdot j)})$ for
+ every $j$, and then $X^{(\omega\cdot j)}\Teq X\oplus\emptyset^{(\omega\cdot j)}$ for every $j$.
+ The class of $\emptyset$ contains every set that is Martin-L\"of random relative to
+ $\emptyset^{(\omega\cdot j)}$ for every $j$, and no set that is $1$-generic relative to
+ $\emptyset^{(\omega)}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Theorem~\ref{thm:randSem} relativizes: if $X$ is random relative to $A^{(\omega)}$, then
+$\Sem(A\oplus X)\approx_{\Lin}\Sem(A)$. The proof is the same, with~\eqref{eq:unifR}
+relativized to $A$ (membership in $A^{(d)}$ is defined from the predicate for $A$ by a
+formula of length $O(d)$).
+
+(1) As in Proposition~\ref{prop:kernel}(1), with $\Tr$ in place of $\J$ and
+$\Tr^j(X)=X^{(\omega\cdot j)}$. For $\J$: $(X')^{(\omega\cdot j)}\Teq X^{(\omega\cdot j)}$ by a
+fixed reduction when $j\ge1$ (Theorem~\ref{thm:obs}(4)), and $\Sem(X')\approx_{\Lin}\Sem(X)$ by Theorem~\ref{thm:obs}(1).
+
+(3) Let $A=\emptyset^{(\omega\cdot j)}$ and suppose
+$\Sem(X\oplus A)\approx_{\Lin}\Sem(A)$. Corollary~\ref{cor:cone} for $X\oplus A$ and $A$
+gives $(X\oplus A)^{(\omega)}\oplus A\Teq X\oplus A\oplus A^{(\omega)}$, so
+$(X\oplus A)^{(\omega)}\Teq X\oplus\emptyset^{(\omega\cdot(j+1))}$. The two directions now
+follow as in Proposition~\ref{prop:kernel}(3), with the $\omega$-jump in place of the jump and
+Theorem~\ref{thm:obs}(1) applied to fixed Turing reductions. A set random relative to every
+$\emptyset^{(\omega\cdot(j+1))}$ satisfies the condition by the relativized
+Theorem~\ref{thm:randSem}. A set $1$-generic relative to $\emptyset^{(\omega)}$ is not even
+$\Sem$-trivial (Proposition~\ref{prop:semgeneric}(2)).
+
+(2) By the relativized Ku\v cera--G\'acs theorem there is an $X$ random relative to
+$\emptyset^{(\omega\cdot(k+1))}$ with
+$X\oplus\emptyset^{(\omega\cdot(k+1))}\Teq\emptyset^{(\omega\cdot(k+2))}$. As in~(3),
+$X\approx^{\Sem}_k\emptyset$. But
+$\emptyset^{(\omega\cdot(k+2))}\Tle X^{(\omega\cdot(k+1))}$, so
+$\Sem(\emptyset^{(\omega\cdot(k+2))})\le_{\Lin}\Sem(X^{(\omega\cdot(k+1))})$, while by
+Theorem~\ref{thm:obs}(3) relative to $\emptyset^{(\omega\cdot(k+1))}$ the function
+$\Sem(\emptyset^{(\omega\cdot(k+1))})\circ h$ is eventually dominated by
+$\Sem(\emptyset^{(\omega\cdot(k+2))})$ for every computable $h$, as in
+Corollary~\ref{cor:fail}(2).
+\end{proof}
+
+Finally we locate the $\approx_\infty$-class of $\emptyset$, which we denote by
+$\mathcal C_\infty$, among standard classes. It is not described by a randomness notion or by
+a genericity notion: it contains sets of both kinds and sets of neither kind, and on the
+random side it is incomparable with the usual notions between Martin-L\"of randomness and
+arithmetic randomness.
+
+\begin{proposition}\label{prop:classzero}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $\mathcal C_\infty$ is closed downward under $\Tle$ but not under $\oplus$.
+\item If $k\ge1$ and $X^{(k)}\Teq\emptyset^{(k)}$, then $X\in\mathcal C_\infty$ if and only if
+ $X\approx_{k-1}\emptyset$. In particular a $\Delta^0_2$ set lies in $\mathcal C_\infty$ if and
+ only if it is $\Exec$-trivial, and every $\Delta^0_2$ set in $\mathcal C_\infty$ is low.
+\item $\mathcal C_\infty$ contains every $K$-trivial set, a low $1$-generic set, a low Demuth
+ random set, an $\omega$-c.e.\ Martin-L\"of random set that is not Demuth random, and every
+ arithmetically random set. It contains no weakly $2$-generic set, and it misses some weakly
+ $2$-random set and some Demuth random set.
+\item Consequently, among the Martin-L\"of random sets, $\mathcal C_\infty$ is incomparable
+ under inclusion with the Demuth random sets and with the weakly $2$-random sets, and it
+ contains every arithmetically random set. It also contains noncomputable sets that are
+ neither Martin-L\"of random nor $1$-generic.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $Y\Tle X\in\mathcal C_\infty$. Then $\emptyset^{(j)}\Tle Y^{(j)}\Tle X^{(j)}$ by fixed
+reductions, so by Paper~I, Lemma~3.2(2),
+$\Exec(\emptyset^{(j)})\le_{\Lin}\Exec(Y^{(j)})\le_{\Lin}\Exec(X^{(j)})
+\approx_{\Lin}\Exec(\emptyset^{(j)})$ for every $j$. For $\oplus$, let $X$ be arithmetically
+random and $Y=X\mathbin{\triangle}\emptyset'$. As in the proof of
+Proposition~\ref{prop:trivial}(3), the map $Z\mapsto Z\mathbin{\triangle}\emptyset'$ preserves
+Martin-L\"of tests relative to $\emptyset^{(n)}$ for every $n\ge1$, so $Y$ is arithmetically
+random. Both lie in $\mathcal C_\infty$ by Proposition~\ref{prop:kernel}(3), but $X\oplus Y$
+computes $\emptyset'$ and is not $\Exec$-trivial.
+
+(2) For $j\ge k$ we have $X^{(j)}\Teq\emptyset^{(j)}$, so
+$\Exec(X^{(j)})\shift\Exec(\emptyset^{(j)})$ by Paper~I, Lemma~3.2(2). Hence only the levels
+$j<k$ matter. If $X\Tle\emptyset'$ is $\Exec$-trivial, then it is $\mathrm{GL}_1$, so
+$X'\Teq X\oplus\emptyset'\Teq\emptyset'$, and the case $k=1$ applies. Conversely every member
+of $\mathcal C_\infty$ is $\Exec$-trivial.
+
+(3) $K$-trivial sets are low \cite{Nies} and $\Exec$-trivial by
+Proposition~\ref{prop:mlexec}(2). The sets of Propositions~\ref{prop:generic},
+\ref{prop:demuth}(1) and~\ref{prop:mlexec}(3) are $\Delta^0_2$ and $\Exec$-trivial, so they
+lie in $\mathcal C_\infty$ by~(2). Arithmetic randomness and weak $2$-genericity are handled
+by Proposition~\ref{prop:kernel}(3), and the weakly $2$-random set of
+Proposition~\ref{prop:trivial}(1) is not $\Exec$-trivial. Finally, by Demuth's theorem
+\cite[Proposition~2.2(ii)]{KN} there is a Demuth random $B$ with $B'\Teq\emptyset''$. Then
+$\Exec(B')\shift\Exec(\emptyset'')$, which is not $\le_{\Lin}\Exec(\emptyset')$ by
+Theorem~\ref{thm:obs}(2). So $B\not\approx_1\emptyset$.
+
+(4) The low Martin-L\"of random set of~(3) is not weakly $2$-random, since no noncomputable
+$\Delta^0_2$ set is, and the $\omega$-c.e.\ one is not Demuth random. In the other direction,
+(3) gives a weakly $2$-random set and a Demuth random set outside $\mathcal C_\infty$. A
+noncomputable c.e.\ $K$-trivial set exists \cite{Nies}. It is not Martin-L\"of random, since
+it is low for $K$, and not $1$-generic, since no noncomputable c.e.\ set is.
+\end{proof}
+
+Relativizing Proposition~\ref{prop:mlexec}(1) to the bases
+$\emptyset^{(j)}$ describes $\mathcal C_\infty$ by tests: $X\in\mathcal C_\infty$ if and only
+if, for every $j$, $X$ passes one of the families $(L^{k}_m)_m$ defined relative to
+$\emptyset^{(j)}$, which are Demuth tests relative to $\emptyset^{(j)}$. This description
+still uses every level of the jump hierarchy, and by Proposition~\ref{prop:kernel}(2) no
+finite part of it suffices.
+
+Lowness does not help: the following answers negatively the question whether every low
+Martin-L\"of random set is $\Exec$-trivial. We use a lemma of Ku\v cera
+\cite{DH,Nies}: if $Q$ is a $\Pi^0_1$ class with $\mu(Q)>0$ and $Z$ is Martin-L\"of random,
+then some tail of $Z$ lies in $Q$. (Let $W$ be a prefix-free c.e.\ set of strings generating
+$2^\omega\setminus Q$, so $q=\mu([W])<1$. The classes $[W^k]$ of sequences beginning with $k$
+strings from $W$ are uniformly $\Sigma^0_1$ with measure $q^k$, so $Z\notin[W^k]$ for some
+least $k\ge1$. Then $Z=w_1\cdots w_{k-1}Y$ with $w_i\in W$ and $Y\notin[W]$, that is,
+$Y\in Q$.)
+
+\begin{proposition}\label{prop:lowrandom}
+Every nonempty $\Pi^0_1$ class of Martin-L\"of random sets contains a low set that is not
+$\Exec$-trivial. Consequently:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item among the Martin-L\"of random sets, the $\Exec$-trivial ones form a proper subclass of
+ the $\mathrm{GL}_1$ ones, and lowness does not imply $\Exec$-triviality;
+\item some Martin-L\"of random $X$ with $X^{(j)}\Teq X\oplus\emptyset^{(j)}$ for every $j$
+ is not in $\mathcal C_\infty$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $Q_0$ be the given class. A nonempty $\Pi^0_1$ class all of whose members are
+Martin-L\"of random has positive measure, because a $\Pi^0_1$ null class contains no
+Martin-L\"of random set. We build, computably in $\emptyset'$, nonempty $\Pi^0_1$ classes
+$Q_0\supseteq Q_1\supseteq\cdots$, given by indices. Whether a given $\Pi^0_1$ class is
+nonempty is decided by $\emptyset'$.
+
+At stage $2e$, if $\{X\in Q_{2e}:\Phi^X_e(e)\!\uparrow\}$ is nonempty, let $Q_{2e+1}$ be this
+class; otherwise $Q_{2e+1}=Q_{2e}$.
+
+At stage $2k+1$, let $Y\in Q_{2k+1}$ be a tail of $\Omega$. It exists by Ku\v cera's lemma.
+Since $Y\Teq\Omega$, $Y$ is not $\mathrm{GL}_1$ and hence not $\Exec$-trivial, so
+condition~(2) of Proposition~\ref{prop:domination} fails for $Y$. Hence there is a program
+$p$ with
+$\BB_{\mathrm t}((k+4)|p|+k)<T_p(Y)<\infty$. Search, with $\emptyset'$, for a string
+$\sigma$, a program $p$ and a number $s$ such that $U^\sigma(p)$ halts in exactly $s$ steps
+using only $\sigma$, $s>\BB_{\mathrm t}((k+4)|p|+k)$, and $Q_{2k+1}\cap[\sigma]\ne\emptyset$.
+The witness $Y\restriction T_p(Y)$ shows that the search succeeds. Let
+$Q_{2k+2}=Q_{2k+1}\cap[\sigma]$.
+
+Let $X\in\bigcap_iQ_i$, which is nonempty by compactness. Then $X$ is Martin-L\"of random.
+For every $e$, $e\in X'$ if and only if stage $2e$ did not choose the divergence class, so
+$X'\Tle\emptyset'$ and $X$ is low. For every $k$, the program chosen at stage $2k+1$ has
+$T_p(X)>\BB_{\mathrm t}((k+4)|p|+k)$. Given $a,b$, take $k\ge\max(a,b)$. So
+condition~(2) of Proposition~\ref{prop:domination} fails, and $X$ is not $\Exec$-trivial.
+
+(1) The set $X$ is low, hence $\mathrm{GL}_1$. (2) A low set satisfies
+$X^{(j)}\Teq\emptyset^{(j)}\Teq X\oplus\emptyset^{(j)}$ for $j\ge1$, and $X\notin\mathcal
+C_\infty$ because it is not $\Exec$-trivial.
+\end{proof}
+
+Among the Martin-L\"of random sets we therefore have
+\[
+ \text{Demuth random}\subsetneq\Exec\text{-trivial}\subsetneq\mathrm{GL}_1,
+\]
+and $\Exec$-triviality is incomparable with weak $2$-randomness. For low Martin-L\"of
+random sets, $\Exec$-triviality is therefore a genuine further condition. By
+Proposition~\ref{prop:classzero}(2) it is the same as membership in $\mathcal C_\infty$.
+
+The linear scale in the definition of $\Exec$-triviality cannot be replaced by input
+shift for random oracles. The gain from a random oracle is about $\log_2n$ bits.
+
+\begin{proposition}\label{prop:shift}
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item If $X$ is weakly $2$-random, then there is a constant $c$, independent of $X$, such
+ that $\BB^X(n-\lfloor\log_2n\rfloor+c)>\BB(n)$ for infinitely many $n$. Hence for every
+ $d$, $\BB^X(n)>\BB(n+d)$ for infinitely many $n$, and $\Exec(X)$ is not input-shift
+ equivalent to $\Exec(\emptyset)$.
+\item Let $j$ be a computable nondecreasing function with $\sum_n2^{-j(n)}<\infty$, for
+ instance $j(n)=\lfloor\log_2n\rfloor+2\lfloor\log_2\log_2n\rfloor$ for $n\ge4$. If $X$ is
+ $2$-random, then $\BB^X(n)\le\BB(n+j(n)+c_X)$ for all $n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $D$ be the set of $n\ge2$ that are not powers of $2$, and $g(n)=\lfloor\log_2n\rfloor$.
+The map $n\mapsto n-g(n)$ is injective on $D$, and $\sum_{n\in D}2^{-g(n)}=\infty$. Let the
+blocks $B_n$, $n\in D$, be consecutive disjoint intervals of $\N$ with $|B_n|=g(n)$. Let
+$N_n<2^{n+1}$ be the number of oracle-free programs of length $\le n$ that halt, written with
+$n+1$ binary digits, and let $E_n$ be the class of $Z$ whose bits on $B_n$ are the last
+$g(n)$ digits of $N_n$. The $E_n$ are clopen, independent, computable from $\emptyset'$
+uniformly, and $\mu(E_n)=2^{-g(n)}$. So for each $N$ the class
+$\bigcap_{n\in D,n\ge N}(2^\omega\setminus E_n)$ is $\Pi^0_1(\emptyset')$, hence
+$\Pi^0_2$, and null. A weakly $2$-random $X$ avoids all of them, so $X\in E_n$ for infinitely
+many $n\in D$.
+
+Let $M$ be the oracle machine that, on input $r$, finds $n\in D$ with $|r|=n+1-g(n)$, reads
+the $g(n)$ bits $b$ of its oracle on $B_n$, and lets $N$ be the number whose binary digits
+are $r$ followed by $b$. It enumerates oracle-free halting programs of length $\le n$ until
+$N$ of them have appeared, and outputs $1$ plus the largest of their values ($1$ if there
+are none). If $X\in E_n$ and $r$ consists of the first $n+1-g(n)$ digits of $N_n$, then
+$M^X(r)=\BB(n)$. Hence $\BB^X(n+1-g(n)+|q_M|)>\BB(n)$, which is the claim with
+$c=|q_M|+1$. For the second claim, if $m=n-g(n)+c$, then
+$n\ge m+\lfloor\log_2m\rfloor-c-1$ for large $n$, and $\lfloor\log_2m\rfloor$ is unbounded.
+
+(2) Let $T_p(Z)$, $\lambda_p$ and $\lambda_{p,s}$ be as in the proof of
+Theorem~\ref{thm:randExec} with $A=\emptyset$, and
+$\Lambda_n(s)=\sum_{|p|\le n}\lambda_{p,s}<2^{n+1}$, with limit $\Lambda_n$. Let $a_n$ be the
+largest integer with $a_n2^{-j(n)}<\Lambda_n$ (or $0$), and let $t_n$ be the least $s$ with
+$\Lambda_n(s)\ge a_n2^{-j(n)}$. Then
+$\sum_{|p|\le n}(\lambda_p-\lambda_{p,t_n})\le2^{-j(n)}$, and $a_n<2^{n+1+j(n)}$. Both are
+computable from $\emptyset'$ uniformly, so
+\[
+ S_n=\{Z:\text{there is }p\text{ with }|p|\le n\text{ and }t_n<T_p(Z)<\infty\}
+\]
+is a Solovay test relative to $\emptyset'$, with $\mu(S_n)\le2^{-j(n)}$. A $2$-random $X$ lies in
+only finitely many $S_n$. An oracle-free machine reads a string of length $n+1+j(n)$, from
+which it recovers $n$ (because $n+j(n)$ is strictly increasing) and $a_n$. It computes $t_n$
+and simulates every $U^\tau(p)$ with $|p|\le n$ and $|\tau|\le t_n$ for $t_n$ steps, and
+outputs $1$ plus the largest output. For $n$ with $X\notin S_n$, this is at least
+$\BB^X(n)$, so $\BB^X(n)\le\BB(n+j(n)+c)$. The finitely many other $n$ change only the
+constant.
+\end{proof}
+
+So the oracle of a $2$-random set gains at least $\log_2n-O(1)$ bits of program length
+infinitely often, and at most $\log_2n+2\log_2\log_2n+O(1)$ bits for all $n$. The threshold
+is the convergence of $\sum2^{-g(n)}$. The same
+proof of~(1) works for every computable $g$ with $\sum_{n\in D}2^{-g(n)}=\infty$ for a
+computable $D$ on which $n-g(n)$ is injective. The bound in~(2) sharpens
+Theorem~\ref{thm:randExec} for $A=\emptyset$, and the proof relativizes. The oracles $X$
+with $\Exec(X)\shift\Exec(\emptyset)$ therefore form a null and meager class
+(Proposition~\ref{prop:trivial}(2)). In fact this class is countable and consists of low
+sets: for each $d$, only finitely many $Y$ satisfy $\BB^Y(n)\le\BB(n+d)$ for all $n$ (Paper~I,
+Corollary~7.10(1)). We do not know whether it contains a noncomputable set.
+
+The same two estimates show that a random oracle changes the degree of the Busy Beaver
+function although it does not change its growth class.
+
+\begin{proposition}\label{prop:BBdeg}
+If $X$ is $2$-random, then $\BB^X\not\Tle\emptyset'$. In particular
+$\emptyset'<_T\BB^{\Omega^{\emptyset'}}\Tle\emptyset''$, while
+$\Exec(\Omega^{\emptyset'})\approx_{\Lin}\Exec(\emptyset)$.
+\end{proposition}
+
+\begin{proof}
+We use two variants of the machines in the proof of Proposition~\ref{prop:shift}.
+
+\emph{Gain from guessing.} For $G\ge1$ let $B^G_n=[nG,nG+G)$ and let $E^G_n$ be the class of
+$Z$ whose bits on $B^G_n$ are the last $G$ binary digits of $N_n$, for $n\ge G$. Let $M$ be
+the oracle machine that reads a self-delimiting code of $G$ and then a string $r$, puts
+$n=|r|+G-1$, and proceeds as the machine in the proof of Proposition~\ref{prop:shift}(1) with
+the block $B^G_n$. Put $m_G(n)=|q_M|+\ell_G+n+1-G$, where $\ell_G=2\lceil\log_2(G+1)\rceil+2$ is
+the length of the code of $G$. Then $\BB^Z(m_G(n))>\BB(n)$ for every $Z\in E^G_n$, and
+$n-m_G(n)=G-1-\ell_G-|q_M|$.
+
+\emph{Cost of gaining.} For $m,j$ let $t_{m,j}$ and
+$S_{m,j}=\{Z:\exists p\,(|p|\le m\wedge t_{m,j}<T_p(Z)<\infty)\}$ be as in the proof of
+Proposition~\ref{prop:shift}(2) with $j$ in place of $j(m)$. So $\mu(S_{m,j})\le2^{-j}$, and
+$S_{m,j}$ is $\Sigma^0_1(\emptyset')$ uniformly in $m,j$. An oracle-free machine that reads a
+self-delimiting code of $j$ and then a string of length $m+1+j$ shows that
+$\BB^Z(m)\le\BB(m+j+\ell_j+c_0)$ for every $Z\notin S_{m,j}$.
+
+Choose $j_G$ maximal with $j_G+\ell_{j_G}+c_0\le G-1-\ell_G-|q_M|$. Then $j_G\to\infty$, and
+for every $n\ge G$,
+\[
+ \{Z:\BB^Z(m_G(n))>\BB(n)\}\subseteq S_{m_G(n),j_G}.
+\]
+
+Now suppose that $\BB^X=f$ with $f\Tle\emptyset'$, and that $X$ is weakly $2$-random. For each
+$G$, the class $\bigcap_{n\ge N}(2^\omega\setminus E^G_n)$ is a null $\Pi^0_2$ class for every
+$N$, so $X\in E^G_n$ for some $n$, and then $f(m_G(n))=\BB^X(m_G(n))>\BB(n)$. Hence the
+search, computable in $\emptyset'$, for the least $n=n_G\ge G$ with $f(m_G(n))>\BB(n)$
+terminates. Let $V_G=S_{m_G(n_G),j_G}$ (and $V_G=\emptyset$ while the search runs). The
+$V_G$ are uniformly $\Sigma^0_1(\emptyset')$ with $\mu(V_G)\le2^{-j_G}$. Since
+$\BB^X(m_G(n_G))=f(m_G(n_G))>\BB(n_G)$, we get $X\in V_G$ for every $G$. As $j_G\to\infty$,
+this is a Martin-L\"of test relative to $\emptyset'$ (after passing to a subsequence), so $X$ is
+not $2$-random.
+
+For the second sentence: $\BB^X$ computes $\emptyset'$ because it dominates $\BB(n-c)$
+(Paper~I, Lemma~3.2(5)), $\BB^X\Tle X'\Teq\emptyset''$ for $X=\Omega^{\emptyset'}$, and the
+last claim is Theorem~\ref{thm:randExec}.
+\end{proof}
+
+The proof relativizes. If $X$ is Martin-L\"of random relative to $Z\oplus\emptyset'$, then
+$\BB^X\not\Tle Z$. The proposition has since been strengthened in the companion paper.
+Paper~I, Theorem~7.9, shows that $\BB^X\Teq X'$ for every $2$-random and every weakly
+$2$-generic $X$ and every universal machine as in Paper~I, Convention~3.1. In particular
+$\BB^{\Omega^{\emptyset'}}\Teq\emptyset''$. Its proof uses the guessing machine above, with two
+changes: the bits of the oracle are read through a finite table that is coded, together with
+a conditioning cylinder, into the input length, and a large finite set of oracles below one
+envelope is used to cover all residues of $N_n$. This removes both obstacles that had blocked
+the direct approach (every residue must occur, and no other program may imitate the gains).
+Paper~I, Theorem~7.11, shows that the conclusion can fail for a suitably built universal
+machine and suitably built oracles.
+
+\begin{center}\small
+\begin{tabular}{@{}p{0.36\textwidth}p{0.58\textwidth}@{}}
+\toprule
+meta-operation and observable & congruence\\
+\midrule
+$\J$ and $\Sem$ & yes (Proposition~\ref{prop:JSem})\\
+$\J$ and $\Exec$ & yes for mutually jump-bounded oracles (Proposition~\ref{prop:JExec}); in general only $X'\oplus Y\Teq X\oplus Y'$ (Corollary~\ref{cor:cone}); \textbf{no} in general (Corollary~\ref{cor:fail}(1))\\
+$\Tr$ and $\Sem$ & yes for mutually $\omega$-jump-bounded oracles (Proposition~\ref{prop:TrSem}); in general only $X^{(\omega)}\oplus Y\Teq X\oplus Y^{(\omega)}$; \textbf{no} in general (Corollary~\ref{cor:fail}(2))\\
+$\J,\Tr$ on a fixed orbit & $\Exec$ faithful, $\Sem$ quotient $(\N,+)$ (Proposition~\ref{prop:quotient})\\
+reflection and the proof-budget envelope & yes for finitely many true prenex $\Pi_1$ axioms and $\Sigma_2$-sound theories (Paper~III, Proposition~5.1)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Open problems}\label{sec:open}
+
+\begin{question}\label{q:trivial}
+Characterize the $\Exec$-trivial oracles, those $X$ with
+$\Exec(X)\approx_{\Lin}\Exec(\emptyset)$. They include the computable and the $2$-random
+sets, they are $\mathrm{GL}_1$, and they do not compute $\emptyset'$. By
+Proposition~\ref{prop:trivial} they do not include all weakly $2$-random sets, they include
+no weakly $2$-generic set, and they are not closed under $\oplus$. By
+Proposition~\ref{prop:generic} they include a low $1$-generic set. By
+Proposition~\ref{prop:demuth} they include every Demuth random set, and hence a low
+Martin-L\"of random set, but not every weakly Demuth random set. Proposition~\ref{prop:domination}
+characterizes them by domination of halting times by a function $\mathrm{wtt}$-reducible to
+$\emptyset'$ with polynomial use, and Proposition~\ref{prop:mlexec} by passing one of the
+Demuth tests $(L^k_m)_m$; they contain the $K$-trivial sets and an $\omega$-c.e.\ Martin-L\"of
+random set that is not Demuth random, and by Proposition~\ref{prop:lowrandom} they do not
+include every low Martin-L\"of random set. Is there a randomness notion defined by tests of a
+standard kind that coincides with $\Exec$-triviality on the Martin-L\"of random sets? The
+oracles $X$ with $\Exec(X)\shift\Exec(\emptyset)$ are low and countably many
+(Proposition~\ref{prop:shift} and Paper~I, Corollary~7.10). Is every such $X$ computable? For $\Sem$, Proposition~\ref{prop:semgeneric} settles the generic side, and
+Propositions~\ref{prop:arith} and~\ref{prop:ladder} show that arithmetic randomness does not
+suffice, and that ladder randomness suffices but is not necessary.
+\end{question}
+
+\begin{question}
+By Propositions~\ref{prop:kernel} and~\ref{prop:kernelSem}, the largest equivalence relation
+inside $\Exec$-equivalence that $\J$ respects, and inside $\Sem$-equivalence that $\Tr$
+respects, is equivalence at every finite level. By Proposition~\ref{prop:base}, over a base
+$Z\Tle X$ the class of $X$ is described by relative triviality at every level, and the cone
+invariant alone does not suffice. By Proposition~\ref{prop:classzero}, the class
+$\mathcal C_\infty$ of $\emptyset$ is downward closed, not closed under $\oplus$, contains
+random, generic and $K$-trivial sets, and among the Martin-L\"of random sets is incomparable
+with Demuth and weak $2$-randomness. Its $\Delta^0_2$ part consists of the low
+$\Exec$-trivial sets. Is $\mathcal C_\infty\cap\mathrm{MLR}$ equal to the class of sets
+passing all tests of some single kind that does not refer to the levels $\emptyset^{(j)}$
+one by one? The condition $X^{(j)}\Teq X\oplus\emptyset^{(j)}$ for all $j$ does not
+suffice, neither for generic sets (Proposition~\ref{prop:base}(2)) nor for random sets
+(Proposition~\ref{prop:lowrandom}(2)).
+\end{question}
+
+\begin{question}
+Paper~I shows that equivalent envelopes may hide maximal translation costs. Is there a
+meta-operation that is congruent for envelopes but not for translation costs, or
+conversely?
+\end{question}
+
+\begin{question}
+Can truth, reflection and the jump be treated as meta-operations on a single domain, for
+instance on theories with an oracle predicate, so that Theorem~\ref{thm:obs} and Paper~III
+become instances of one statement?
+\end{question}
+
+\section{Related work}\label{sec:related}
+Algebras of reflection principles and their conservativity spectra have been studied
+extensively by Beklemishev \cite{Bek18}, and reflection algebras for theories of iterated
+truth by Beklemishev and Pakhomov \cite{BP22}. Those works describe the action of reflection
+and truth on theories through provability logic and ordinal notations, and they are
+considerably deeper than the elementary statements here. The present note does not claim
+novelty for Theorem~\ref{thm:monoid}, which restates ordinal addition. Its purpose is to
+separate the \emph{observables} of growth (execution and semantic envelopes, and in Paper~III
+the proof-budget envelope) from the operations, and to ask when an operation respects an
+observable. A comparison with conservativity spectra, in which reflection is also measured by
+the arithmetic consequences it adds, is the natural next step.
+
+\section*{Disclosure}
+This draft was prepared with substantial assistance from an AI system, including drafting
+and internal reviews, which are not peer reviews. The reviews suggested
+Proposition~\ref{prop:JExec}, Proposition~\ref{prop:TrSem}, Proposition~\ref{prop:quotient},
+Proposition~\ref{prop:cone}, the treatment of negative literals and the reserved-variable
+renaming. Theorems~\ref{thm:randExec} and~\ref{thm:randSem} and Corollary~\ref{cor:fail}
+were found with AI assistance, and so were
+Propositions~\ref{prop:trivial}, \ref{prop:generic}, \ref{prop:demuth},
+\ref{prop:domination}, \ref{prop:semgeneric}, \ref{prop:arith}, \ref{prop:kernel},
+\ref{prop:base}, \ref{prop:kernelSem}, \ref{prop:mlexec}, \ref{prop:ladder},
+\ref{prop:classzero}, \ref{prop:lowrandom}, \ref{prop:shift} and~\ref{prop:BBdeg}. They rely on standard facts from
+algorithmic randomness and genericity, whose exact statements in \cite{DH,Nies} we have not
+rechecked; this includes the forcing facts (F1)--(F3). For Proposition~\ref{prop:demuth} we
+checked the definition of Demuth tests and the cited results of Demuth and of Ku\v cera and
+Nies against the text of \cite{KN}. For Proposition~\ref{prop:trivial}(1) we rely on the main result of \cite{LMN} as
+stated in later papers that cite it; we have not read the original.
+We have not found Theorem~\ref{thm:randExec} in the literature, but it is close in spirit to
+Kautz's work on $2$-random sets and may be known. The human authors are responsible for all
+statements.
+
+\begin{thebibliography}{9}
+\bibitem{DH} R.~G.~Downey, D.~R.~Hirschfeldt, \emph{Algorithmic Randomness and Complexity},
+ Springer, 2010.
+\bibitem{Nies} A.~Nies, \emph{Computability and Randomness}, Oxford University Press, 2009.
+\bibitem{LMN} A.~E.~M.~Lewis, A.~Montalb\'an, A.~Nies, \emph{A weakly $2$-random set that is
+ not generalized low}, in: Computation and Logic in the Real World (CiE 2007), Lecture Notes in
+ Comput. Sci. 4497, Springer, 2007.
+\bibitem{KN} A.~Ku\v cera, A.~Nies, \emph{Demuth randomness and computational complexity},
+ Ann. Pure Appl. Logic 162 (2011).
+\bibitem{Bek18} L.~D.~Beklemishev, \emph{Reflection calculus and conservativity spectra},
+ Russian Math. Surveys 73(4) (2018), 569--613; arXiv:1703.09314.
+\bibitem{BP22} L.~D.~Beklemishev, F.~N.~Pakhomov, \emph{Reflection algebras and conservation
+ results for theories of iterated truth}, Ann. Pure Appl. Logic 173(5) (2022), 103093;
+ doi:10.1016/j.apal.2022.103093.
+\end{thebibliography}
+
+\end{document}

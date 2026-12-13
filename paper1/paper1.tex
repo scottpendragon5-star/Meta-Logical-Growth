@@ -1,0 +1,2736 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.15in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!35!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem*{mainthm}{Main Theorem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{convention}[theorem]{Convention}
+\newtheorem{fact}[theorem]{Fact}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{question}[theorem]{Question}
+
+\newcommand{\N}{\mathbb N}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\Comp}{\mathrm{Comp}}
+\newcommand{\Arith}{\mathrm{Arith}}
+\newcommand{\Missing}{\mathrm{Missing}}
+\newcommand{\Sat}{\mathrm{Sat}}
+\newcommand{\Hist}{\mathrm{Hist}}
+\newcommand{\code}[1]{\ulcorner #1\urcorner}
+\newcommand{\pair}[1]{\langle #1\rangle}
+\newcommand{\shift}{\approx_{+O(1)}}
+\newcommand{\Tle}{\le_T}
+\newcommand{\Teq}{\equiv_T}
+\newcommand{\dual}[1]{{\sim}#1}
+\newcommand{\Pos}{\mathsf{Pos}}
+\newcommand{\Max}{\mathsf{Max}}
+\newcommand{\Min}{\mathsf{Min}}
+\newcommand{\Co}{\mathsf{Co}}
+\newcommand{\Halt}{\mathsf{Halt}}
+
+\title[Growth envelopes and optimal translation costs]{Growth Envelopes and Optimal Translation Costs\\ for Positive, Negative and Limit Descriptions of Integers}
+\date{Draft, 13 December 2026}
+
+\begin{document}
+
+\begin{abstract}
+We compare ways of describing natural numbers through two invariants: the \emph{growth
+envelope}, i.e.\ the largest integer describable within a length budget, and the
+\emph{optimal translation cost}, i.e.\ the worst-case length needed to re-describe a value
+in another system. For an oracle $X$ we consider five machine systems: halting programs
+relative to $X'$ and relative to $X$, max and min approximations relative to $X$, and
+co-singleton enumerations relative to $X$. We determine all twenty translation costs between
+them up to a constant shift of the input. Each cost is either the identity up to an additive
+constant or the envelope of its source, which is the Busy Beaver function of $X$ or of
+$X'$. Halting programs relative to $X'$, max approximations and co-singleton enumerations
+share the envelope $\BB^{X'}$. They are nevertheless strictly ordered value by value, every
+reverse cost is equivalent to $\BB^{X'}$, and each such cost has degree $X''$ over $X$. Min
+approximations have the lower envelope $\BB^X$, and the two costs between max and min
+approximations lie at different jump levels. The degree of the cost from min approximations
+to co-singleton enumerations is not fixed by these bounds: it depends on the universal
+machine, and every degree c.e.\ in and above $X'$ occurs. The same holds for the least number
+missing from the co-singleton system. In the arithmetical hierarchy the pair
+$\Pi_k(A)\subseteq\Sigma_{k+1}(A)$ shows the same phenomenon. The two envelopes are
+linearly equivalent to the Busy Beaver function relative to $A^{(k)}$, while the cost of
+translating $\Sigma_{k+1}(A)$ descriptions into $\Pi_k(A)$ descriptions is equivalent to the
+stronger envelope up to an input shift, with degree $A^{(k+1)}$ over $A$. All lower bounds come
+from one abstract missing-value diagonalization principle, applied through finite-interval
+forbidding arguments and through witness absorption. We also determine the oracles needed to
+compute translation maps, exactly for every oracle, characterize the envelope of full
+arithmetic, and determine which parts of the classification survive recoding. For every
+universal machine, the Busy Beaver function relative to a $2$-random or weakly $2$-generic
+oracle $X$ has degree $X'$, so it has degree $\emptyset''$ for $X=\Omega^{\emptyset'}$. For a
+suitable universal machine, two oracles that differ by a computable permutation give
+input-shift equivalent Busy Beaver functions of different degrees, without planting oracle
+bits in the outputs. The abstract principle, its monotonicity
+properties and the combinatorial core of witness absorption are machine-checked in Lean~4.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+How large a number can be named by a short formula? Questions of this kind are usually
+posed informally (``Rayo's number'' \cite{Rayo}) or as Busy Beaver problems
+\cite{Rado,Aaronson}. Behind them are two different invariants of a description system
+$\mathcal S$, and this paper studies the gap between them.
+
+The first is the \emph{growth envelope}
+\[
+  G_{\mathcal S}(n)=1+\max\{m: K_{\mathcal S}(m)\le n\},
+\]
+where $K_{\mathcal S}(m)$ is the length of a shortest $\mathcal S$-description of $m$.
+The second compares two systems value by value. The \emph{optimal translation cost}
+\[
+  \tau_{\mathcal S_1\to\mathcal S_2}(n)=\max\{K_{\mathcal S_2}(m): K_{\mathcal S_1}(m)\le n\}
+\]
+is the least function $h$ such that every value with an $\mathcal S_1$-description of length
+$\ell$ also has an $\mathcal S_2$-description of length at most $h(\ell)$
+(Proposition~\ref{prop:basic}). Two systems may produce numbers of the same size, and
+oracles of the same strength, and still differ in which individual numbers they can name
+briefly. We show that this happens in a precise and extreme form.
+
+\subsection*{Five kinds of descriptions}
+The cleanest instance involves five ways of specifying a natural number $m$ with the help of
+an oracle $X$ (Definition~\ref{def:five}):
+\begin{itemize}
+\item $\Pos$, \emph{positive information}: a program that halts relative to $X'$ with output
+ $m$ (plain complexity $C^{X'}$); and $\Halt$, the same relative to $X$ (complexity $C^X$);
+\item $\Max$ and $\Min$, \emph{limit information}: an $X$-program whose set of printed numbers
+ is finite and nonempty with maximum $m$, respectively nonempty with minimum $m$ (the
+ complexities $K^X_{\max}$ and $K^X_{\min}$ of Ferbus-Zanda and Grigorieff~\cite{FZG-max});
+\item $\Co$, \emph{negative information}: an $X$-enumeration of $\N\setminus\{m\}$ (the
+ co-singleton complexity $C^X_{\mathrm{co}}$).
+\end{itemize}
+
+Let $\BB^{X}$ denote the Busy Beaver function relative to $X$ (the envelope of $C^X$), and
+write $f\shift g$ for \emph{input-shift equivalence}: $f(n)\le g(n+c)$ and $g(n)\le f(n+c)$
+for some $c$ and all $n$.
+
+\begin{mainthm}[machines; Theorem~\ref{thm:matrix}]
+For every oracle $X$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\Pos$, $\Max$ and $\Co$ have growth envelopes input-shift equivalent to $\BB^{X'}$, and
+ $\Min$ and $\Halt$ have envelopes input-shift equivalent to $\BB^{X}$;
+\item every one of the twenty optimal translation costs between the five systems is either
+ $n+O(1)$ or input-shift equivalent to the envelope of its source, as in
+ Table~\ref{tab:matrix};
+\item in particular the reverse costs $\tau_{C^{X'}\to K^X_{\max}}$,
+ $\tau_{K^X_{\max}\to C^X_{\mathrm{co}}}$ and $\tau_{C^{X'}\to C^X_{\mathrm{co}}}$ are
+ input-shift equivalent to $\BB^{X'}$, so none of them is bounded by an $X'$-computable
+ function, and $X\oplus\tau\Teq X''$ for each of them;
+\item $\tau_{K^X_{\max}\to K^X_{\min}}$ is input-shift equivalent to $\BB^{X'}$, while
+ $\tau_{K^X_{\min}\to K^X_{\max}}$ is input-shift equivalent to $\BB^X$;
+\item the degree of $X\oplus\tau_{K^X_{\min}\to C^X_{\mathrm{co}}}$ is c.e.\ in and above
+ $X'$, but which degree it is depends on the universal machine, and every such degree
+ occurs (Theorem~\ref{thm:mintoco}); all other degrees in (iii) and
+ Theorem~\ref{thm:matrix} are the same for every machine. Likewise the least number with
+ $C^X_{\mathrm{co}}$ complexity above $n$ has degree $X''$ for one machine and at most
+ $X'$ for another (Proposition~\ref{prop:missingco}).
+\end{enumerate}
+\end{mainthm}
+
+So $\Pos$, $\Max$ and $\Co$ are strictly ordered value by value, as strongly as possible,
+while their growth envelopes collapse to one class. The dual approximations $\Max$ and $\Min$
+behave asymmetrically: the direction of approximation changes the extremal power, and the
+two reverse costs lie at different jump levels. The inequality $C^{X'}\le K^X_{\max}+O(1)$
+and the qualitative strictness of the Min/Max hierarchy are known
+\cite{FZG-max,FZG-coimm,BFNP}; see Remark~\ref{rem:known}. What we add is the co-singleton
+level, the determination of all worst-case translation costs up to a constant input shift,
+and their degrees.
+
+The arithmetical hierarchy carries the same picture. Positive information relative to
+$A^{(k)}$ corresponds to $\Sigma_{k+1}(A)$ descriptions (Proposition~\ref{prop:kolmogorov}).
+Negative information relative to $A^{(k-1)}$ corresponds to $\Pi_k(A)$ descriptions
+(Proposition~\ref{prop:cosingleton}). The adjacent pair $\Pi_k(A)\subseteq\Sigma_{k+1}(A)$
+therefore exhibits the same phenomenon, with logical syntax in place of machines.
+
+\subsection*{Main results}
+Fix an oracle $A\subseteq\N$ and a level $k\ge0$. Let $R_\Gamma=G_\Gamma$ denote the
+envelope of a class $\Gamma$ of arithmetic formulas in the language with a predicate for
+$A$, with formulas written over a fixed finite alphabet and integers written as binary
+numerals (Section~\ref{sec:arith}). Let $A^{(k)}$ denote the $k$-th jump, and write
+$f\approx_{\Lin}g$ for linear equivalence.
+
+\begin{mainthm}[arithmetic]\leavevmode
+\begin{enumerate}[label=\textup{(\Alph*)}]
+\item \textup{(Witness absorption; Theorem~\ref{thm:classification})}
+ $R_{\Pi_k(A)}\approx_{\Lin}R_{\Sigma_{k+1}(A)}\approx_{\Lin}\BB^{A^{(k)}}$, and
+ $A\oplus R_{\Pi_k(A)}\Teq A\oplus R_{\Sigma_{k+1}(A)}\Teq A^{(k+1)}$.
+\item \textup{(Optimal translation cost; Theorems~\ref{thm:tau} and \ref{thm:taudeg})}
+ $\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}\shift R_{\Sigma_{k+1}(A)}$, and
+ $A\oplus\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}\Teq A^{(k+1)}$.
+\item \textup{(Boundaries; Theorem~\ref{thm:boundary}, Proposition~\ref{prop:boundarydeg})}
+ The same input-shift equality $\tau_{\mathcal S_1\to\mathcal S_2}\shift G_{\mathcal S_1}$
+ holds whenever $\mathcal S_1$ contains $\Sigma_{k+1}(A)$ and is closed under $\exists$ and
+ $\land$, and $\mathcal S_2$ is any class of formulas of rank at most $k$ that contains the
+ numerals. In particular $\tau_{\Arith(A)\to\Gamma}\shift R_{\Arith(A)}$ for every such
+ $\Gamma$. For the standard classes $\Gamma\in\{\Sigma_k(A),\Pi_k(A)\}$ we also have
+ $A\oplus\tau_{\Arith(A)\to\Gamma}\Teq A^{(\omega)}$.
+\item \textup{(Diagonal arithmetic; Theorems~\ref{thm:diagonal} and \ref{thm:levels})}
+ $R_{\Arith(A)}\approx_{\Lin}D_A$, where $D_A(N)=\max_{k\le N}\BB^{A^{(k)}}(N)$. For every
+ cost class between linear and computable, envelopes of the standard classes are
+ equivalent iff they have the same jump level. This classification is invariant under
+ recodings of computable cost, but its linear refinement is not.
+\end{enumerate}
+\end{mainthm}
+
+Theorem (B) should be read with care. At a \emph{fixed} budget the trivial translation,
+which writes the value as a numeral, costs only $O(\log G(n))$, so
+$\tau(n)/R_{\Sigma_{k+1}(A)}(n)\to0$ (Remark~\ref{rem:interpretation}). The equivalence
+holds because the envelope grows so fast that one extra constant in the budget outruns every
+numeral. What (B) says is that, measured up to such a constant shift, no translation does
+better than writing out the value. This is a statement about the coarse scale $\shift$. It
+does not say that the numeral translation is optimal at a fixed budget. The cost function is
+not computable, and (B) computes its Turing degree exactly. Whether a translation \emph{map}
+can be computed is a separate question, and the answer depends on what is required of the
+map outside the valid descriptions (Theorem~\ref{thm:effective} and
+Proposition~\ref{prop:exact}). Among the oracles $A^{(j)}$, a total translator needs
+$j=k+1$, a translator that only has to be correct on valid descriptions needs only $j=k$,
+and a translator that halts exactly on the valid descriptions needs $j=k+1$. For an
+arbitrary oracle $B$ the precise conditions are stated in those results and in
+Section~\ref{sec:translators2}: a total translator exists iff $B$ computes a bound for
+$\BB^{A^{(k)}}$.
+
+\subsection*{Method}
+Two tools produce all lower bounds. The first is one abstract principle
+(Theorem~\ref{thm:B}), an envelope version of the Berry paradox in the style of
+Boolos~\cite{Boolos}. Suppose the stronger system can define, uniformly and at constant
+extra cost, a value $\mu(H)$ that the weaker system cannot describe within budget $H$. Then
+the translation cost dominates the stronger envelope up to an input shift. Together with
+simple monotonicity properties (Lemma~\ref{lem:mono}), four applications of this principle
+give the whole cost matrix of Theorem~\ref{thm:matrix}. When the weaker system is given by
+limits, $\mu(H)$ is kept inside a finite interval in which candidates are forbidden
+permanently, upwards for co-singletons and downwards for max approximations
+(Lemmas~\ref{lem:MC} and~\ref{lem:LM}).
+
+The second tool is \emph{witness absorption}. Theorem~(A) is a quantitative form of Post's theorem. The key step is \emph{witness
+absorption} (Lemma~\ref{lem:U}). A $\Pi_k$ formula can single out a computation of an
+$A^{(k)}$-oracle machine together with the least witnesses for all of its positive oracle
+answers. It therefore names a number at least as large as the machine's output, at the cost
+of only a fixed formula plus a numeral. For the length bounds to be linear and uniform in
+$k$, the satisfaction formulas must have length $O(k)$ (Lemma~\ref{lem:S}). The machine
+version (Proposition~\ref{prop:envelopes}) lets a co-singleton enumeration name the record of
+an $X'$-computation, and Lemma~\ref{lem:CL} extends it to inputs that are themselves given by
+negative information.
+
+In the arithmetic setting, $\mu(H)$ is the least number that is not the least solution of
+any short formula of the weaker class. Theorem~\ref{thm:B}, the monotonicity lemma and the
+combinatorial core of witness absorption are formalized and machine-checked in Lean~4 with
+Mathlib (Appendix~\ref{app:lean}). The arithmetic and machine constructions themselves are
+not formalized.
+
+\subsection*{Relation to known results}
+Most ingredients are standard, and the novelty claimed here is limited.
+Table~\ref{tab:prior} separates the parts we regard as known from those we believe to be new.
+Plain Kolmogorov complexity relative to $A^{(k)}$ agrees with
+$K_{\Sigma_{k+1}(A)}$ up to linear factors (Proposition~\ref{prop:kolmogorov}). The
+connection between jumps and description length is classical: see the literature on limit
+complexities and complexity relative to $\emptyset'$
+\cite{Vereshchagin,BMSV,BFNP,DLNT}. Busy Beaver functions relative to jumps, and
+their degrees, go back at least to Daley~\cite{Daley}. The Berry-paradox diagonalization over
+formula length is Boolos's~\cite{Boolos}. What we have not found in the literature, though
+our search was not exhaustive, is the comparison of \emph{two} classes with the same
+envelope and degree through the optimal cost of value-preserving translation, together with
+the exact determination of that cost (Theorems~\ref{thm:matrix}, \ref{thm:tau},
+\ref{thm:taudeg} and~\ref{thm:boundary}).
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{@{}p{0.31\textwidth}p{0.30\textwidth}p{0.31\textwidth}@{}}
+\toprule
+Result & Known ingredient & Claimed contribution\\
+\midrule
+Thm.~\ref{thm:matrix}, Cor.~\ref{cor:hardmachine} & $C^{X'}\le K^X_{\max}+O(1)$; qualitative strictness and incomparability in the Min/Max hierarchy \cite{FZG-max,FZG-coimm,BFNP} & Co-singleton level; all twenty costs up to input shift; their degrees; the Min/Max asymmetry of costs\\
+Lemmas~\ref{lem:MC}, \ref{lem:LM}, \ref{lem:CL} & Permanent forbidding of candidates; witness absorption & Diagonalization inside finite intervals; absorption under negative input\\
+Thm.~\ref{thm:classification} (envelopes of $\Pi_k$, $\Sigma_{k+1}$) & Post's theorem; relativized Busy Beaver; $K_{\Sigma_{k+1}(A)}\approx C^{A^{(k)}}$ & Witness absorption puts $\Pi_k$ in the \emph{same} linear class as $\Sigma_{k+1}$, with uniform linear bounds\\
+Thm.~\ref{thm:B} (diagonalization) & Berry/Boolos argument & Abstract form with input-shift conclusion; Lean-verified\\
+Thms.~\ref{thm:tau}, \ref{thm:taudeg} & --- & $\tau\shift R_{\Sigma_{k+1}}$ and the degree of $\tau$\\
+Thm.~\ref{thm:boundary} & --- & Maximal separation at every boundary, including $\Arith\to\Gamma$\\
+Thm.~\ref{thm:diagonal} & Uniform satisfaction formulas & Linear (not polynomial) calibration of the full envelope\\
+Thm.~\ref{thm:levels}, Prop.~\ref{prop:padding} & --- & Which parts of the classification survive recoding\\
+Prop.~\ref{prop:F} & --- & Growth equivalence does not determine degree (planted example)\\
+Thm.~\ref{thm:mintoco} & Downward forbidding; $\Pi_2$ movers & Degree of $\tau_{\Min\to\Co}$ is machine dependent: exactly the degrees c.e.\ in and above $X'$\\
+Props.~\ref{prop:missingco}, \ref{prop:missingall} & Least incompressible number computes $X'$ (for $C^X$) & Degree of $\Missing_{\Co}$ is machine dependent: every degree c.e.\ in and above $X'$\\
+Prop.~\ref{prop:cosingleton} & Enumeration complexity \cite{Vereshchagin07}; $K_{\max}$ and representations of integers \cite{FZG-max,FZG-rep} & $K_{\Pi_k(A)}$ is linearly equivalent to co-singleton complexity relative to $A^{(k-1)}$\\
+Thm.~\ref{thm:effective}, Props.~\ref{prop:exact}, \ref{prop:totalB}, \ref{prop:promiseB} & Post's theorem; d.c.e.\ sets & Oracles needed for promise, total and exact-domain translators, exactly for every oracle\\
+Thms.~\ref{thm:BBrandom}, \ref{thm:BBsplit} & Relativized $\Omega$; GL$_1$ for $2$-randoms \cite{DHMN,NST}; halting-count guessing (Paper~IV) & $\BB^X\Teq X'$ for $2$-random and weakly $2$-generic $X$, every machine; failure for one machine\\
+\bottomrule
+\end{tabular}
+\caption{Known ingredients and the contributions claimed here. ``---'' means no closely
+matching prior statement was found in a non-exhaustive search.}
+\label{tab:prior}
+\end{table}
+
+\subsection*{Organization}
+Section~\ref{sec:abstract} introduces description systems, cost preorders, the abstract
+diagonalization principle and the monotonicity lemma. Section~\ref{sec:machines} treats the
+five machine systems, proves Theorem~\ref{thm:matrix}, and shows that the degree of one
+cost depends on the machine (Theorem~\ref{thm:mintoco}), as does the degree of the least
+missing co-singleton value (Propositions~\ref{prop:missingco} and~\ref{prop:missingall}).
+Section~\ref{sec:arith} fixes the
+arithmetic setting and proves the two technical lemmas. Section~\ref{sec:calibration} proves
+Theorem~(A), Section~\ref{sec:translation} proves (B) and (C) and determines the oracles
+needed to compute translation maps, and Section~\ref{sec:diagonal} proves (D), discusses
+coding, and determines the absolute degrees of relativized Busy Beaver functions for random and
+generic oracles (Section~\ref{sec:BBdeg}). Section~\ref{sec:open} lists open problems. Appendix~\ref{app:lean}
+describes the formalization.
+
+\section{Description systems and the diagonalization principle}\label{sec:abstract}
+
+\subsection{Description systems}
+
+\begin{definition}\label{def:system}
+A \emph{description system} $\mathcal S$ is given by a complexity function
+$K_{\mathcal S}:\N\to\N\cup\{\infty\}$ such that for every $n$ only finitely many $m$ satisfy
+$K_{\mathcal S}(m)\le n$. It is a \emph{string system} over a finite alphabet $\Lambda$
+with $|\Lambda|\ge2$ if it is given by a set of strings over $\Lambda$, each with a unique
+value, and $K_{\mathcal S}(m)$ is the length of a shortest string with value $m$ ($\infty$ if
+there is none). All concrete systems in this paper are string systems. We define:
+\begin{align*}
+ G_{\mathcal S}(n)&=1+\max\bigl(\{0\}\cup\{m:K_{\mathcal S}(m)\le n\}\bigr)&&\text{(growth envelope)},\\
+ \Missing_{\mathcal S}(n)&=\min\{m:K_{\mathcal S}(m)>n\}&&\text{(least missing value)},\\
+ \tau_{\mathcal S_1\to\mathcal S_2}(n)&=\sup\{K_{\mathcal S_2}(m):K_{\mathcal S_1}(m)\le n\}&&\text{(optimal translation cost)},
+\end{align*}
+with $\sup\emptyset=0$. A \emph{translation of cost $h$} from $\mathcal S_1$ to $\mathcal S_2$ is
+any map, computable or not, sending each $\mathcal S_1$-description of $m$ of length $\ell$ to
+an $\mathcal S_2$-description of $m$ of length at most $h(\ell)$.
+\end{definition}
+
+The envelope is nondecreasing and $G_{\mathcal S}(n)\ge1$. Every value with
+$K_{\mathcal S}(m)\le n$ is less than $G_{\mathcal S}(n)$, and if some value is described within
+budget $n$ then $G_{\mathcal S}(n)-1$ is described within budget $n$.
+
+\begin{definition}[Cost preorders]\label{def:costs}
+A \emph{cost class} $\mathcal C$ is a set of nondecreasing functions $\N\to\N$ that is closed
+under composition and contains all functions $n\mapsto an+b$. Examples are $\Lin$, the
+polynomials, and $\Comp$, the nondecreasing computable functions. For $f,g:\N\to\N$ we write
+\[
+ f\le_{\mathcal C}g\iff\exists h\in\mathcal C\ \forall^\infty n\ f(n)\le g(h(n)),
+ \qquad f\approx_{\mathcal C}g\iff f\le_{\mathcal C}g\le_{\mathcal C}f.
+\]
+Input-shift equivalence $f\shift g$ means that there is $c$ with
+$f(n)\le g(n+c)$ and $g(n)\le f(n+c)$ for \emph{all} $n$. This does not bound $|f(n)-g(n)|$.
+We write $f<^*g$ if $f(n)<g(n)$ for all sufficiently large $n$.
+\end{definition}
+
+The main calibration inequalities (Theorems~\ref{thm:B}, \ref{thm:classification}(1),
+\ref{thm:tau} and~\ref{thm:diagonal}, and the lemmas of Section~\ref{sec:machines}) hold for
+all $n$, not just for almost all $n$, with constants fixed by the construction (we do not
+compute their numerical values). Statements about $<^*$ and $\le_{\mathcal C}$ are eventual
+by definition. When $\log_2$ is applied to produce a length or a budget, it means
+$\lceil\log_2\rceil$. This matters for the degree computations in Section~\ref{sec:calibration}.
+
+\begin{proposition}\label{prop:basic}
+Let $\mathcal S,\mathcal S_1,\mathcal S_2$ be description systems.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For nondecreasing $h$, a translation of cost $h$ from $\mathcal S_1$ to $\mathcal S_2$
+ exists iff $\tau_{\mathcal S_1\to\mathcal S_2}(n)\le h(n)$ for all $n$. So
+ $\tau_{\mathcal S_1\to\mathcal S_2}$ is the least such cost, and it is nondecreasing.
+\item $\Missing_{\mathcal S}(n)$ is at most the number of $m$ with $K_{\mathcal S}(m)\le n$.
+ For a string system over $\Lambda$ this is at most $|\Lambda|^{n+1}$. If $K_{\mathcal S}(m)\le\nu(m)$ for a nondecreasing $\nu$,
+ then every $m$ with $\nu(m)\le n$ satisfies $m<\Missing_{\mathcal S}(n)$.
+\item If $K_{\mathcal S_2}(m)\le\nu(m)$ for a nondecreasing $\nu$, then
+ $\tau_{\mathcal S_1\to\mathcal S_2}(n)\le\nu(G_{\mathcal S_1}(n)-1)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If a translation of cost $h$ exists and $K_{\mathcal S_1}(m)=\ell\le n$, then
+$K_{\mathcal S_2}(m)\le h(\ell)\le h(n)$. Conversely, if $\tau\le h$, map each
+$\mathcal S_1$-description of $m$ of length $\ell$ to a shortest $\mathcal S_2$-description of
+$m$. Its length is $K_{\mathcal S_2}(m)\le\tau(\ell)\le h(\ell)$.
+(2) Every $m<\Missing_{\mathcal S}(n)$ is described within budget $n$. Distinct values need
+distinct descriptions, and a string system has at most $|\Lambda|^{n+1}$ strings of length
+$\le n$. The last claim holds because $K_{\mathcal S}(\Missing_{\mathcal S}(n))>n$.
+(3) Every value described within budget $n$ is at most $G_{\mathcal S_1}(n)-1$, and $\nu$ is
+nondecreasing.
+\end{proof}
+
+By (2), the Missing function is exponential for every string system that has logarithmic
+numerals,
+so it does not distinguish systems by growth. We use it instead as a source of
+diagonalization.
+
+\subsection{The missing-value diagonalization principle}
+
+\begin{theorem}\label{thm:B}
+Let $\mathcal S_1,\mathcal S_2$ be description systems, $\mu:\N\to\N$, and $c\in\N$. Assume:
+\begin{enumerate}
+\item[(M1)] $K_{\mathcal S_2}(\mu(H))>H$ for all $H$;
+\item[(M2)] $K_{\mathcal S_1}(\mu(H))\le K_{\mathcal S_1}(H)+c$ for all $H$.
+\end{enumerate}
+Then $\tau_{\mathcal S_1\to\mathcal S_2}(n+c)\ge G_{\mathcal S_1}(n)$ for every $n$ with
+$G_{\mathcal S_1}(n)\ge2$. Assume moreover:
+\begin{enumerate}
+\item[(N)] $K_{\mathcal S_2}(m)\le\nu(m)$ for a nondecreasing $\nu$;
+\item[(L)] there are $f:\N\to\N$ with $f(H)>\nu(H)$ and a constant $c'$ with
+ $K_{\mathcal S_1}(f(H))\le K_{\mathcal S_1}(H)+c'$ for all $H$;
+\item[(D)] some $m_0$ satisfies $K_{\mathcal S_1}(m_0)<\infty$ and $K_{\mathcal S_2}(m_0)\ge1$.
+\end{enumerate}
+Then $\tau_{\mathcal S_1\to\mathcal S_2}(n)<G_{\mathcal S_1}(n+c')$ for all $n$, and
+$\tau_{\mathcal S_1\to\mathcal S_2}\shift G_{\mathcal S_1}$.
+\end{theorem}
+
+\begin{proof}
+Let $G_{\mathcal S_1}(n)\ge2$ and $H:=G_{\mathcal S_1}(n)-1$. Then $K_{\mathcal S_1}(H)\le n$, so
+by (M2) $K_{\mathcal S_1}(\mu(H))\le n+c$, and by (M1)
+$K_{\mathcal S_2}(\mu(H))\ge H+1=G_{\mathcal S_1}(n)$. By definition of $\tau$ we get
+$\tau(n+c)\ge K_{\mathcal S_2}(\mu(H))\ge G_{\mathcal S_1}(n)$.
+
+For the upper bound, first suppose some value is described within budget $n$, and let
+$H=G_{\mathcal S_1}(n)-1$. By Proposition~\ref{prop:basic}(3) and (L),
+$\tau(n)\le\nu(H)<f(H)$. By (L), $K_{\mathcal S_1}(f(H))\le n+c'$, so
+$f(H)<G_{\mathcal S_1}(n+c')$. If no value is described within budget $n$, then
+$\tau(n)=0<1\le G_{\mathcal S_1}(n+c')$.
+
+For the input-shift equivalence, let $n_0=K_{\mathcal S_1}(m_0)$. If $G_{\mathcal S_1}(n)\ge2$,
+monotonicity of $\tau$ gives $G_{\mathcal S_1}(n)\le\tau(n+c+n_0)$. If $G_{\mathcal S_1}(n)=1$,
+then $\tau(n+c+n_0)\ge K_{\mathcal S_2}(m_0)\ge1$.
+\end{proof}
+
+\begin{remark}\label{rem:M1}
+(i) The choice $\mu=\Missing_{\mathcal S_2}$ always satisfies (M1). In applications we use
+a substitute that is easier to define. If $V_H$ is a finite set containing every $m$ with
+$K_{\mathcal S_2}(m)\le H$, then $\mu(H)=\min(\N\setminus V_H)$ satisfies (M1).
+(ii) (M1) passes to subsystems: if $K_{\mathcal S_2'}\le K_{\mathcal S_2}$ pointwise and
+(M1) holds for $\mathcal S_2'$, it holds for $\mathcal S_2$. So no decidability of
+$\mathcal S_2$ is needed when $\mathcal S_2$ is a subclass of a class for which $\mu$ is
+defined. This is used in Theorem~\ref{thm:boundary}.
+(iii) Under (M1) and (M2), let $g$ be any nondecreasing function such that
+$g(n+c)<G_{\mathcal S_1}(n)$ for all large $n$, with $G_{\mathcal S_1}$ unbounded and
+$K_{\mathcal S_2}$ finite-valued. Then $K_{\mathcal S_2}(m)>g(K_{\mathcal S_1}(m))$ for
+infinitely many $m$.
+All three statements are machine-checked (Appendix~\ref{app:lean}).
+\end{remark}
+
+Most of our results compare several systems at once. The following monotonicity principles
+transfer bounds along the additive order of complexities.
+
+\begin{lemma}[Monotonicity]\label{lem:mono}
+Let $\mathcal S,\mathcal S',\mathcal T,\mathcal T'$ be description systems and $a,b\in\N$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $K_{\mathcal S'}\le K_{\mathcal S}+a$ pointwise, then
+ $G_{\mathcal S}(n)\le G_{\mathcal S'}(n+a)$ and
+ $\tau_{\mathcal S\to\mathcal T}(n)\le\tau_{\mathcal S'\to\mathcal T}(n+a)$ for all $n$.
+\item If $K_{\mathcal T}\le K_{\mathcal T'}+b$ pointwise, then
+ $\tau_{\mathcal S\to\mathcal T}(n)\le\tau_{\mathcal S\to\mathcal T'}(n)+b$ for all $n$.
+\item If $K_{\mathcal T}\le K_{\mathcal S}+b$ pointwise, then
+ $\tau_{\mathcal S\to\mathcal T}(n)\le n+b$ for all $n$.
+\item Let $g$ be nondecreasing and $K_{\mathcal T}$ finite-valued. If for every $C\in\N$ some
+ $n$ satisfies $\tau_{\mathcal S\to\mathcal T}(n)>g(n)+C$, then
+ $K_{\mathcal T}(m)>g(K_{\mathcal S}(m))$ for infinitely many $m$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $K_{\mathcal S}(m)\le n$ then $K_{\mathcal S'}(m)\le n+a$, so $m<G_{\mathcal S'}(n+a)$
+and $K_{\mathcal T}(m)\le\tau_{\mathcal S'\to\mathcal T}(n+a)$.
+(2) and (3) are immediate from the definition of $\tau$.
+(4) Suppose the set $F$ of such $m$ is finite, and let $C$ be the largest value of
+$K_{\mathcal T}$ on $F$. If $K_{\mathcal S}(m)=k\le n$, then either $m\in F$ and
+$K_{\mathcal T}(m)\le C$, or $K_{\mathcal T}(m)\le g(k)\le g(n)$. So
+$\tau_{\mathcal S\to\mathcal T}(n)\le g(n)+C$ for all $n$, a contradiction.
+\end{proof}
+
+The hypotheses of Theorem~\ref{thm:B} can be read off the envelopes alone, provided no
+effectivity is asked of $\mu$. Write $D_{\mathcal S}=\{m:K_{\mathcal S}(m)<\infty\}$ and
+$B_{\mathcal S}(n)=\{m:K_{\mathcal S}(m)\le n\}$.
+
+\begin{proposition}[When the hypotheses hold]\label{prop:M2}
+Let $\mathcal S_1,\mathcal S_2$ be description systems, $\tau=\tau_{\mathcal S_1\to\mathcal S_2}$
+and $c\in\N$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item Some $\mu:\N\to\N$ satisfies \textup{(M1)} and \textup{(M2)} with the constant $c$ iff
+ $\tau(n+c)\ge G_{\mathcal S_1}(n)$ for every $n$ with $B_{\mathcal S_1}(n)\ne\emptyset$. The
+ least such $c$ is $\sup_{H\in D_{\mathcal S_1}}\max\bigl(0,r(H)-K_{\mathcal S_1}(H)\bigr)$,
+ where $r(H)=\min\{K_{\mathcal S_1}(m):K_{\mathcal S_2}(m)>H\}$; the value $\infty$ means that
+ no $c$ exists.
+\item \textup{(N)} holds for some $\nu$ iff $K_{\mathcal S_2}$ is finite-valued, and then
+ $\nu_*(H)=\max_{m\le H}K_{\mathcal S_2}(m)$ is the least admissible $\nu$. In that case
+ \textup{(L)} holds for some $\nu$ iff there is $b$ with
+ $\max B_{\mathcal S_1}(n+b)>\nu_*(\max B_{\mathcal S_1}(n))$ for every $n$ with
+ $B_{\mathcal S_1}(n)\neq\emptyset$. \textup{(D)} holds iff $K_{\mathcal S_2}\ge1$ somewhere on
+ $D_{\mathcal S_1}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Given $\mu$ and a nonempty $B_{\mathcal S_1}(n)$, let $H=\max B_{\mathcal S_1}(n)$. Then
+$K_{\mathcal S_1}(\mu(H))\le n+c$ and $K_{\mathcal S_2}(\mu(H))>H$, so
+$\tau(n+c)\ge H+1=G_{\mathcal S_1}(n)$. This includes $H=0$, which the proof of
+Theorem~\ref{thm:B} leaves out. Conversely, for $H\in D_{\mathcal S_1}$ let
+$n=K_{\mathcal S_1}(H)$ and let $\mu(H)$ be the least element of the finite set
+$B_{\mathcal S_1}(n+c)$ at which $K_{\mathcal S_2}$ is largest (possibly $\infty$). Then
+$K_{\mathcal S_1}(\mu(H))\le n+c$ and $K_{\mathcal S_2}(\mu(H))=\tau(n+c)\ge G_{\mathcal S_1}(n)>H$.
+For $H\notin D_{\mathcal S_1}$, (M2) is vacuous and $\mu(H)=\Missing_{\mathcal S_2}(H)$ works.
+The same argument shows that (M1) and (M2) hold with $c$ iff
+$r(H)\le K_{\mathcal S_1}(H)+c$ for every $H\in D_{\mathcal S_1}$.
+(2) If $K_{\mathcal S_2}\le\nu$ with $\nu$ nondecreasing, then $\nu\ge\nu_*$, and $\nu_*$ is
+itself admissible. So (L) for some $\nu$ implies (L) for $\nu_*$. Given (L) with $f,c'$ and a
+nonempty ball, apply it to $H=\max B_{\mathcal S_1}(n)$: $f(H)>\nu_*(H)$ and
+$f(H)\in B_{\mathcal S_1}(n+c')$. Conversely, given $b$, put
+$f(H)=\max B_{\mathcal S_1}(K_{\mathcal S_1}(H)+b)$ for $H\in D_{\mathcal S_1}$ and
+$f(H)=\nu_*(H)+1$ otherwise. Since $H\le\max B_{\mathcal S_1}(K_{\mathcal S_1}(H))$ and $\nu_*$
+is nondecreasing, $f(H)>\nu_*(H)$. The statement about (D) is its definition.
+\end{proof}
+
+The function $\mu$ obtained in this way need not be computable, even when the least constant
+is attained and $K_{\mathcal S_1}$ is computable. Let $K_{\mathcal S_1}(m)=\lfloor\log_2(m+1)\rfloor$
+(binary notation), let $P\subseteq\N$ be arbitrary, and for $j\ge1$ let $a_j$ be the least or
+the second least element of $\{m:K_{\mathcal S_1}(m)=j\}=[2^j-1,2^{j+1}-1)$ according to
+whether $j-1\notin P$. Put $K_{\mathcal S_2}(a_j)=2^{j+1}$, $K_{\mathcal S_2}(0)=1$, and
+$K_{\mathcal S_2}(m)=K_{\mathcal S_1}(m)$ otherwise; this is the complexity of a binary string
+system. Then (1) holds with $c=0$, since $K_{\mathcal S_2}(a_n)\ge G_{\mathcal S_1}(n)=2^{n+1}-1$.
+But for $H=2^{j+1}-2$ we have $K_{\mathcal S_1}(H)=j$, and $a_j$ is the only element of
+$B_{\mathcal S_1}(j)$ with $K_{\mathcal S_2}>H$. So every $\mu$ for $c=0$ computes $P$.
+
+\section{Five machine description systems}\label{sec:machines}
+
+This section is independent of logical syntax. It contains the cleanest form of the main
+phenomenon and the full cost matrix.
+
+\subsection{Machines and Busy Beaver functions}
+
+\begin{convention}[Machines]\label{conv:machines}
+Programs are binary strings, and the length of a program is its number of bits. Fix a
+universal oracle machine $U$, optimal by prefixing: for each oracle machine $M$ there is a
+string $q_M$ with $U^X(q_Mp)\simeq M^X(p)$ for all $X$ and $p$. Define
+\[
+ \BB^X(n)=1+\max\bigl(\{0\}\cup\{U^X(p):|p|\le n,\ U^X(p)\!\downarrow\}\bigr),
+\]
+and let $\BB^X_{\mathrm t}(n)$ be the largest number of steps of a halting computation
+$U^X(p)$ with $|p|\le n$ (or $0$). Fix also an oracle machine $V$ that never halts and prints
+a finite or infinite sequence of numbers, optimal by prefixing among such machines. We write
+$W^X_p$ for the set of numbers printed by $V^X$ on $p$, and $W^X_{p,s}$ for those printed
+within $s$ steps. For a string $p$ let $\code p$ be the number with binary expansion $1p$, so
+$\log_2(\code p+2)\le|p|+2$. $X'$ is the Turing jump of $X$, and $A^{(k)}$ the $k$-th jump
+of $A$; Section~\ref{sec:arith} fixes canonical versions, uniformly $1$-equivalent to these.
+At the machine level we code finite sequences and tuples by fixed computable bijections with
+$\N$ that dominate their entries; no definability issue arises here.
+\end{convention}
+
+\begin{lemma}\label{lem:BB}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\BB^X_{\mathrm t}(n)<\BB^X(n+c)$ for all $n$ and $X$.
+\item If $X=\Phi(Y)$ for a fixed Turing functional $\Phi$, then $\BB^X(n)\le\BB^Y(n+c_\Phi)$
+ for all $n$. In particular $\BB^{A^{(j)}}(n)\le\BB^{A^{(k)}}(n+c_{j,k})$ for $j\le k$.
+\item For each $X$-computable total $F$ there is $c_F$ with
+ $F(m)<\BB^X(\log_2(m+1)+c_F)$ for all $m$.
+\item If $g(n)\ge\BB^X_{\mathrm t}(n)$ for all $n$, then $X'\Tle X\oplus g$, uniformly in $g$.
+\item If $g(an+b)\ge\BB^{A^{(k)}}(n)$ for all $n$, then $A^{(k+1)}\Tle A\oplus g$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) Apply prefixing to the machine that simulates $U^X(p)$ and outputs its running time.
+(2) Use the machine that runs $U^{\Phi(Y)}(p)$ using $Y$.
+(3) Use the machine that reads $m$ in binary and outputs $F(m)$.
+(4) $p\in\{p:U^X(p)\!\downarrow\}$ iff $U^X(p)$ halts within $g(|p|)$ steps. This set is
+$1$-equivalent to $X'$, uniformly.
+(5) By (1) and (2), $g_j(n):=g(a(n+c_j)+b)\ge\BB^{A^{(j)}}_{\mathrm t}(n)$ for all $j\le k$
+and $n$. Starting from $A$, compute $A',A'',\dots,A^{(k+1)}$ by (4). There are no finite
+exceptions to patch, because the inequalities hold for all $n$.
+\end{proof}
+
+\subsection{Five ways to specify a number}
+
+\begin{definition}\label{def:five}
+Fix an oracle $X$. For $m\in\N$ let
+\begin{align*}
+ C^Y(m)&=\min\{|p|:U^Y(p)\!\downarrow=m\}\quad(Y\in\{X,X'\}),\\
+ K^X_{\max}(m)&=\min\{|p|:W^X_p\text{ is finite and nonempty, and }\max W^X_p=m\},\\
+ K^X_{\min}(m)&=\min\{|p|:W^X_p\text{ is nonempty and }\min W^X_p=m\},\\
+ C^X_{\mathrm{co}}(m)&=\min\{|p|:W^X_p=\N\setminus\{m\}\}.
+\end{align*}
+We write $\Pos$, $\Max$, $\Min$, $\Co$ and $\Halt$ for the description systems with
+complexities $C^{X'}$, $K^X_{\max}$, $K^X_{\min}$, $C^X_{\mathrm{co}}$ and $C^X$, and
+$K_{\Pos},\dots,K_{\Halt}$ for these complexities.
+\end{definition}
+
+A $\Pos$ description gives \emph{positive information} relative to the jump: a halting
+computation with oracle $X'$. A $\Halt$ description does the same relative to $X$. A $\Max$
+description approximates $m$ from below by its running maximum, which is eventually constant;
+a $\Min$ description approximates $m$ from above by its running minimum. In both cases no
+stage is known at which the limit has been reached. A $\Co$ description gives
+\emph{negative information}: it enumerates every number except $m$. For $\Min$ the printed set
+may be infinite.
+
+The printed sets $W^X_p$ are exactly the ranges of partial $X$-computable functions, uniformly
+in both directions: dovetail the computations of the function and print the values found, and
+conversely send $t$ to the $t$-th printed number. Hence $K^X_{\max}$ and $K^X_{\min}$ agree up
+to additive constants with the plain-program versions of the complexities $K_{\max}$ and
+$K_{\min}$ of Ferbus-Zanda and Grigorieff \cite{FZG-max} for the order $(\N,<)$, relativized
+to $X$. They define these through maxima and minima of ranges of partial computable
+functions. Since $\BB^X$ and $C^X$ are defined by the same machine,
+$G_{\Halt}=\BB^X$ and $G_{\Pos}=\BB^{X'}$ by definition.
+
+\begin{lemma}\label{lem:chain}
+There is a constant $c$ such that for every $X$ and $m$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $K_{\Pos}(m)\le K_{\Max}(m)+c$, $K_{\Max}(m)\le K_{\Co}(m)+c$ and
+ $K_{\Co}(m)\le K_{\Halt}(m)+c$;
+\item $K_{\Pos}(m)\le K_{\Min}(m)+c$ and $K_{\Min}(m)\le K_{\Halt}(m)+c$;
+\item $K_{\mathcal S}(m)\le\lceil\log_2(m+2)\rceil+c$ for each of the five systems
+ $\mathcal S$;
+\item for each $d$ there is $c_d$ with $K_{\mathcal S}(2m+d)\le K_{\mathcal S}(m)+c_d$ for
+ each of the five systems $\mathcal S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) \emph{$\Pos$ from $\Max$.} Let $W^X_p$ be finite and nonempty with maximum $m$. A fixed
+machine with oracle $X'$ waits for the first printed number $a$. Then, as long as $X'$ says
+that $p$ eventually prints a number $>a$ (a $\Sigma_1(X)$ question), it waits for such a
+number and replaces $a$ by it. Since $W^X_p$ is finite, this stops with output $m$.
+\emph{$\Max$ from $\Co$.} From an $X$-enumeration of $\N\setminus\{m\}$, print at each stage
+the least number not yet enumerated. The printed sequence is nondecreasing and eventually
+equal to $m$, so it is finite with maximum $m$.
+\emph{$\Co$ from $\Halt$.} Run the halting program; when it halts with output $m$, enumerate
+every number other than $m$.
+(2) \emph{$\Pos$ from $\Min$.} If $W^X_p$ is nonempty with least element $m$, then $m$ is
+the least $j$ such that $p$ prints a number $\le j$. Each such question is $\Sigma_1(X)$, so
+an $X'$-machine finds $m$ by asking them for $j=0,1,\dots$.
+\emph{$\Min$ from $\Halt$.} Print the output once.
+(3) Use the machine that reads $m$ in binary and outputs, prints, or co-enumerates it.
+(4) For $\Pos$ and $\Halt$ compute $2m+d$; for $\Max$ and $\Min$ print $2a+d$ for each printed
+$a$; for $\Co$ enumerate every number not of the form $2y+d$ and the numbers $2y+d$ with
+$y$ enumerated.
+\end{proof}
+
+Thus $\Pos$ is the strongest system and $\Halt$ the weakest, the chain
+$\Pos\to\Max\to\Co\to\Halt$ is ordered by additive constants, and $\Min$ sits between $\Pos$
+and $\Halt$. The inequality $C^{X'}\le K_{\max}^X+O(1)$ and the incomparability of
+$K_{\max}$ and $K_{\min}$ are due to Ferbus-Zanda and Grigorieff \cite{FZG-max,FZG-coimm};
+see also \cite{BFNP} for the prefix-free setting.
+
+\begin{proposition}[Envelopes]\label{prop:envelopes}
+$G_{\Max}\shift G_{\Co}\shift\BB^{X'}=G_{\Pos}$ and $G_{\Min}\shift\BB^X=G_{\Halt}$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:chain} and Lemma~\ref{lem:mono}(1),
+$G_{\Co}(n)\le G_{\Max}(n+c)\le\BB^{X'}(n+2c)$ and
+$\BB^X(n)\le G_{\Min}(n+c)$. For $G_{\Min}(n)\le\BB^X(n+c)$, let $W^X_p$ have least element
+$m$; the machine that waits for the first printed number $a\ge m$ and outputs it halts.
+
+It remains to show $\BB^{X'}(n)\le G_{\Co}(n+c)$ (witness absorption for machines). Let
+$U^{X'}(p)$ halt with output $v$. A \emph{record} for $p$ is a triple $z=\pair{v',h,w}$ such
+that $h$ codes a finite sequence of configurations of $U$ on $p$ in which each step follows
+the transition table of $U$ relative to an answer bit recorded at that step, the last
+configuration is the first halting one, and its output is $v'$; and $w$ codes a sequence
+$(w_i)$ indexed by the steps of $h$ with $w_i=0$ at non-query steps. The record is
+\emph{correct} if, at every query step $i$ asking ``$e\in X'$'', either the recorded bit is
+$1$ and $\Phi^X_e(e)$ halts at exactly stage $w_i$, or the recorded bit is $0$, $w_i=0$,
+and $\Phi^X_e(e)$ never halts. Since $U$ is deterministic and each configuration is
+determined by the previous one and the recorded bit, the configurations of a correct record
+are those of the true computation, and $w$ is then determined. So exactly one $z$ is
+correct, and $z\ge v$. Being an incorrect record, or not a record at all, is
+$\Sigma_1(X)$ uniformly in $p$: all conditions are $X$-decidable except the no-answers, whose
+failure is $\Sigma_1(X)$. A fixed machine that, given $p$, enumerates all incorrect $z$
+enumerates $\N\setminus\{z\}$ and has a program of length $|p|+c$.
+\end{proof}
+
+\subsection{The cost matrix}
+Put $B_0=\BB^X$ and $B_1=\BB^{X'}$, and write $\tau_{\mathcal S\to\mathcal T}$ for the
+optimal translation cost between two of the five systems (for the fixed $X$).
+
+\begin{theorem}[Cost matrix]\label{thm:matrix}
+For every oracle $X$ the optimal translation costs between the five systems are given by
+Table~\ref{tab:matrix}: an entry $B_i$ means $\tau_{\mathcal S\to\mathcal T}\shift B_i$, and
+an entry $\mathrm{id}$ means $|\tau_{\mathcal S\to\mathcal T}(n)-n|\le c$ for all $n\ge c$.
+Moreover:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $X\oplus\tau\Teq X''$ for every entry $B_1$;
+\item $X\oplus\tau\Teq X'$ for $\tau=\tau_{\Min\to\Max}$ and $\tau=\tau_{\Min\to\Halt}$;
+\item $X'\Tle X\oplus\tau_{\Min\to\Co}\Tle X''$; here the degree depends on the machine $V$,
+ and it can be any degree c.e.\ in and above $X'$ (Theorem~\ref{thm:mintoco}).
+\end{enumerate}
+\end{theorem}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{@{}l|ccccc@{}}
+\toprule
+source $\backslash$ target & $\Pos=C^{X'}$ & $\Max=K^X_{\max}$ & $\Co=C^X_{\mathrm{co}}$ & $\Min=K^X_{\min}$ & $\Halt=C^X$\\
+\midrule
+$\Pos=C^{X'}$ & --- & $B_1$ & $B_1$ & $B_1$ & $B_1$\\
+$\Max=K^X_{\max}$ & id & --- & $B_1$ & $B_1$ & $B_1$\\
+$\Co=C^X_{\mathrm{co}}$ & id & id & --- & $B_1$ & $B_1$\\
+$\Min=K^X_{\min}$ & id & $B_0$ & $B_0$ & --- & $B_0$\\
+$\Halt=C^X$ & id & id & id & id & ---\\
+\bottomrule
+\end{tabular}
+\caption{Optimal translation costs between the five systems, up to input-shift equivalence
+($B_0=\BB^X$, $B_1=\BB^{X'}$). The envelopes are $B_1$ for $\Pos,\Max,\Co$ and $B_0$ for
+$\Min,\Halt$ (Proposition~\ref{prop:envelopes}). Every non-identity entry equals the envelope
+of the source.}
+\label{tab:matrix}
+\end{table}
+
+So the three systems $\Pos$, $\Max$, $\Co$ have the same envelope and are strictly ordered
+value by value, as strongly as possible: each reverse cost is the full envelope. The
+systems $\Max$ and $\Min$ are dual approximations, yet they behave asymmetrically. The envelope
+of $\Min$ is one jump lower, and the two reverse costs lie at different jump levels:
+$\tau_{\Max\to\Min}\shift\BB^{X'}$ while $\tau_{\Min\to\Max}\shift\BB^X$. The direction of
+approximation changes the extremal power, not only the individual complexities.
+
+The proof uses four direct diagonalizations, one in each of the following lemmas, and
+derives the remaining entries from Lemma~\ref{lem:mono}.
+
+\begin{lemma}[$\Pos\to\Max$]\label{lem:PM}
+$\tau_{\Pos\to\Max}\shift\BB^{X'}$.
+\end{lemma}
+
+\begin{proof}
+For fixed $p$, ``$W^X_p$ is finite and nonempty with $\max W^X_p=m$'' says that $m$ is printed
+(a $\Sigma_1(X)$ statement) and that no number $>m$ is printed (a $\Pi_1(X)$ statement). So
+$X'$ decides it, and $\mu(H):=\Missing_{\Max}(H)$ is $X'$-computable. (M1) holds by
+Remark~\ref{rem:M1}(i), and (M2) holds by prefixing a program for $\mu$ in the $\Pos$ system.
+(N) and (L) hold by Lemma~\ref{lem:chain}(3),(4) with $f(H)=2H+d$ for large $d$. For (D) take
+any $m_0$ other than the value, if any, of the empty $\Max$ program. Theorem~\ref{thm:B} gives
+$\tau\shift G_{\Pos}=\BB^{X'}$.
+\end{proof}
+
+The next two lemmas keep the missing value inside the finite interval
+$I_H=[2^{H+2},2^{H+3})$, which has $2^{H+2}$ elements, while there are only $2^{H+1}-1$
+programs of length $\le H$. Candidates are forbidden permanently, at most one per program.
+
+\begin{lemma}[$\Max\to\Co$, upward forbidding]\label{lem:MC}
+$\tau_{\Max\to\Co}\shift\BB^{X'}$.
+\end{lemma}
+
+\begin{proof}
+Run the enumerations $W^X_p$, $|p|\le H$, in parallel. When $I_H\setminus W^X_{p,s}$ becomes
+a singleton $\{a\}$ for the first time, forbid $a$ forever. Let $F_{H,s}$ be the set
+forbidden by stage $s$ and $\mu_s(H)=\min(I_H\setminus F_{H,s})$. Since fewer than $|I_H|$
+numbers are ever forbidden, $\mu_s(H)$ is defined; it is nondecreasing in $s$ and reaches a
+limit $\mu(H)\in I_H$.
+\emph{(M1).} If $W^X_p=\N\setminus\{\mu(H)\}$ with $|p|\le H$, then $I_H\setminus W^X_{p,s}$
+decreases to $\{\mu(H)\}$. The first time it is a singleton, that singleton is
+$\{\mu(H)\}$, and $\mu(H)$ is forbidden, a contradiction. Hence $K_{\Co}(\mu(H))>H$.
+\emph{(M2).} Let $p$ be a $\Max$ description of $H$, and let $H_s$ be the largest number
+printed by stage $s$. A fixed machine prints $\mu_s(H_s)$ at each stage $s$ at which $H_s$ is
+defined. The intervals $I_H$ are disjoint and move to the right as $H$ grows, and
+$\mu_s(H)$ is nondecreasing in $s$, so the printed sequence is nondecreasing. Once $H_s=H$
+and $\mu_s(H)$ has settled, it is constant and equal to $\mu(H)$. Hence
+$K_{\Max}(\mu(H))\le K_{\Max}(H)+c$.
+\emph{(N), (L), (D)} as in Lemma~\ref{lem:PM}. Theorem~\ref{thm:B} gives
+$\tau\shift G_{\Max}\shift\BB^{X'}$.
+\end{proof}
+
+\begin{lemma}[$\Min\to\Max$, downward forbidding]\label{lem:LM}
+$\tau_{\Min\to\Max}\shift\BB^{X}$.
+\end{lemma}
+
+\begin{proof}
+Fix $H$. We define candidates $a_s(H)\in I_H$ and a set of \emph{used} programs. Initially
+$a_0(H)=2^{H+3}-1$ and no program is used. At stage $s+1$, let $M_{q,s}$ be the largest
+number printed by $V^X$ on $q$ within $s$ steps (undefined if there is none), and repeat the
+following until it no longer applies: if some unused $q$ with $|q|\le H$ (the first one in a
+fixed order) has $M_{q,s}$ equal to the current candidate, mark $q$ as used and decrease the
+candidate by one. Each program is used at most once, so the candidate decreases fewer than
+$2^{H+1}$ times and stays in $I_H$. Hence $a_s(H)$ is nonincreasing in $s$ and reaches a limit
+$a(H)\in I_H$, and the map $(H,s)\mapsto a_s(H)$ is $X$-computable.
+
+\emph{(M1).} Suppose $W^X_q$ is finite with maximum $a(H)$ and $|q|\le H$. If $q$ is never
+used, take a stage after which both the candidate and $M_{q,s}$ have settled at $a(H)$; at the
+next stage $q$ is used and the candidate decreases, a contradiction. If $q$ is used, then at
+that moment $M_{q,s}$ equalled the current candidate, which was then decreased, so
+$a(H)<M_{q,s}\le\max W^X_q$, again a contradiction. Hence $K_{\Max}(a(H))>H$.
+
+\emph{(M2).} Let $p$ be a $\Min$ description of $H$, and let $H_s$ be the least number printed
+by $p$ within $s$ steps. A fixed machine prints $a_s(H_s)$ at each stage $s$ at which $H_s$
+is defined. If $H_{s+1}=H_s$ then $a_{s+1}(H_{s+1})\le a_s(H_s)$. If $H_{s+1}<H_s$ then
+$a_{s+1}(H_{s+1})<2^{H_{s+1}+3}\le2^{H_s+2}\le a_s(H_s)$. So the printed sequence is
+nonincreasing. The least element $H$ of $W^X_p$ is printed at some stage, after which
+$H_s=H$, and the printed values converge to $a(H)$. So the least printed number is $a(H)$,
+and $K_{\Min}(a(H))\le K_{\Min}(H)+c$.
+\emph{(N), (L), (D)} hold as in Lemma~\ref{lem:PM}, now with $\Min$ as the source. By
+Theorem~\ref{thm:B} and Proposition~\ref{prop:envelopes},
+$\tau\shift G_{\Min}\shift\BB^X$.
+\end{proof}
+
+The last diagonalization extends witness absorption to an input that is itself given by
+negative information.
+
+\begin{lemma}[$\Co\to\Min$, witness absorption under negative input]\label{lem:CL}
+$\tau_{\Co\to\Min}\shift\BB^{X'}$.
+\end{lemma}
+
+\begin{proof}
+For $H\in\N$ let $Q_H$ be the list of programs of length $\le H$, in a fixed order. A
+\emph{record for $H$} is a sequence $r=(r_q)_{q\in Q_H}$ of numbers. It is \emph{correct} if
+for each $q$: either $r_q=0$ and $V^X$ prints nothing on $q$, or $r_q=t+1$ and the first
+number printed by $V^X$ on $q$ is printed at step $t$. Exactly one record for $H$ is
+correct. Let $F(r)=1+\max\bigl(\{0\}\cup\{\text{first number printed by }q: r_q>0\}\bigr)$,
+which is $X$-computable from $r$. Let $\mu(H)=\pair{H,F(r),r}$ for the correct record $r$ for
+$H$, coded by the fixed computable bijection between triples and $\N$, so
+$\mu(H)\ge F(r)$.
+
+\emph{(M1).} If $K_{\Min}(m)\le H$, witnessed by $q\in Q_H$, then $q$ prints something and $m$
+is at most the first number $q$ prints, so $m<F(r)\le\mu(H)$. Hence $K_{\Min}(\mu(H))>H$.
+
+\emph{(M2).} Let $W^X_p=\N\setminus\{H\}$. A fixed machine, given $p$, enumerates every $z$
+for which one of the following holds: (i) $z$ is not of the form $\pair{h,F(r),r}$ with $r$ a
+record for $h$; (ii) $z=\pair{h,F(r),r}$ and $h\in W^X_p$; (iii) some entry $r_q=t+1$ is
+wrong; (iv) some entry $r_q=0$ while $V^X$ prints something on $q$. Conditions (i) and (iii)
+are $X$-decidable, and (ii) and (iv) are $\Sigma_1(X)$ uniformly in $p$. If $z$ is not
+$\mu(H)$, then either $h\ne H$, so (ii) eventually holds, or $h=H$ and the record is
+incorrect, so (iii) or (iv) holds. Conversely, none of (i)--(iv) holds for $\mu(H)$, since
+$H\notin W^X_p$. So the machine enumerates $\N\setminus\{\mu(H)\}$, and
+$K_{\Co}(\mu(H))\le K_{\Co}(H)+c$. The input $p$ is used only to test the first component
+negatively; the record supplies the positive and negative information needed for $F$.
+
+\emph{(N), (L), (D)} hold by Lemma~\ref{lem:chain}(3),(4) as before. Theorem~\ref{thm:B} gives
+$\tau\shift G_{\Co}\shift\BB^{X'}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:matrix}]
+\emph{Identity entries.} By Lemma~\ref{lem:chain}(1),(2) and Lemma~\ref{lem:mono}(3),
+$\tau(n)\le n+c$. Conversely, by Lemma~\ref{lem:chain}(3) the source describes every
+$m<2^{n-c'}$ within budget $n$, while fewer than $2^{n-c'}$ values have target complexity
+$<n-c'$. So $\tau(n)\ge n-c'$.
+
+\emph{Upper bounds for the other entries.} The source $\mathcal S$ satisfies (L) with
+$f(H)=2H+d$ and the target satisfies (N), by Lemma~\ref{lem:chain}(3),(4). The second part
+of Theorem~\ref{thm:B}, which does not use (M1) and (M2), gives
+$\tau_{\mathcal S\to\mathcal T}(n)<G_{\mathcal S}(n+c)$, and
+Proposition~\ref{prop:envelopes} identifies $G_{\mathcal S}$ up to an input shift.
+
+\emph{Lower bounds.} Lemmas~\ref{lem:PM}--\ref{lem:CL} give the four entries
+$\Pos\to\Max$, $\Max\to\Co$, $\Min\to\Max$ and $\Co\to\Min$. The others follow from
+Lemma~\ref{lem:mono}(1),(2) and the inequalities of Lemma~\ref{lem:chain}. A weaker target or
+a stronger source can only increase the cost, up to constants:
+\begin{itemize}[nosep]
+\item $\Pos\to\Co$ from $\Max\to\Co$, since $K_{\Pos}\le K_{\Max}+c$;
+\item $\Max\to\Min$ and $\Pos\to\Min$ from $\Co\to\Min$, since
+ $K_{\Pos}\le K_{\Max}+c\le K_{\Co}+2c$;
+\item $\mathcal S\to\Halt$ from $\mathcal S\to\Min$ for $\mathcal S\in\{\Pos,\Max,\Co\}$,
+ since $K_{\Min}\le K_{\Halt}+c$;
+\item $\Min\to\Co$ and $\Min\to\Halt$ from $\Min\to\Max$, since
+ $K_{\Max}\le K_{\Co}+c\le K_{\Halt}+2c$.
+\end{itemize}
+
+\emph{Degrees.} All five complexities, and all five validity conditions, are decided by
+$X''$: being a description of $m$ is $\Sigma_2(X)$ for $\Pos$, a Boolean combination of
+$\Sigma_1(X)$ statements for $\Max$, $\Min$ and $\Halt$, and $\Pi_2(X)$ for $\Co$.
+Validity of a $\Max$ program adds finiteness, which is $\Sigma_2(X)$; validity of a $\Co$
+program says that the complement of $W^X_p$ is nonempty ($\Sigma_2(X)$) and has at most one
+element ($\Pi_2(X)$). Values of valid programs are then found with $X'$. Since every
+description of $m$ has length $\le\lceil\log_2(m+2)\rceil+c$ in each system, $X''$ computes
+every $\tau_{\mathcal S\to\mathcal T}$. For a $\Min$ source, validity is $\Sigma_1(X)$, and
+the target complexities $K_{\Max}$ and $K_{\Halt}$ are decided by $X'$, which gives the upper
+bound in~(2). For the lower bounds, each $B_1$ entry gives $\tau(n+c)\ge\BB^{X'}(n)$, hence
+$\tau(n+c')\ge\BB^X_{\mathrm t}(n)$ and $\tau(n+c')\ge\BB^{X'}_{\mathrm t}(n)$ by
+Lemma~\ref{lem:BB}(1),(2). Two applications of Lemma~\ref{lem:BB}(4) give $X'\Tle X\oplus\tau$
+and then $X''\Tle X'\oplus\tau\Tle X\oplus\tau$. Each $B_0$ entry gives
+$X'\Tle X\oplus\tau$ in the same way.
+\end{proof}
+
+\begin{corollary}\label{cor:hardmachine}
+Let $g$ be nondecreasing and unbounded. If $g$ is $X'$-computable, then for every entry $B_1$
+of Table~\ref{tab:matrix} there are infinitely many $m$ with
+$K_{\mathcal T}(m)>g(K_{\mathcal S}(m))$. If $g$ is $X$-computable, the same holds for the
+entries $B_0$. In particular no translation between such a pair has a cost bound computable
+in $X'$, respectively $X$.
+\end{corollary}
+
+\begin{proof}
+For every constant $C$, the function $n\mapsto g(n)+C$ is computable in $X'$ (respectively
+$X$), so by Lemma~\ref{lem:BB}(3) it is eventually below $B_1(n-c)$ (respectively
+$B_0(n-c)$), and hence below $\tau_{\mathcal S\to\mathcal T}(n)$. Apply
+Lemma~\ref{lem:mono}(4).
+\end{proof}
+
+\begin{remark}[What is known]\label{rem:known}
+The \emph{qualitative} separations in Corollary~\ref{cor:hardmachine} for $\Pos$, $\Max$ and
+$\Min$ are essentially known. Ferbus-Zanda and Grigorieff \cite{FZG-max} show that
+$K_{\min}$ and $K_{\max}$ are incomparable and lie strictly between $K$ and $K^{\emptyset'}$,
+and their Theorem~8.14 in \cite{FZG-coimm} compares $K$, $K_{\max}$, $K_{\min}$ and their
+relativizations to jumps on a scale finer than additive constants, using constructive
+co-immunity. As we read it, this covers the separation of $K^X_{\max}$ from $C^{X'}$ by
+$X'$-computable functions at least for $X$ of the form $\emptyset^{(n)}$. We do not claim
+these separations as new. What we have not found in the literature is the co-singleton level
+$\Co$, the determination of the worst-case costs up to input shift, and their degrees.
+\end{remark}
+
+\begin{remark}[Closed choice]
+Choosing the unique element of a co-singleton is related to closed choice on $\N$ in
+computable analysis. There, functions computable with finitely many mind changes are
+compared by Weihrauch reducibility \cite{BdBP}. That framework allows computable pre- and
+post-processing and measures uniform solvability. Here we measure the length of shortest
+descriptions of the same value. The two questions are different, and we do not derive one
+from the other.
+\end{remark}
+
+The arithmetic counterparts are as follows. With $X=A^{(k)}$, $\Pos$ corresponds to
+$\Sigma_{k+1}(A)$ descriptions relative to $A$ (Proposition~\ref{prop:kolmogorov}), and with
+$X=A^{(k-1)}$, $\Co$ corresponds to $\Pi_k(A)$ descriptions
+(Proposition~\ref{prop:cosingleton}). In both cases the correspondence holds up to linear
+factors, which does not transfer input-shift statements. Sections~\ref{sec:arith}
+to~\ref{sec:translation} therefore prove the arithmetic results directly.
+
+\subsection{The exact cost \texorpdfstring{$\Min\to\Co$}{Min to Co} depends on the machine}\label{sec:mintoco}
+Every statement of Theorem~\ref{thm:matrix} holds for each choice of the machines $U$ and $V$
+in Convention~\ref{conv:machines}. For nineteen of the twenty costs the upper and lower
+bounds on the degree coincide, so the degree of $X\oplus\tau$ is the same for all
+machines. For $\tau_{\Min\to\Co}$ the two bounds differ, and the cost depends only on $V$.
+The next theorem shows that its degree is then genuinely machine dependent: it is always c.e.\ in
+and above $X'$, and every such degree occurs for some $V$.
+
+Fix a standard numbering $(E^Y_e)_{e\in\N}$ of the sets c.e.\ in $Y$, uniform in the oracle
+$Y$. For a machine $V$ as in Convention~\ref{conv:machines}, write $\tau^V=\tau_{\Min\to\Co}$
+for the cost computed with $V$.
+
+\begin{theorem}[Machine dependence]\label{thm:mintoco}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every $V$ and every $X$, the set $D=\{\pair{n,k}:\tau^V(n)>k\}$ is c.e.\ in $X'$,
+ uniformly in $X$, and $X\oplus\tau^V\Teq X'\oplus D$. So the degree of $X\oplus\tau^V$ is
+ c.e.\ in and above $X'$.
+\item For every $e$ there is a machine $V_e$ as in Convention~\ref{conv:machines} such that
+ $X\oplus\tau^{V_e}\Teq X'\oplus E^{X'}_e$ for every $X$.
+\end{enumerate}
+In particular, there are machines $V_1$ and $V_2$ with $X\oplus\tau^{V_1}\Teq X''$ and
+$X\oplus\tau^{V_2}\Teq X'$ for every $X$. For a fixed $X$, the degrees of
+$X\oplus\tau_{\Min\to\Co}$, as $V$ ranges over the machines of
+Convention~\ref{conv:machines}, are exactly the
+degrees c.e.\ in and above $X'$.
+\end{theorem}
+
+\begin{proof}
+(1) Let $A_n=\{m:K_{\Min}(m)\le n\}$, a finite set, so that
+$\tau^V(n)=\max\{K_{\Co}(m):m\in A_n\}$. Whether a given $p$ is a $\Min$ description of $m$
+is a Boolean combination of $\Sigma_1(X)$ statements, so $A_n$ is $X'$-computable uniformly
+in $n$. For a fixed $p$, $W^X_p\neq\N\setminus\{m\}$ says that $m\in W^X_p$ or that some
+$j\neq m$ is never printed, which is $\Sigma_2(X)$. Hence $K_{\Co}(m)>k$, a finite
+conjunction of such statements, is $\Sigma_1(X')$, and so is
+$\tau^V(n)>k\iff\exists m\,(m\in A_n\wedge K_{\Co}(m)>k)$. So $D$ is c.e.\ in $X'$.
+Clearly $D\Tle\tau^V$. Conversely, $\tau^V(n)$ is the least $k$ with $\pair{n,k}\notin D$,
+so $\tau^V\Tle D$. Since $X'\Tle X\oplus\tau^V$ by Theorem~\ref{thm:matrix}(3), we get
+$X\oplus\tau^V\Teq X'\oplus\tau^V\Teq X'\oplus D$.
+
+(2) \emph{Ingredients.} Fix a machine $V_0$ as in Convention~\ref{conv:machines}, write
+$W^{0,X}_q$ and $W^{0,X}_{q,s}$ for its printed sets, and let
+$A^0_h=\{m:\text{some }q\text{ with }|q|\le h\text{ has }W^{0,X}_q\neq\emptyset,\
+\min W^{0,X}_q=m\}$. Let $\iota$ be the length-lexicographic bijection from strings onto $\N$,
+$\iota(w)=\code w-1$, and $\mathrm{lit}(m)=|\iota^{-1}(m)|+2=\lfloor\log_2(m+1)\rfloor+2$. For
+$\ell\ge3$ let
+\[
+ J_\ell=\{m:\mathrm{lit}(m)=\ell\}=[2^{\ell-2}-1,\,2^{\ell-1}-1),
+\]
+an interval of $2^{\ell-2}$ positive numbers lying entirely above $J_{\ell-1}$. Every
+$\ell\ge1$ is uniquely $2^a(2\kappa+1)$; write $\kappa(\ell)=\kappa$. Since
+``$\kappa\notin E^{X'}_e$'' is $\Pi_2(X)$ uniformly, there is an $X$-computable relation
+$R^X(\kappa,s)$, uniform in $X$, with $\kappa\notin E^{X'}_e$ iff $R^X(\kappa,s)$ holds for
+infinitely many $s$. We call $\ell$ \emph{open} if $\kappa(\ell)\notin E^{X'}_e$.
+Finally put $\ell(x,k)=2^{\mathrm{lit}(x)+2}(2k+1)$, so that $\ell(x,k)\ge16$ and
+$\kappa(\ell(x,k))=k$.
+
+\emph{Candidates.} For $\ell\ge3$ define $d_s(\ell)\in J_\ell$ by downward forbidding, as in
+Lemma~\ref{lem:LM}, but with at most one action per stage. Initially
+$d_0(\ell)=\max J_\ell$ and no program is used. At stage $s+1$, if some unused $q$ with
+$|q|\le\ell-5$ (the first in a fixed order) satisfies $J_\ell\setminus W^{0,X}_{q,s}=\{d\}$,
+where $d$ is the current candidate, mark $q$ as used and decrease the candidate by one.
+There are $2^{\ell-4}-1$ such $q$, each used at most once, and $|J_\ell|=2^{\ell-2}$. So the
+candidate stays in $J_\ell$, $d_s(\ell)$ is nonincreasing in $s$ and $X$-computable in
+$(\ell,s)$, and it reaches a limit $d(\ell)$. No $q$ with $|q|\le\ell-5$ has
+$W^{0,X}_q=\N\setminus\{d(\ell)\}$. If $q$ is never used, then from some stage on both
+$J_\ell\setminus W^{0,X}_{q,s}=\{d(\ell)\}$ and the candidate has settled; at the next stage
+some program would be used and the candidate would decrease, a contradiction. If $q$ was used at a stage with candidate $d'$, then $d(\ell)<d'$ and
+$J_\ell\setminus W^{0,X}_{q,s}=\{d'\}$, so $d(\ell)\in W^{0,X}_q$.
+
+\emph{The machine.} $V=V_e$ acts on its input $r$ as follows.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $r=1w$ (\emph{gated literal}). Let $\ell=|w|+2$. Keep a \emph{mover} $y\ne\iota(w)$,
+ initially the least such number. At stage $s$, print every number $<s$ other than
+ $\iota(w)$ and $y$. If $R^X(\kappa(\ell),s)$ holds, also print $y$, and replace it by a
+ number $\ne\iota(w)$ larger than every number printed so far.
+\item $r=01w$ (\emph{literal}): print every number other than $\iota(w)$.
+\item $r=001p$ with $p=0^j1p'$ (\emph{special}). Let $k=|p|$ and let $x_s$ be the least number
+ printed by $V^X_0$ on $p'$ within $s$ steps. At each stage $s$ at which $x_s$ is defined,
+ print $d_s(\ell(x_s,k))$.
+\item $r=0001q$ (\emph{universal}): act as $V_0$ on $q$.
+\item otherwise ($r=0^i$, or $r$ begins with $0000$): print nothing.
+\end{enumerate}
+By (d), $V$ is optimal by prefixing, with $q^V_M=0001q^{V_0}_M$, so it is as in
+Convention~\ref{conv:machines}. In case (a), if $\ell$ is open then every mover is
+eventually printed and $W^X_r=\N\setminus\{\iota(w)\}$; otherwise the last mover is never
+printed and $W^X_r$ misses two numbers. In case (c), if $x_{s+1}<x_s$ then
+$\ell(x_{s+1},k)\le\ell(x_s,k)$, and $J_{\ell'}$ lies below $J_\ell$ for $\ell'<\ell$. So the
+printed sequence is nonincreasing. If $V_0$ prints something on $p'$, with least element
+$x$, then $\min W^X_r=d(\ell(x,k))$.
+
+\emph{Claim: $K_{\Co}(d(\ell))=\ell-1$ if $\ell$ is open, and $=\ell$ otherwise
+\textup{(}$\ell\ge3$\textup{)}.} The literal $01\iota^{-1}(d(\ell))$ has length $\ell$, and the
+gated literal $1\iota^{-1}(d(\ell))$ has length $\ell-1$ and is a $\Co$ description of
+$d(\ell)$ exactly when $\ell$ is open. No other program $r$ with $|r|<\ell$ is a $\Co$
+description of $d(\ell)$. In case (a) with $|w|\le\ell-2$ and $\iota(w)\ne d(\ell)$, $W^X_r$
+misses $\iota(w)$. In case (b), $|w|<\ell-2$ gives $\iota(w)\notin J_\ell$. In case (c),
+$0\notin W^X_r$, while $0\in\N\setminus\{d(\ell)\}$ because $d(\ell)\ge1$. In case (d),
+$|q|\le\ell-5$, so the candidates exclude it. In case (e), nothing is printed.
+
+\emph{Computing $\tau^V$.} Let $c_0$ be the length of a $V_0$ program that prints $0$ for
+every oracle, and let $n\ge c_0+4$. Then $x^*_n=\max A^0_{n-4}$ exists, and we put
+$\ell^*_n=\ell(x^*_n,n-3)$. We show that
+\[
+ \tau^V(n)=\ell^*_n-1\ \text{if }n-3\notin E^{X'}_e,\qquad
+ \tau^V(n)=\ell^*_n\ \text{if }n-3\in E^{X'}_e .
+\]
+Note that $\ell^*_n$ is open iff $n-3\notin E^{X'}_e$. Let $m\in A_n$ via a program $r$ with
+$|r|\le n$. By (b) we have $K_{\Co}(m)\le\mathrm{lit}(m)$ for every $m$.
+\begin{itemize}[nosep]
+\item If $r$ is of type (a) or (b), then $m\le2$, so $K_{\Co}(m)\le\mathrm{lit}(2)=3$.
+\item If $r$ is of type (d), then $m\in A^0_{n-4}$, so
+ $K_{\Co}(m)\le\mathrm{lit}(m)\le\mathrm{lit}(x^*_n)$.
+\item If $r$ is of type (c), then $m=d(\ell(x,k))$ with $k\le n-3$ and
+ $x\in A^0_{k-1}\subseteq A^0_{n-4}$, so $\mathrm{lit}(x)\le\mathrm{lit}(x^*_n)$. If $k=n-3$ and
+ $\mathrm{lit}(x)=\mathrm{lit}(x^*_n)$, then $m=d(\ell^*_n)$. Otherwise
+ $\ell(x,k)\le\max\{\ell^*_n-2^{\mathrm{lit}(x^*_n)+3},\ \ell^*_n/2\}\le\ell^*_n-2$, and so
+ $K_{\Co}(m)\le\ell(x,k)\le\ell^*_n-2$.
+\end{itemize}
+Since $\ell^*_n\ge2^{\mathrm{lit}(x^*_n)+2}\ge\mathrm{lit}(x^*_n)+2$ and $\ell^*_n\ge16$, every
+$m\in A_n$ other than $d(\ell^*_n)$ has $K_{\Co}(m)\le\ell^*_n-2$. Moreover
+$d(\ell^*_n)\in A_n$: take $p'$ with $|p'|\le n-4$ and $\min W^{0,X}_{p'}=x^*_n$, and the
+special program $001\,0^{n-4-|p'|}1p'$ of length $n$. The claim gives the displayed values.
+
+\emph{Degrees.} The finite sets $A^0_h$ are $X'$-computable uniformly in $h$, as in~(1), so
+$n\mapsto\ell^*_n$ is $X'$-computable. Hence, apart from finitely many values,
+$\tau^V\Tle X'\oplus E^{X'}_e$ and $E^{X'}_e\Tle X'\oplus\tau^V$. Together with
+$X'\Tle X\oplus\tau^V$ this gives $X\oplus\tau^V\Teq X'\oplus E^{X'}_e$.
+
+For the final statements, take $e$ with $E^{X'}_e=(X')'$ for all $X$, respectively
+$E^{X'}_e=\emptyset$. For a fixed $X$ and a set $Z$ that is c.e.\ in $X'$ with $X'\Tle Z$,
+take $e$ with $E^{X'}_e=Z$; then $X\oplus\tau^{V_e}\Teq Z$. Part~(1) gives the converse.
+\end{proof}
+
+\begin{remark}\label{rem:mintoco}
+The machine $V_2$ shows that the obstacle to $X''$-hardness noted before is real. A value of
+$\tau(n)$ is a maximum over the whole ball $A_n$, and a suitable machine places a single
+element at the top of that ball whose $\Co$ complexity is fixed exactly by a literal and a
+diagonalization. In $V_1$ the gated literal lowers that one complexity by one bit,
+according to a $\Pi_2(X)$ fact. Both machines change only the exact values; the input-shift
+class $\BB^X$ is the same for all machines. So exact costs at a fixed budget are not
+invariants of the description systems, and Theorem~\ref{thm:matrix} is stated at the level
+that is. Compare Proposition~\ref{prop:F}, where equal growth classes come with different
+degrees for different functions; here this happens for the same pair of systems.
+\end{remark}
+
+The same phenomenon affects the least missing value of a single system. For $\Halt$ the
+standard argument is robust. Let $m_n=\Missing_{\Halt}(n)$, and let $t_n$ be the first
+stage by which every number below $m_n$ has been output by some program of length $\le n$.
+If $U^X(p)$ halts at a stage $\ge t_n$ with $n=|p|+c$, then the program that simulates
+$U^X(p)$ and outputs the least number not yet output by programs of length $\le|p|+c$ has
+length $\le n$ (for suitable $c$) and outputs $m_n$, which is impossible. So $X\oplus\Missing_{\Halt}$
+computes $t_n$ and hence $X'$, and $\Missing_{\Halt}\oplus X\Teq X'$ for every $U$. The co-singleton system is the machine
+counterpart of $\Pi_k(A)$ descriptions with $X=A^{(k-1)}$
+(Proposition~\ref{prop:cosingleton}), and $A^{(k+1)}=X''$. The analogue of
+Question~\ref{q:missing} therefore asks whether $\Missing_{\Co}\oplus X\Teq X''$. For $\Co$
+the answer depends on $V$.
+
+\begin{proposition}[Missing values of $\Co$]\label{prop:missingco}
+Write $\Missing^V_{\Co}$ for $\Missing_{\Co}$ computed with the machine $V$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every $V$ and $X$, $\Missing^V_{\Co}\Tle X''$, and $\Missing^V_{\Co}$ is not
+ $X$-computable.
+\item There is a machine $V_{\mathrm{hi}}$ as in Convention~\ref{conv:machines} with
+ $\Missing^{V_{\mathrm{hi}}}_{\Co}\Teq X''$ for every $X$.
+\item There is a machine $V_{\mathrm{lo}}$ as in Convention~\ref{conv:machines} with
+ $\Missing^{V_{\mathrm{lo}}}_{\Co}\Tle X'$, so $\Missing^{V_{\mathrm{lo}}}_{\Co}\oplus X<_{\mathrm T}X''$, for
+ every $X$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We use $\iota$, $\mathrm{lit}$ and the intervals $J_\ell=[2^{\ell-2}-1,2^{\ell-1}-1)$ from the
+proof of Theorem~\ref{thm:mintoco}. Strings of length $L$ are sent by $\iota$ onto $J_{L+2}$,
+and $\mathrm{lit}(m)\le n$ iff $m<2^{n-1}-1$. Fix a machine $V_0$ as in
+Convention~\ref{conv:machines}, with printed sets $W^{0,X}_q$ and $W^{0,X}_{q,s}$.
+
+(1) For fixed $r$, $W^X_r=\N\setminus\{m\}$ is $\Pi_2(X)$, so $K_{\Co}(m)\le n$ is decided
+by $X''$. By Proposition~\ref{prop:basic}(2), $\Missing_{\Co}(n)<2^{n+1}$, so $X''$
+computes $\Missing^V_{\Co}$. If $\Missing^V_{\Co}$ were $X$-computable, the $\Halt$ program
+that computes $n$ from a binary numeral and then outputs $\Missing^V_{\Co}(n)$ would give
+$K_{\Co}(\Missing^V_{\Co}(n))\le K_{\Halt}(\Missing^V_{\Co}(n))+c\le\log_2n+c'$ by
+Lemma~\ref{lem:chain}(1), which is $\le n$ for large $n$, contradicting the definition.
+
+(2) Since $\N\setminus X''$ is $\Pi_2(X)$ uniformly in $X$, there is an $X$-computable
+relation $R^X(j,s)$, uniform in $X$, with $j\notin X''$ iff $R^X(j,s)$ holds for infinitely
+many $s$. The machine $V_{\mathrm{hi}}$ acts on its input $r$ as follows.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $r=1w$ (\emph{gated literal}): run the mover of Theorem~\ref{thm:mintoco}(2)(a) for
+ $\iota(w)$ with gate $R^X(|w|,s)$. So $W^X_r=\N\setminus\{\iota(w)\}$ if $|w|\notin X''$,
+ and otherwise $W^X_r$ misses two numbers.
+\item $r=01w$ (\emph{literal}): print every number other than $\iota(w)$.
+\item $r=00q$ (\emph{universal}): act as $V_0$ on $q$.
+\item otherwise ($r$ empty or $r=0$): print nothing.
+\end{enumerate}
+$V_{\mathrm{hi}}$ is optimal by prefixing, with $q^{V_{\mathrm{hi}}}_M=00q^{V_0}_M$. Fix $n\ge1$ and let
+$I=J_{n+1}=[2^{n-1}-1,2^n-1)$, an interval of $2^{n-1}$ numbers. Every $m<2^{n-1}-1$ has
+$K_{\Co}(m)\le\mathrm{lit}(m)\le n$ by (b). A program of length $\le n$ is a $\Co$
+description of an element of $I$ only if it is a gated literal $1w$ with $|w|=n-1$, or a
+universal program: literals of length $\le n$ and gated literals with $|w|<n-1$ describe
+numbers below $2^{n-1}-1$. If $n-1\notin X''$, every element of $I$ has a gated literal of
+length $n$, so $\Missing_{\Co}(n)\ge2^n-1$. If $n-1\in X''$, only universal programs $00q$
+with $|q|\le n-2$ remain. There are $2^{n-1}-1<|I|$ of them, so some element of $I$ has
+$K_{\Co}>n$ and $\Missing_{\Co}(n)<2^n-1$. Hence $n-1\in X''$ iff
+$\Missing^{V_{\mathrm{hi}}}_{\Co}(n)<2^n-1$, and $X''\Tle\Missing^{V_{\mathrm{hi}}}_{\Co}$. With~(1) this gives
+$\Missing^{V_{\mathrm{hi}}}_{\Co}\Teq X''$.
+
+(3) For $n\ge2$ let $I_n=[2^n-1,\,2^n-1+2^{n-2})$, an interval of $2^{n-2}$ numbers lying
+above $2^n-2$, and define $d_s(n)\in I_n$ by downward forbidding with at most one action per
+stage, exactly as for the candidates in the proof of Theorem~\ref{thm:mintoco}(2), but with
+$I_n$ in place of $J_\ell$ and the programs $q$ with $|q|\le n-3$ in place of those with
+$|q|\le\ell-5$. There are $2^{n-2}-1<|I_n|$ such programs, so as there $d_s(n)$ is
+nonincreasing in $s$, $X$-computable in $(n,s)$, and reaches a limit $d(n)\in I_n$, and no
+$q$ with $|q|\le n-3$ has $W^{0,X}_q=\N\setminus\{d(n)\}$. In particular $d(n)\Tle X'$
+uniformly in $n$. The machine $V_{\mathrm{lo}}$ acts on its input $r$ as follows.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $r=1w$ (\emph{literal}): print every number other than $\iota(w)$.
+\item $r=01w$ (\emph{gated block}). Let $n=|w|+2$ and $x=2^n-1+j$, where $j<2^{n-2}$ is the
+ position of $w$ among the strings of length $n-2$ in lexicographic order, so
+ $x\in I_n$. Run the mover of Theorem~\ref{thm:mintoco}(2)(a) for $x$ with gate
+ ``$x<d_s(n)$''. Since $d_s(n)$ is nonincreasing, the gate holds at infinitely many $s$
+ iff it holds at all $s$ iff $x<d(n)$. So $W^X_r=\N\setminus\{x\}$ if $x<d(n)$, and
+ otherwise $W^X_r$ misses two numbers.
+\item $r=000q$ (\emph{universal}): act as $V_0$ on $q$.
+\item otherwise ($r\in\{\text{empty},0,00\}$ or $r$ begins with $001$): print nothing.
+\end{enumerate}
+$V_{\mathrm{lo}}$ is optimal by prefixing, with $q^{V_{\mathrm{lo}}}_M=000q^{V_0}_M$. We show
+$\Missing^{V_{\mathrm{lo}}}_{\Co}(n)=d(n)$ for $n\ge2$. Every $m<2^n-1$ has a literal of length
+$\mathrm{lit}(m)-1\le n$, and every $m\in I_n$ with $m<d(n)$ has a gated block of length
+$n$. So all $m<d(n)$ have $K_{\Co}(m)\le n$. Conversely, no program $r$ with $|r|\le n$ is a
+$\Co$ description of $d(n)$. A literal with $|w|\le n-1$ describes $\iota(w)<2^n-1$. A gated
+block of length $n'<n$ describes at most a number in $I_{n'}$, which lies below $2^n-1$, and
+one of length $n$ describes at most a number $x<d(n)$. A universal program has $|q|\le n-3$,
+so the forbidding excludes it. The remaining programs print nothing. Hence
+$\Missing^{V_{\mathrm{lo}}}_{\Co}(n)=d(n)$, and $\Missing^{V_{\mathrm{lo}}}_{\Co}\Tle X'$. Since $X'<_{\mathrm T}X''$,
+$\Missing^{V_{\mathrm{lo}}}_{\Co}\oplus X<_{\mathrm T}X''$.
+\end{proof}
+
+So for co-singleton enumerations the least missing value is not an invariant of the system
+either. In $V_{\mathrm{hi}}$, a $\Pi_2(X)$ fact decides whether a whole block of numbers gets cheaper
+descriptions. In $V_{\mathrm{lo}}$, a gate that is only $\Pi_1(X)$ hides the diagonal value at the
+point where the cheap descriptions stop. In fact every degree that is c.e.\ in and above
+$X'$ occurs, as for $\tau_{\Min\to\Co}$.
+
+\begin{proposition}[All degrees of $\Missing_{\Co}$]\label{prop:missingall}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every $V$ and $X$, the degree of $X'\oplus\Missing^V_{\Co}$ is c.e.\ in and above
+ $X'$.
+\item For every $e$ there is a machine $V_e$ as in Convention~\ref{conv:machines} with
+ $\Missing^{V_e}_{\Co}\Teq X'\oplus E^{X'}_e$ for every $X$.
+\end{enumerate}
+So for a fixed $X$ the degrees of $X'\oplus\Missing^V_{\Co}$, as $V$ ranges over the
+machines of Convention~\ref{conv:machines}, are exactly the degrees c.e.\ in and above $X'$,
+and each of them is the degree of $\Missing^V_{\Co}$ itself for a suitable $V$.
+\end{proposition}
+
+\begin{proof}
+(1) As in the proof of Proposition~\ref{prop:missingco}(1), ``$K_{\Co}(x)>n$'' is
+$\Sigma_2(X)$, so $D=\{\pair{n,y}:\Missing^V_{\Co}(n)\le y\}$ is c.e.\ in $X'$, and
+$X'\oplus\Missing^V_{\Co}\Teq X'\oplus D$.
+
+(2) Let $E\subseteq\N$ be c.e.\ in $X'$ with $X'\Tle E$, uniformly in $X$; for instance
+$E=X'\oplus E^{X'}_e$. As before there is an $X$-computable relation $R^X(j,s)$ with
+$j\notin E$ iff $R^X(j,s)$ holds for infinitely many $s$. Fix $V_0$ as in
+Convention~\ref{conv:machines}. For $n\ge5$ let $I_n=[2^n,2^n+2^{n-2})$, divided into the
+$2^{n-3}$ pairs $\{2^n+2u,2^n+2u+1\}$. Define $d_s(n)$, the smaller element of a
+\emph{candidate pair}, by downward forbidding with at most one action per stage, as in the
+proof of Theorem~\ref{thm:mintoco}(2). Initially the candidate is the top pair. At a stage,
+if some unused $q$ with $|q|\le n-4$ has exactly one number of $I_n$ not yet printed by
+$V_0^X$ on $q$, and that number lies in the current candidate pair, mark $q$ as used and
+move the candidate one pair down. There are $2^{n-3}-1$ such $q$, so the candidate has a
+limit pair $\{d(n),d(n)+1\}\subseteq I_n$, and $d(n)\Tle X'$ uniformly in $n$. As in
+Theorem~\ref{thm:mintoco}(2), no $q$ with $|q|\le n-4$ has
+$W^{0,X}_q=\N\setminus\{x\}$ for $x\in\{d(n),d(n)+1\}$: a used $q$ has printed both
+numbers, and an unused one with this property would eventually move the candidate.
+The machine $V$ acts on its input $r$ as follows.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $r=1w$ (\emph{literal}): print every number other than $\iota(w)$.
+\item $r=01w$ with $n=|w|+2\ge5$ (\emph{gated block}). Let $x=2^n+j$, where $j<2^{n-2}$ is
+ the position of $w$ among the strings of length $n-2$. Run the mover of
+ Theorem~\ref{thm:mintoco}(2)(a) for $x$ with the gate
+ ``$x<d_s(n)$, or $x=d_s(n)$ and $R^X(n-5,s)$''. This gate holds infinitely often iff
+ $x<d(n)$, or $x=d(n)$ and $n-5\notin E$.
+\item $r=0010^{n-3}$ with $n\ge5$ (\emph{filler}): print every number other than $2^n-1$.
+\item $r=0000q$ (\emph{universal}): act as $V_0$ on $q$.
+\item otherwise: print nothing.
+\end{enumerate}
+$V$ is optimal by prefixing. Let $n\ge5$. Every $m<2^n-1$ has a literal of length
+$\mathrm{lit}(m)-1\le n$, $2^n-1$ has a filler of length $n$, and every $x\in I_n$ with
+$x<d(n)$ has a gated block of length $n$. The number $d(n)$ has one iff $n-5\notin E$, and
+$d(n)+1$ has none. No other program of length $\le n$ describes $d(n)$ or $d(n)+1$:
+literals of length $\le n$, fillers of length $\le n$ and gated blocks of length $<n$
+describe numbers below $2^n$, and universal programs have $|q|\le n-4$. Hence
+$\Missing^V_{\Co}(n)=d(n)+1$ if $n-5\notin E$ and $=d(n)$ otherwise. Since $d(n)$ is even, the
+parity of $\Missing^V_{\Co}(n)$ gives $E(n-5)$, and conversely $E$, which computes $X'$, computes $d(n)$.
+So $\Missing^V_{\Co}\Teq E$, up to finitely many values.
+\end{proof}
+
+The same device shows that the machine dependence of $\tau_{\Min\to\Co}$ survives strong
+normalizations of the machine. In the next proposition the machines agree on all short
+programs, have the same $\Min$ values everywhere, and have costs that differ by at most one
+at every budget, and still the degree takes every value c.e.\ in and above $X'$.
+
+\begin{proposition}\label{prop:mintocofamily}
+Fix $V_0$ as in Convention~\ref{conv:machines} and $N\in\N$. Uniformly in $e$ there are
+machines $V_{(e)}$ as in Convention~\ref{conv:machines} such that for every $X$ and all
+$e,e'$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item on programs of length $\le N$, $V_{(e)}$ prints the same sequences as $V_0$;
+\item every program has the same least printed number \textup{(}or none\textup{)} under
+ $V_{(e)}$ and $V_{(e')}$, so $K_{\Min}$ is the same for all $e$;
+\item $|K^{V_{(e)}}_{\Co}(m)-K^{V_{(e')}}_{\Co}(m)|\le1$ for all $m$, hence
+ $|\tau^{V_{(e)}}(n)-\tau^{V_{(e')}}(n)|\le1$ for all $n$;
+\item $X\oplus\tau^{V_{(e)}}\Teq X'\oplus E^{X'}_e$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $E=E^{X'}_e$, let $R^X(j,s)$ be as before for this $E$, put $D=N+6$, and let
+$v_2(\ell)$ be the exponent of $2$ in $\ell\ge1$. For $\ell\ge2^D$ define $d_s(\ell)\in J_\ell$
+by downward forbidding, as in Theorem~\ref{thm:mintoco}(2), against the programs $r$ with
+$|r|\le N$ (as run by $V_0$) and the programs $q$ with $|q|\le\ell-D-1$ (as run by $V_0$).
+There are fewer than $2^{N+1}+2^{\ell-D}<|J_\ell|$ of them, so $d_s(\ell)$ has a limit
+$d(\ell)\in J_\ell$, and no such program prints exactly $\N\setminus\{d(\ell)\}$. On input $r$,
+the machine $V_{(e)}$ acts as $V_0$ if $|r|\le N$. If $|r|>N$ it acts as follows.
+\begin{enumerate}[label=(\alph*),nosep]
+\item $r=1w$ (\emph{gated literal}). Let $\ell=|w|+2$. First print the numbers in
+ $\{0,1\}\setminus\{\iota(w)\}$, then run the mover of Theorem~\ref{thm:mintoco}(2)(a) for
+ $\iota(w)$, with movers chosen outside $\{0,1\}$ and with gate $R^X(v_2(\ell),s)$.
+\item $r=01w$ (\emph{literal}): print every number other than $\iota(w)$.
+\item $r=0^{D-2}1\,0^j1q$ (\emph{special}), of length $k=D+j+|q|$. Let $x_s$ be the least
+ number printed by $V_0$ on $q$ within $s$ steps. At each stage at which $x_s$ is defined,
+ print $d_s(2^k(2x_s+1))$.
+\item $r=0^Dq$ (\emph{universal}): act as $V_0$ on $q$.
+\item otherwise: print nothing.
+\end{enumerate}
+$V_{(e)}$ is optimal by prefixing through (d). Only the gated literals depend on $e$, and
+their least printed number is $\min(\{0,1\}\setminus\{\iota(w)\})$ in any case, which
+gives~(1) and~(2). For~(3), a gated literal for $m$ of length $\mathrm{lit}(m)-1>N$ can be
+replaced by the literal of length $\mathrm{lit}(m)$.
+
+For $\ell\ge2^D$ we have $K_{\Co}(d(\ell))=\ell-1$ if $v_2(\ell)\notin E$ and $=\ell$ otherwise.
+The literal has length $\ell$ and the gated literal has length $\ell-1$. Programs of length
+$\le N$ and universal programs of length $<\ell$ are excluded by the forbidding. Other
+literals and gated literals of length $<\ell$ miss a number different from $d(\ell)$.
+Special programs never print $0$ (since $d_s\ge1$) and print a nonincreasing sequence, as in
+Theorem~\ref{thm:mintoco}(2).
+
+For $n$ large, let $x^*_n$ be the largest least printed number of a $V_0$ program of length
+$\le n-D$, and $\ell^*_n=2^n(2x^*_n+1)$, which is even and $X'$-computable from $n$. The
+number $d(\ell^*_n)$ is the least printed number of a special program of length $n$. All
+other least printed numbers of programs of length $\le n$ are at most $\max(x^*_n,1)$, or are
+$d(\ell)$ for some $\ell=2^k(2x+1)\le\ell^*_n-2$ with $k\le n$ and $x\le x^*_n$. Their
+$\Co$ complexities are at most $\max(\mathrm{lit}(x^*_n),c_1)$, for a constant $c_1$ covering the
+finitely many numbers whose literal has length $\le N$, respectively at most $\ell^*_n-2$. So
+$\tau^{V_{(e)}}(n)=\ell^*_n-1+\mathbf 1_E(n)$ for large $n$, and the parity of $\tau$ gives
+$E$. Together with $X'\Tle X\oplus\tau$ (Theorem~\ref{thm:matrix}(3)) this gives~(4).
+\end{proof}
+
+Two consequences answer part of Question~\ref{q:mintoco}. First, the cost of the machine
+$V_{(e)}$ with $E^{X'}_e=\emptyset$ is $X'$-computable and differs from every other
+$\tau^{V_{(e')}}$ by at most one at every budget, so exact costs determine their degree only
+below one-bit precision. Second, a structural rule gives a constant degree. Gate the gated
+literal with $\ell$ by ``the program numbered $v_2(\ell)$ in length-lexicographic order makes
+an arbitrary fixed $W$ as in Convention~\ref{conv:machines} print infinitely many numbers''.
+The corresponding $E$, the set of programs on which $W$ prints only finitely many numbers, is
+$\Sigma_2(X)$-complete: a machine that prints $t$ once the first $t$ instances of a
+$\Pi_2(X)$ predicate are witnessed, simulated through the prefix of $W$, reduces every
+$\Pi_2(X)$ set to its complement. So $X\oplus\tau\Teq X''$ for every choice of $V_0$, $W$ and
+$N$. The machines of this family are still built for the purpose.
+
+\section{The arithmetic setting}\label{sec:arith}
+
+\subsection{Syntax}
+Let $\mathcal L_A=\{0,1,+,\cdot,<,\mathsf A\}$, where $\mathsf A$ is a unary predicate
+interpreted by $A\subseteq\N$. Formulas are written over a fixed finite alphabet. Variables
+are $x_i$ with $i$ written in binary. Formulas are in negation normal form: $\neg$ occurs
+only in front of atomic formulas, and the connectives are $\land,\lor$, the bounded
+quantifiers $\exists x<t$, $\forall x<t$ (with $x$ not in the term $t$), and the unbounded
+quantifiers. The length $|\varphi|$ is the number of symbols. The \emph{dual} $\dual\varphi$
+swaps $\land/\lor$ and $\exists/\forall$ and toggles negations of atoms. It is equivalent
+to $\neg\varphi$, and $|\dual\varphi|\le2|\varphi|$. The numeral $t_m$ is the binary Horner
+term ($t_0=0$, $t_1=1$, $t_{2m}=(1+1)\cdot t_m$, $t_{2m+1}=(1+1)\cdot t_m+1$ for $m\ge1$),
+so $|t_m|\le c_0\log_2(m+2)$ for a constant $c_0$.
+
+\begin{definition}[Rank classes]
+$\Delta_0(A)=\Sigma_0(A)=\Pi_0(A)$ is the class of formulas with only bounded quantifiers.
+$\Sigma_{k+1}(A)$ is the least class that contains $\Pi_k(A)$ and is closed under
+$\land$, $\lor$, bounded quantification and unbounded $\exists$. $\Pi_{k+1}(A)$ is defined
+dually, with unbounded $\forall$. $\Arith(A)$ is the class of all formulas.
+\end{definition}
+
+Then $\Sigma_k(A)\cup\Pi_k(A)\subseteq\Sigma_{k+1}(A)\cap\Pi_{k+1}(A)$, the dual of a
+$\Sigma_k(A)$ formula is in $\Pi_k(A)$, and membership in each class is decidable.
+The prenex classes are subclasses of the rank classes. Since every rank class is closed
+under bounded quantification by definition, we never need the collection principle to
+\emph{place} a formula in a class. Collection (valid in $\N$) is used only by machines at
+run time (Fact~\ref{fact:post}).
+
+A \emph{description} is a formula whose only free variable is $x_0$. It \emph{describes} $m$
+if $(\N,A)\models\forall x_0(\varphi\leftrightarrow x_0=m)$. For a class $\Gamma$ this gives a
+description system with complexity $K_\Gamma$ and envelope $R_\Gamma:=G_\Gamma$. We write
+$R_A:=R_{\Arith(A)}$, and drop $A$ when $A=\emptyset$. Since $x_0=t_m$ is in $\Delta_0$,
+\begin{equation}\label{eq:numerals}
+ K_\Gamma(m)\le\nu(m):=c_0\log_2(m+2)+3\qquad\text{for every class }\Gamma\supseteq\Delta_0.
+\end{equation}
+
+\subsection{Coding, complete sets, machines}
+
+\begin{convention}\label{conv:coding}
+$\pair{x,y}=\tfrac12(x+y)(x+y+1)+x$ is the Cantor pairing. It is a bijection, and
+$\pair{x,y}\ge x,y$. Tuples associate to the left:
+$\pair{a_1,\dots,a_r}=\pair{\pair{a_1,\dots,a_{r-1}},a_r}$. We code finite
+sequences by length, digit width and a payload with a leading sentinel
+(Lemma~\ref{lem:coding}(2) in Appendix~\ref{app:coding}). Then ``$s$ codes a sequence of
+length $\ell$ whose $i$-th entry is $y$'' is expressed by a $\Delta_0$ formula, every finite
+sequence has a code, and the length and every entry of a sequence are at most its code. This
+uses that the graph of exponentiation is $\Delta_0$-definable in $\N$; see \cite[Ch.~I]{HP}. A sequence may have several codes. Its \emph{canonical} code is the least
+one, and ``$s$ is canonical'' is the $\Delta_0$ formula
+$\forall s'<s\,\neg\mathrm{Same}(s',s)$, where $\mathrm{Same}(s',s)$ says that $s'$ and $s$
+code sequences of the same length with the same entries. $\mathrm{Same}$ is $\Delta_0$
+because all entries are bounded by the codes. We never treat a general primitive recursive
+operation as $\Delta_0$. Every decoding used below (entries, configurations, queries,
+witnesses) is given by a $\Delta_0$ graph whose values are bounded by the code being
+decoded (Lemma~\ref{lem:coding} in Appendix~\ref{app:coding}). Gödel numbers of formulas are fixed similarly. A number that is not the
+code of a well-formed formula of the required kind is treated as coding a false formula.
+\end{convention}
+
+\begin{definition}[Canonical complete sets]\label{def:jumps}
+Let $A^{(0)}=A$. For $k\ge1$, $A^{(k)}$ is the set of pairs $\pair{m,a}$ such that $m$ codes
+a $\Delta_0(A)$ formula $\delta_m(y)$ with one free variable and
+$(\N,A)\models\exists b_1\forall b_2\cdots Q_kb_k\,\delta_m(\pair{a,b_1,\dots,b_k})$.
+\end{definition}
+
+\begin{fact}[Post's theorem, uniform form; see \cite{Soare,HP}]\label{fact:post}
+For $k\ge1$, $A^{(k)}$ is uniformly $1$-equivalent to the $k$-th Turing jump of $A$. There is
+a computable map, uniform in $k$, that sends each $\Sigma_k(A)$ sentence (rank class) to a
+code $\pair{m,a}$ with $\sigma\leftrightarrow\pair{m,a}\in A^{(k)}$ in $(\N,A)$, and similarly
+sends $\Pi_k(A)$ sentences to the complement. Hence the truth of $\Sigma_k(A)\cup\Pi_k(A)$
+sentences is decidable from $A^{(k)}$, uniformly in $k$ and the sentence. Conversely, every
+relation that is computably enumerable in $A^{(k)}$ is definable in $(\N,A)$ by a
+$\Sigma_{k+1}(A)$ formula. In particular the graph of every $A^{(k)}$-computable total
+function is $\Sigma_{k+1}(A)$-definable (an explicit formula is $E_k$ of
+Lemma~\ref{lem:U} below, composed with a $\Delta_0$-definable input coding). A formula
+in which unbounded quantifiers are nested to depth at most $d$ is decidable from $A^{(d)}$,
+uniformly in $d$.
+\end{fact}
+
+
+\subsection{Uniform satisfaction and universal formulas}\mbox{}\par
+
+Fix $\Delta_0(A)$-satisfaction formulas $S^\Sigma(v_0,v_1)\in\Sigma_1(A)$ and
+$S^\Pi(v_0,v_1)\in\Pi_1(A)$, both expressing ``$v_0$ codes a $\Delta_0(A)$ formula $\delta$
+with one free variable and $\delta(v_1)$ holds''. Both exist because $\Delta_0(A)$
+satisfaction is $\Delta_1(A)$: an evaluation sequence exists, and every evaluation sequence
+gives the value true, with atomic $\mathsf A$-facts checked by $\mathsf A$-literals. Let
+$\mathrm{Pr}(v_1,v_2,v_3)$ be the quantifier-free formula $2v_3=(v_1+v_2)(v_1+v_2+1)+2v_1$.
+
+\begin{lemma}[Uniform satisfaction formulas]\label{lem:S}
+Define formulas with free variables $v_0,v_1$ by
+\begin{align*}
+ T^\exists_1&:=\exists v_2\exists v_3\bigl[\mathrm{Pr}(v_1,v_2,v_3)\land\exists v_1(v_1=v_3\land S^\Sigma(v_0,v_1))\bigr],\\
+ T^\forall_1&:=\forall v_2\forall v_3\bigl[\dual{\mathrm{Pr}}(v_1,v_2,v_3)\lor\forall v_1(v_1\ne v_3\lor S^\Pi(v_0,v_1))\bigr],\\
+ T^\exists_{j+1}&:=\exists v_2\exists v_3\bigl[\mathrm{Pr}(v_1,v_2,v_3)\land\exists v_1(v_1=v_3\land T^\forall_j)\bigr],\\
+ T^\forall_{j+1}&:=\forall v_2\forall v_3\bigl[\dual{\mathrm{Pr}}(v_1,v_2,v_3)\lor\forall v_1(v_1\ne v_3\lor T^\exists_j)\bigr].
+\end{align*}
+Then $T^\exists_j\in\Sigma_j(A)$, $T^\forall_j\in\Pi_j(A)$, $|T^\exists_j|,|T^\forall_j|\le c_1j+c_2$,
+and only the variables $v_0,\dots,v_3$ and those of $S^\Sigma,S^\Pi$ occur. For all
+$m,s$:
+\begin{align*}
+ T^\exists_j(m,s)&\iff\exists b_1\forall b_2\cdots Q_jb_j\ \delta_m(\pair{s,b_1,\dots,b_j}),\\
+ T^\forall_j(m,s)&\iff\forall b_1\exists b_2\cdots\overline{Q}_jb_j\ \delta_m(\pair{s,b_1,\dots,b_j}),
+\end{align*}
+where both sides are false if $m$ does not code a $\Delta_0(A)$ formula with one free variable.
+In particular $\pair{m,a}\in A^{(k)}\iff T^\exists_k(m,a)$ for $k\ge1$.
+\end{lemma}
+
+\begin{proof}
+The rank claims and the length bound follow by induction, since each step adds a bounded
+number of symbols. Every $T_j$ has free variables $v_0,v_1$ only. In $T^\exists_{j+1}$, the
+subformula $\exists v_1(v_1=v_3\land T^\forall_j)$ rebinds $v_1$ to $v_3$. The inner
+quantifiers on $v_2,v_3$ inside $T^\forall_j$ only shadow the outer ones, and $T^\forall_j$
+does not use them freely. Hence $T^\exists_{j+1}(m,s)\iff\exists b\,T^\forall_j(m,\pair{s,b})$
+and dually for $T^\forall_{j+1}$, and likewise at $j=1$ with $S^\Sigma,S^\Pi$. Unfolding this,
+and using left association of tuples, gives the displayed equivalences.
+\end{proof}
+
+We abbreviate, for $k\ge1$:
+\[
+ \Sat^+_{k-1}:=\begin{cases}S^\Pi&k=1\\ T^\forall_{k-1}&k\ge2\end{cases}\qquad
+ \Sat^-_{k-1}:=\begin{cases}\dual{S^\Sigma}&k=1\\ \dual{T^\forall_{k-1}}&k\ge2\end{cases}
+\]
+So $\Sat^+_{k-1}(m,s)$ expresses that $\delta_m$'s $\Pi_{k-1}$ matrix holds at $s$, and
+$\Sat^-_{k-1}$ expresses its failure. \emph{Both lie in $\Pi_k(A)$.} For $k=1$, $S^\Pi$ and
+$\dual{S^\Sigma}$ are two \emph{different} $\Pi_1$ formulas, one for $\Sat_{\Delta_0}$ and one
+for its negation. For $k\ge2$, $T^\forall_{k-1}\in\Pi_{k-1}$ and
+$\dual{T^\forall_{k-1}}\in\Sigma_{k-1}$, and both are in $\Pi_k$.
+
+\begin{lemma}[Universal formulas with witness absorption]\label{lem:U}
+For each $k\ge0$ there are formulas $E_k(u,x_0)\in\Sigma_{k+1}(A)$ and
+$P_k(u,x_0)\in\Pi_k(A)$, the same for every $A$, with $|E_k|,|P_k|\le c_3k+c_4$, such that
+for every $A$ and every binary string $p$, with $t=t_{\code p}$:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item if $U^{A^{(k)}}(p)$ halts with output $v$, then
+ $E'_k:=\exists u(u=t\land E_k(u,x_0))$ describes $v$, and
+ $P'_k:=\exists u<t+1\,(u=t\land P_k(u,x_0))$ describes a number $z\ge v$;
+\item if $U^{A^{(k)}}(p)$ does not halt, both define the empty set;
+\item $E'_k\in\Sigma_{k+1}(A)$, $P'_k\in\Pi_k(A)$, and both have length at most
+ $c_3k+c_4+2c_0(|p|+2)+5$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+A \emph{history} for $u$ is a finite sequence of configurations of $U$ that starts from
+the initial configuration on input $\code p\mapsto p$, follows the transition table of $U$,
+and ends in the first halting configuration. At every oracle step $i$ it records the query
+$q_i$ and an answer bit $b_i$. Such a sequence is a \emph{virtual} history: the bits
+$b_i$ are arbitrary, and the next configuration is the one dictated by the table of $U$ and
+the recorded bit. Let $\mathrm{Qy}(h,i)$ be the $\Delta_0$ formula saying that the $i$-th
+configuration of $h$ is in a query state. At steps $i$ with $\neg\mathrm{Qy}(h,i)$, which
+include the final halting step, the entries are fixed dummies: $q_i=0$ and $b_i=0$. Let
+$\Hist_0(u,h,v)$ be the fixed $\Delta_0$ formula saying that $h$ codes a virtual history for
+$u$, with these dummies, whose halting configuration has output $v$. It checks the initial
+state, each transition relative to the recorded bit, the recorded queries, the halting
+state, the absence of earlier halting states and the output. Since $U$'s table is finite,
+$\Hist_0$ is one fixed bounded formula. Put
+\[
+ \Hist(u,h,v):\equiv\Hist_0(u,h,v)\land\forall h'<h\ \neg\mathrm{Same}(h',h),
+\]
+so $h$ is the canonical code of its own sequence (Convention~\ref{conv:coding}).
+Minimality is imposed only among codes of the \emph{same} sequence of configurations,
+queries and answers, never among different virtual histories. Comparing different virtual
+histories would be an error. A machine that asks one query and then outputs $0$ whatever the
+answer has two virtual histories with output $0$. If the history with the wrong answer had
+the smaller code, ``least code of a history with output $v$'' would exclude the true
+history. Write $q_i=\pair{m_i,a_i}$, possible since pairing is onto.
+
+\emph{The formula $E_k$.} For $k=0$ the oracle is $A$ itself, and the answer check is
+atomic: let $\mathrm{Ans}_i$ be
+$(b_i=1\land\mathsf A(q_i))\lor(b_i=0\land\neg\mathsf A(q_i))$. For $k\ge1$ let it be
+$(b_i=1\land T^\exists_k(m_i,a_i))\lor(b_i=0\land\dual{T^\exists_k}(m_i,a_i))$, and put
+\[
+ E_k(u,x_0):=\exists h\,\bigl[\Hist(u,h,x_0)\land\forall i<\mathrm{lh}(h)\ \bigl(\neg\mathrm{Qy}(h,i)\lor\mathrm{Ans}_i\bigr)\bigr].
+\]
+The access to $q_i,b_i,m_i,a_i$ inside $h$ is through bounded quantifiers over $\Delta_0$
+graphs. Since $\Sigma_k\cup\Pi_k\subseteq\Sigma_{k+1}$ and rank classes are closed under
+bounded quantification, $E_k\in\Sigma_{k+1}(A)$.
+
+\emph{The formula $P_k$ (witness absorption).} For $k=0$ set
+$P_0(u,x_0):=\exists v,h<x_0+1\,[x_0=\pair{v,h}\land\Hist(u,h,v)\land\forall i<\mathrm{lh}(h)\,(\neg\mathrm{Qy}(h,i)\lor\mathrm{Ans}_i)]$,
+which is $\Delta_0(A)$. For $k\ge1$, let $P_k(u,x_0)$ say: there are $v,h,w<x_0+1$ with
+$x_0=\pair{\pair{v,h},w}$ such that $\Hist(u,h,v)$ holds, $w$ codes a sequence
+$(w_i)_{i<\mathrm{lh}(h)}$ and is canonical ($\forall w'<w\,\neg\mathrm{Same}(w',w)$), and
+for each $i<\mathrm{lh}(h)$:
+\begin{multline*}
+ \bigl(\neg\mathrm{Qy}(h,i)\land w_i=0\bigr)\lor
+ \bigl(\mathrm{Qy}(h,i)\land b_i=1\land\Sat^+_{k-1}(m_i,\pair{a_i,w_i})\land\forall b<w_i\ \Sat^-_{k-1}(m_i,\pair{a_i,b})\bigr)\\
+ \lor\bigl(\mathrm{Qy}(h,i)\land b_i=0\land w_i=0\land\dual{T^\exists_k}(m_i,a_i)\bigr).
+\end{multline*}
+So every entry of the witness sequence is specified: the least witness at a yes-answer, and
+the dummy $0$ at a no-answer and at every non-query step.
+Every conjunct is in $\Pi_k(A)$, and the only quantifiers outside them are bounded. Hence
+$P_k\in\Pi_k(A)$. The length bounds follow from Lemma~\ref{lem:S}.
+
+\emph{Correctness.} Any $h$ with $\Hist_0(u,h,v)$ that satisfies the answer conditions
+records only correct answers: for $b_i=1$ the conditions exhibit a witness $b_1$ for the
+$\Sigma_k$ sentence coded by $q_i$, and for $b_i=0$ they assert its falsity. By induction
+on $i$, using that $U$ is deterministic and that configuration $i+1$ is determined by
+configuration $i$ and the bit $b_i$, the sequence coded by $h$ is the sequence of the true
+computation of $U^{A^{(k)}}$ on $p$. So if $U^{A^{(k)}}(p)$ halts with output $v$, exactly one
+\emph{sequence} passes all tests, namely the true history. The canonicity clause of $\Hist$
+then selects exactly one \emph{code} $h$ of it. Hence $E'_k$ describes $v$. In $P_k$, for
+each yes-answer $w_i$ must be the \emph{least} witness, since $\Sat^-$ excludes the smaller
+ones. For each no-answer $w_i=0$. So the sequence $(w_i)$ is determined, canonicity fixes
+its code $w$, $x_0=\pair{\pair{v,h},w}$ is unique, and $x_0\ge v$. If the
+computation does not halt, no history with correct answers exists, and both formulas define
+$\emptyset$.
+
+\emph{Lengths.} The numeral $t=t_{\code p}$ occurs twice, and $|t|\le c_0(|p|+2)$. The
+bounded quantifier $\exists u<t+1$ keeps $P'_k$ in $\Pi_k(A)$, whereas an unbounded
+$\exists u$ would leave the class.
+\end{proof}
+
+\begin{remark}[Uniformity of the constants]\label{rem:uniform}
+The constants $c_3,c_4$ do not depend on $k$ or $A$. The formulas $E_k$ and $P_k$ consist of
+a fixed $\Delta_0$ frame plus a bounded number of occurrences of $T^\exists_k$,
+$\dual{T^\exists_k}$, $\Sat^+_{k-1}$ and $\Sat^-_{k-1}$. The frame is independent of $k$: it
+contains $\Hist$, the decodings of $q_i,b_i,m_i,a_i,w_i$, and the bounded quantifier
+$\forall i<\mathrm{lh}(h)$. Each satisfaction formula occurs once under that quantifier, not
+once per step. It has free variables $v_0,v_1$ only. The arguments $m_i$ and
+$\pair{a_i,w_i}$ are substituted by a rank-preserving bounded wrapper
+$\exists v_0<m_i+1\,\exists v_1<s+1\,(v_0=m_i\land v_1=s\land\cdots)$ of constant length. The
+variables of the frame are fixed once and are disjoint from $v_0,\dots,v_3$ and from the
+variables of $S^\Sigma,S^\Pi$, so no capture occurs. Hence $|E_k|,|P_k|\le
+c_3k+c_4$, with $c_3$ the constant of Lemma~\ref{lem:S} times the number of occurrences.
+
+Lengths of formulas must be kept apart from run-time work. A fixed interpreter may compute
+prenex forms, ranks or Post reductions of its input at run time. That costs time, not
+description length. Where an interpreter depends on $k$ (Theorem~\ref{thm:classification}),
+the additive constant is written $c_k$. Theorem~\ref{thm:diagonal} uses one interpreter for
+all $k$, which reads the rank from the formula.
+\end{remark}
+
+Witness absorption is the step that lets a $\Pi_k$ formula reach the strength of a
+$\Sigma_{k+1}$ formula. The price is that it names a larger number, namely the code of the
+computation together with all its least witnesses, instead of the output itself. For the
+envelope this costs nothing. For value-preserving translation it is fatal
+(Section~\ref{sec:translation}).
+
+\section{Oracle calibration}\label{sec:calibration}
+
+\begin{theorem}\label{thm:classification}
+For every $A\subseteq\N$ and $k\ge0$ there are constants $a,b$, independent of $k$ and $A$,
+and a constant $c_k$, such that:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item for all $n$:
+ $R_{\Pi_k(A)}(n)\le R_{\Sigma_{k+1}(A)}(n)\le\BB^{A^{(k)}}(bn+c_k)$ and
+ $\BB^{A^{(k)}}(n)\le R_{\Pi_k(A)}(an+c_k)$. Hence
+ $R_{\Pi_k(A)}\approx_{\Lin}R_{\Sigma_{k+1}(A)}\approx_{\Lin}\BB^{A^{(k)}}$;
+\item $A\oplus R_{\Pi_k(A)}\Teq A\oplus R_{\Sigma_{k+1}(A)}\Teq A^{(k+1)}$;
+\item for every $A^{(k+1)}$-computable total $F$ there are $a_F,b_F$ with
+ $F(m)<R_{\Pi_{k+1}(A)}(a_F\log_2(m+2)+b_F)$ for all $m$. In particular
+ $R_{\Pi_k(A)}\circ h<^*R_{\Pi_{k+1}(A)}$ for every $A^{(k+1)}$-computable $h$;
+\item $R_{\Pi_k(A)}\circ h<^*R_A$ for every $h$ that is arithmetical in $A$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The first inequality holds because $\Pi_k(A)\subseteq\Sigma_{k+1}(A)$. For the second,
+let $M$ be the oracle machine that, on a binary string encoding a formula $\varphi$ (with
+$b$ bits per symbol), does the following. It computes a prenex form $\exists\bar y\,\psi$ of
+$\varphi$ with $\psi$ prenex $\Pi_k(A)$ (Fact~\ref{fact:post}; the size of this form is
+irrelevant, as it is computed at run time). It then enumerates tuples $(x,\bar y)$, decides
+$\psi(t_x,t_{\bar y})$ with one query to the oracle $A^{(k)}$ (for $k=0$, by evaluating the
+$\Delta_0(A)$ sentence with oracle $A$), and outputs the first $x$ found. If $\varphi$
+describes $m$, the output is $m$. Hence $U^{A^{(k)}}(q_M\hat\varphi)=m$ with
+$|q_M\hat\varphi|=b|\varphi|+|q_M|$. The machine $M$ has $k$ built in, so $|q_M|$ is part of
+$c_k$ (Remark~\ref{rem:uniform}). The third inequality is Lemma~\ref{lem:U} applied to $P'_k$.
+
+(2) \emph{Upper bound.} For a formula $\varphi$ of either class, ``$\exists x_0\varphi$'' is
+$\Sigma_{k+1}(A)$ and the uniqueness of $x_0$ is $\Pi_{k+1}(A)$, so $A^{(k+1)}$ decides which
+formulas of length $\le n$ are descriptions. It then finds their values by the search in~(1).
+\emph{Lower bound.} By (1), $g(n):=R_{\Pi_k(A)}(an+c_k)\ge\BB^{A^{(k)}}(n)$ for all $n$.
+Lemma~\ref{lem:BB}(5) gives $A^{(k+1)}\Tle A\oplus g\Tle A\oplus R_{\Pi_k(A)}$. The same
+argument applies to $R_{\Sigma_{k+1}(A)}\ge R_{\Pi_k(A)}$.
+
+(3) By Lemma~\ref{lem:BB}(3) with $X=A^{(k+1)}$, $F(m)<\BB^{A^{(k+1)}}(\log_2(m+1)+c_F)$.
+Then apply (1) at level $k+1$. For the second claim, $R_{\Pi_k(A)}\circ h$ is
+$A^{(k+1)}$-computable by (2), and $a_F\log_2(m+2)+b_F\le m$ for large $m$.
+
+(4) $f=R_{\Pi_k(A)}\circ h$ is arithmetical in $A$. If $\theta(u,x_0)$ defines its graph, then
+$\exists u(u=t_m\land\theta)$ describes $f(m)$ with length $|\theta|+c_0\log_2(m+2)+5<m$ for
+large $m$. So $f(m)<R_A(m)$.
+\end{proof}
+
+\begin{corollary}\label{cor:collapse}
+For $k\ge1$, $R_{\Sigma_k(A)}\approx_{\Lin}\BB^{A^{(k-1)}}$, while
+$R_{\Pi_k(A)}\approx_{\Lin}\BB^{A^{(k)}}$. Passing from $\Sigma_k$ to $\Pi_k$ raises the
+jump level by one. Passing from $\Pi_k$ to $\Sigma_{k+1}$ does not. The same holds for the
+prenex classes.
+\end{corollary}
+
+\begin{proof}
+The first two claims are Theorem~\ref{thm:classification}(1) at levels $k-1$ and $k$. For
+the prenex classes $\Gamma^{\mathrm{pr}}\subseteq\Gamma$, the upper bounds are inherited.
+The lower bounds use the prenex forms of $P_k,E_k$, which are fixed formulas.
+\end{proof}
+
+\begin{proposition}[Comparison with Kolmogorov complexity]\label{prop:kolmogorov}
+Let $C^X(m)=\min\{|p|:U^X(p)=m\}$. There are constants with
+\[
+ C^{A^{(k)}}(m)\le b\,K_{\Sigma_{k+1}(A)}(m)+c\le b\,K_{\Pi_k(A)}(m)+c,\qquad
+ K_{\Sigma_{k+1}(A)}(m)\le 2c_0\,C^{A^{(k)}}(m)+c_k'.
+\]
+\end{proposition}
+
+\begin{proof}
+For the first inequality use the machine $M$ from the proof of
+Theorem~\ref{thm:classification}(1). For the second use $E'_k$ from Lemma~\ref{lem:U}.
+\end{proof}
+
+So $K_{\Sigma_{k+1}(A)}$ is, up to linear factors, the plain complexity relative to
+$A^{(k)}$, which is a classical object \cite{BFNP,Vereshchagin,BMSV,DLNT}. The class
+$\Pi_k(A)$ behaves differently. Its envelope is the same as that of $\Sigma_{k+1}(A)$, but its
+complexity of individual values is not linearly equivalent to $C^{A^{(k)}}$: the reverse
+linear bound fails
+(Corollary~\ref{cor:hard}). Conceptually, if $\varphi\in\Pi_k(A)$ describes $m$, then
+$\{x:x<m\}=\{x:\forall y\le x\,\dual\varphi(y)\}$ is $\Sigma_k(A)$ uniformly in $\varphi$. So
+$m$ is approximable from below by an $A^{(k-1)}$-enumeration (for $k\ge1$), uniformly in
+$\varphi$. For $\Sigma_{k+1}(A)$ descriptions no such uniform procedure exists in general:
+there is no $A^{(k-1)}$-computable map from descriptions to lower approximations of their
+values. (Each individual number is, of course, approximable as a constant.)
+
+\subsection*{Negative information}
+The class $\Pi_k(A)$ also has a machine counterpart, the co-singleton complexity
+$C^X_{\mathrm{co}}$ of Definition~\ref{def:five}. It describes a number by enumerating
+everything else, i.e.\ by negative information.
+
+\begin{proposition}\label{prop:cosingleton}
+Let $k\ge1$ and $X=A^{(k-1)}$. There are constants with
+\[
+ C^X_{\mathrm{co}}(m)\le b\,K_{\Pi_k(A)}(m)+c,\qquad
+ K_{\Pi_k(A)}(m)\le 2c_0\,C^X_{\mathrm{co}}(m)+c_k'.
+\]
+\end{proposition}
+
+\begin{proof}
+If $\varphi\in\Pi_k(A)$ describes $m$, then $\{x:\dual\varphi(t_x)\}=\N\setminus\{m\}$, and
+the truth of the $\Sigma_k(A)$ sentences $\dual\varphi(t_x)$ is computably enumerable in
+$A^{(k-1)}$, uniformly in $\varphi$ and $x$. So a fixed enumerator, given $\hat\varphi$,
+enumerates $\N\setminus\{m\}$. Conversely, the relation ``$x\in W^X_p$'' is computably
+enumerable in $X=A^{(k-1)}$ uniformly in $p$. By Fact~\ref{fact:post} it is defined by a
+fixed $\Sigma_k(A)$ formula $W(u,x_0)$, with $u$ the code $\code p$. If
+$W^X_p=\N\setminus\{m\}$, then $\exists u<t+1\,(u=t\land\dual W(u,x_0))$ with
+$t=t_{\code p}$ is a $\Pi_k(A)$ description of $m$ of length
+$\le|\dual W|+2c_0(|p|+2)+5$.
+\end{proof}
+
+So Proposition~\ref{prop:kolmogorov} (positive information, halting programs) and
+Proposition~\ref{prop:cosingleton} (negative information, co-singleton enumerations) describe
+the two classes of the adjacent pair by machines. For $k=0$ we make no such claim for
+$\Delta_0(A)$. By Theorem~\ref{thm:matrix}, $\Pi_k(A)$ should not be identified with the
+max-based complexity $K^{A^{(k-1)}}_{\max}$: the latter is linearly bounded by
+$C^{A^{(k-1)}}_{\mathrm{co}}$, but not conversely. Ferbus-Zanda and Grigorieff also compare
+complexities that come from different set-theoretic representations of the integers
+\cite{FZG-rep}, and enumeration complexity of finite sets is studied in
+\cite{Vereshchagin07}.
+
+\subsection*{Missing values}
+Question~\ref{q:missing} asks for the degree of $M=\Missing_{\Pi_k(A)}$. Write $Z=A^{(k)}$.
+For a fixed $\Pi_k(A)$ formula $\varphi$, ``$\varphi$ describes $x$'' says that $\varphi(t_x)$
+holds and $\dual\varphi(t_y)$ holds for all $y\ne x$. This is $\Pi^0_1(Z)$, because $Z$
+decides each instance. So ``$K_{\Pi_k(A)}(x)\le n$'' is $\Pi^0_1(Z)$, ``$M(n)\le y$'' is
+$\Sigma^0_1(Z)$, and $M$ has a $Z$-computable nonincreasing approximation $M_s(n)$, uniformly in
+$n$. The following reduces the question to two separate tasks.
+
+\begin{proposition}\label{prop:missingarith}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $C^Z(M(n))>b(n)$ for almost all $n$, for some unbounded $Z$-computable $b$, then
+ $Z'\Tle Z\oplus M$. If moreover $Z\Tle A\oplus M$, then
+ $\Missing_{\Pi_k(A)}\oplus A\Teq A^{(k+1)}$.
+\item For $k\ge1$ and $X=A^{(k-1)}$ there are $a,b_0$ with $C^X(M(n))>(n-b_0)/a$ for all $n$.
+ In particular $M$ is not $X$-computable.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Let $s(n)$ be the least $s$ with $M_s(n)=M(n)$, so $s\Tle Z\oplus M$. For each $l$ let
+$n(l)$ be the least $n\ge l$ with $b(n)\ge2l$. The $Z$-machine that runs $U^Z(p)$ and, if it
+halts at step $t$, outputs $M_t(n(|p|))$, shows: if $U^Z(p)$ halts at a step
+$t\ge s(n(|p|))$, then $C^Z(M(n(|p|)))\le|p|+c<b(n(|p|))$ for large $|p|$. This contradicts
+the hypothesis for large $|p|$. So, apart from finitely many lengths, $U^Z(p)$ halts before
+$s(n(|p|))$ or not at all, and $Z'\Tle Z\oplus M$. The second claim follows since
+$M\Tle A^{(k+1)}$.
+(2) By Proposition~\ref{prop:cosingleton} and Lemma~\ref{lem:chain}(1),
+$K_{\Pi_k(A)}(m)\le2c_0(C^X(m)+c)+c'_k$, and $K_{\Pi_k(A)}(M(n))>n$. If $M$ were
+$X$-computable, then $C^X(M(n))\le\log_2n+O(1)$.
+\end{proof}
+
+The bound in~(2) is relative to $X=A^{(k-1)}$, not to $Z$, so~(1) does not apply. The
+substitute values of Theorem~\ref{thm:tau}, which avoid all short least solutions, are
+$Z$-computable and give no lower bound on the complexity of $M$ itself.
+
+\begin{remark}[Missing values are not invariant under linear recoding]\label{rem:missingrecoding}
+Let $k\ge1$ and $X=A^{(k-1)}$. By the proof of Proposition~\ref{prop:cosingleton}, there are
+$\Pi_k(A)$ formulas $\theta_p$, computable and injective in $p$, such that $\theta_p$
+describes $m$ iff $W^X_p=\N\setminus\{m\}$. Recode the formulas as follows: $\theta_p$ gets
+the binary code $0p$, and every other formula $\varphi$ gets $10^c$ followed by a fixed-width
+binary encoding of its symbols. Choose $c$ so large that the complement of the set defined by
+any $\Pi_k(A)$ formula $\varphi$ is enumerated by a $V$-program of length at most $c$ plus
+the length of the encoding of $\varphi$. Then $K^{\mathrm{new}}_{\Pi_k(A)}(m)=1+K^V_{\Co}(m)$,
+so $\Missing^{\mathrm{new}}_{\Pi_k(A)}(n)=\Missing^V_{\Co}(n-1)$. Both directions of the
+recoding change lengths linearly and preserve every rank class. By
+Proposition~\ref{prop:missingall}, $A\oplus\Missing^{\mathrm{new}}_{\Pi_k(A)}$ can then have
+any degree c.e.\ in and above $A^{(k)}$, including $A^{(k)}<_TA^{(k+1)}$. So the answer to
+Question~\ref{q:missing} depends on the coding at least up to linear recodings. The recoding
+breaks the symbol-count convention of Section~\ref{sec:arith}, so it gives no answer for the
+fixed syntax.
+\end{remark}
+
+\section{Missing-value diagonalization and translation costs}\label{sec:translation}
+
+\subsection{The adjacent pair}
+
+\begin{theorem}[Optimal translation cost]\label{thm:tau}
+For every $A$ and $k\ge0$, let $G=R_{\Sigma_{k+1}(A)}$ and
+$\tau=\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}$. There are constants $c,c'$ with
+\[
+ G(n)\le\tau(n+c)\quad\text{and}\quad\tau(n)<G(n+c')\qquad\text{for all }n .
+\]
+Thus $\tau\shift R_{\Sigma_{k+1}(A)}\approx_{\Lin}\BB^{A^{(k)}}$.
+\end{theorem}
+
+\begin{proof}
+We verify the hypotheses of Theorem~\ref{thm:B} with $\mathcal S_1=\Sigma_{k+1}(A)$ and
+$\mathcal S_2=\Pi_k(A)$.
+
+\emph{The function $\mu$.} For a description $\varphi$ defining a nonempty set, let $v(\varphi)$
+be the least element of that set. Let
+\begin{gather*}
+ V_H=\{v(\varphi):\varphi\in\Pi_k(A)\text{ a description},\ |\varphi|\le H,\ \varphi\text{ defines a nonempty set}\},\\
+ \mu(H)=\min(\N\setminus V_H).
+\end{gather*}
+$V_H$ is finite. If $\varphi\in\Pi_k(A)$ describes $m$, then $m=v(\varphi)$. So $V_H$ contains
+every $m$ with $K_{\Pi_k(A)}(m)\le H$, and (M1) holds by Remark~\ref{rem:M1}(i). The set
+$V_H$ ranges over \emph{all} $\Pi_k(A)$ descriptions of length $\le H$, not only over those
+that define singletons, since singleton-hood is not $\Delta_{k+1}$.
+
+\emph{Definability of $\mu$.} The function $\mu$ is $A^{(k)}$-computable. Indeed,
+$y\in V_H$ iff some $\Pi_k(A)$ formula $\varphi$ with only $x_0$ free and $|\varphi|\le H$
+satisfies $\varphi(t_y)$ and $\neg\varphi(t_x)$ for all $x<y$. There are finitely many such
+$\varphi$, and they can be listed computably from $H$. Each of the finitely many sentences
+$\varphi(t_y)$, $\varphi(t_x)$ is in $\Pi_k(A)$, so its truth is decided by $A^{(k)}$
+(Fact~\ref{fact:post}; for $k=0$ by $A$). So $V_H$ is decidable from $A^{(k)}$ uniformly in
+$H$. Since $V_H$ is finite, the search for $\min(\N\setminus V_H)$ terminates. No test of
+whether $\varphi$ defines a singleton is needed, and singleton-hood is not
+$\Delta_{k+1}$. By the converse direction of Fact~\ref{fact:post}, the graph of $\mu$ is
+defined by a fixed $\Sigma_{k+1}(A)$ formula $\mathrm{Mu}(x_1,x_0)$, whose bound variables
+are chosen once and for all. This is a statement about a fixed $k$, so the length of
+$\mathrm{Mu}$ need not be uniform in $k$.
+
+\emph{(M2).} If $\psi\in\Sigma_{k+1}(A)$ describes $H$, then
+\[
+ \chi:=\exists x_1\bigl[\exists x_0(x_0=x_1\land\psi)\land\mathrm{Mu}(x_1,x_0)\bigr]
+\]
+is in $\Sigma_{k+1}(A)$ and describes $\mu(H)$, and $|\chi|=|\psi|+c$. No variable capture
+occurs. The subformula $\exists x_0(x_0=x_1\land\psi)$ has only $x_1$ free, because $\psi$
+has only $x_0$ free and any bound occurrence of $x_1$ inside $\psi$ is shadowed.
+
+\emph{(N), (L), (D).} (N) is~\eqref{eq:numerals}. For (L) take
+$f(H)=(c_0+4)(H+1)>\nu(H)$, described by
+$\exists x_1[\exists x_0(x_0=x_1\land\psi)\land x_0=t_{c_0+4}\cdot(x_1+1)]$. For (D) take
+$m_0=0$. Theorem~\ref{thm:B} gives both inequalities, and Theorem~\ref{thm:classification}(1)
+gives the linear equivalence with $\BB^{A^{(k)}}$.
+\end{proof}
+
+\begin{remark}[How to read Theorem~\ref{thm:tau}]\label{rem:interpretation}
+At a fixed budget, Proposition~\ref{prop:basic}(3) and~\eqref{eq:numerals} give
+$\tau(n)\le c_0\log_2(G(n)+1)+3$. Hence $\tau(n)/G(n)\to0$, which does not contradict the
+theorem. Since $G$ dominates every $A^{(k)}$-computable function at linear argument
+transformations, a constant increase of the budget is worth more than any numeral. The
+theorem says that the numeral translation is optimal \emph{in the sense of $\shift$}: no
+translation beats it by more than a constant shift of the budget. Such a coarse scale cannot
+see the difference between the numeral translation and translations that are much shorter
+at a fixed budget. It does not say that every individual value lacks a short $\Pi_k$
+description. By Theorem~\ref{thm:taudeg} the cost function is not $A^{(k)}$-computable. On the
+computability of translation maps themselves see Theorem~\ref{thm:effective}.
+\end{remark}
+
+\begin{theorem}\label{thm:taudeg}
+$A\oplus\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}\Teq A^{(k+1)}$. In particular $\tau\Teq0^{(k+1)}$
+when $A$ is computable.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Using $A^{(k+1)}$, list the $\Sigma_{k+1}(A)$ descriptions of length
+$\le n$ and their values $m$, as in Theorem~\ref{thm:classification}(2). For each $m$, try
+$\Pi_k(A)$ formulas $\psi$ in order of length. The condition ``$\psi(t_m)$'' is $\Pi_k(A)$ and
+``$\forall x\ne m\ \dual\psi(x)$'' is $\Pi_{k+1}(A)$, so $A^{(k+1)}$ decides whether $\psi$
+describes $m$. The search stops at length $\le\nu(m)$ by~\eqref{eq:numerals}. Then
+$\tau(n)$ is the maximum of the lengths found.
+\emph{Lower bound.} By Theorems~\ref{thm:tau} and~\ref{thm:classification}(1),
+$\BB^{A^{(k)}}(n)\le R_{\Pi_k(A)}(an+c_k)\le G(an+c_k)\le\tau(an+c_k+c)$ for all $n$. Apply
+Lemma~\ref{lem:BB}(5).
+\end{proof}
+
+\begin{corollary}\label{cor:hard}
+Let $g$ be nondecreasing, unbounded and $A^{(k)}$-computable. Then
+$K_{\Pi_k(A)}(m)>g(K_{\Sigma_{k+1}(A)}(m))$ for infinitely many $m$. In particular no
+translation from $\Sigma_{k+1}(A)$ to $\Pi_k(A)$ has $A^{(k)}$-computable cost. Consequently
+$K_{\Pi_k(A)}$ is not bounded by a linear function of $C^{A^{(k)}}$, although
+$C^{A^{(k)}}\le b\,K_{\Pi_k(A)}+c$.
+\end{corollary}
+
+\begin{proof}
+Let $c$ be the constant of (M2). The function $n\mapsto g(a(n+1)+c_k+c)$ is
+$A^{(k)}$-computable, so it is eventually below $\BB^{A^{(k)}}(n)\le G(an+c_k)$. Using the
+monotonicity of $G$ and $g$, we get $g(N+c)<G(N)$ for all large $N$. Now apply
+Remark~\ref{rem:M1}(iii). Its hypotheses are (M1) and (M2) from the proof of
+Theorem~\ref{thm:tau}, finiteness of $K_{\Pi_k(A)}$, and unboundedness of $G$. The last
+claim follows from Proposition~\ref{prop:kolmogorov}.
+\end{proof}
+
+\begin{corollary}[Two orders]\label{cor:orders}
+Order the classes by the existence of a value-preserving translation of computable cost.
+This order is the strict chain
+\[
+ \Delta_0\sqsubset\Sigma_1\sqsubset\Pi_1\sqsubset\Sigma_2\sqsubset\Pi_2\sqsubset\cdots
+\]
+(relative to any $A$). Growth and degree identify exactly the pairs $\{\Pi_k,\Sigma_{k+1}\}$.
+\end{corollary}
+
+\begin{proof}
+\emph{Forward.} $\Pi_k\subseteq\Sigma_{k+1}$. For $\Sigma_k\to\Pi_k$, map $\varphi$ to
+$\forall x_1(\dual{\varphi^{(01)}}\lor x_1=x_0)$, where $\varphi^{(01)}$ swaps the names
+$x_0,x_1$. This has the same length as $\varphi$, so no capture occurs.
+\emph{Backward.} $\Sigma_{k+1}\not\to\Pi_k$ by Corollary~\ref{cor:hard}. For $k\ge1$,
+$\Pi_k\not\to\Sigma_k$: a translation of computable cost $h$ would give
+$R_{\Pi_k}\le R_{\Sigma_k}\circ h$, contradicting Theorem~\ref{thm:classification}(3) at
+level $k-1$. Non-adjacent pairs reduce to these by composing with forward translations.
+\end{proof}
+
+\subsection{Computable translation maps}
+The cost $\tau$ refers to arbitrary maps. Next we ask how much oracle is needed to
+\emph{compute} a translation map, regardless of its cost. Two notions are natural. A
+\emph{total translator} is a total function $F$ on all strings such that $F(e)$ is a
+$\Pi_k(A)$ description of $m$ whenever $e$ is a $\Sigma_{k+1}(A)$ description of $m$. A
+\emph{promise translator} is a partial function with the same property, with no
+requirement on other inputs: it may diverge there or return anything.
+
+\begin{theorem}[Effective translations]\label{thm:effective}
+Let $k\ge0$ and $B\subseteq\N$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item If $A^{(k+1)}\Tle B$, there is a $B$-computable total translator, and it can be
+ chosen to realize the optimal cost $\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}$. Conversely, if a
+ $B$-computable total translator exists, of any cost, then $A^{(k+1)}\Tle A\oplus B$.
+\item There is an $A^{(k)}$-computable promise translator. It outputs numerals. If
+ $k\ge1$ and a $B$-computable promise translator exists, then
+ $A^{(k)}\Tle A^{(k-1)}\oplus B$.
+\end{enumerate}
+In particular, among the oracles $A^{(j)}$, the least $j$ that computes a total translator
+is $k+1$, and the least $j$ that computes a promise translator is $k$.
+\end{theorem}
+
+\begin{proof}
+(1) \emph{Upper bound.} Using $A^{(k+1)}$, decide whether the input $e$ is a
+$\Sigma_{k+1}(A)$ formula with only $x_0$ free that describes some number. The syntax check
+is computable. ``$\exists x_0 e$'' is $\Sigma_{k+1}(A)$, and uniqueness is $\Pi_{k+1}(A)$.
+If $e$ is a description, find its value $m$ as in Theorem~\ref{thm:classification}(1) and
+search for a shortest $\Pi_k(A)$ description of $m$, as in the proof of
+Theorem~\ref{thm:taudeg}. Otherwise output a fixed string. This realizes $\tau$
+(Proposition~\ref{prop:basic}(1)).
+\emph{Lower bound.} Let $F$ be a $B$-computable total translator and
+$h(n)=\max_{|e|\le n}|F(e)|$. Since there are finitely many strings of length $\le n$ and
+$F$ is total, $h$ is $B$-computable. By Proposition~\ref{prop:basic}(1), $\tau\le h$. By
+Theorems~\ref{thm:tau} and~\ref{thm:classification}(1),
+$\BB^{A^{(k)}}(n)\le R_{\Pi_k(A)}(an+c_k)\le R_{\Sigma_{k+1}(A)}(an+c_k)\le h(an+c_k+c)$ for
+all $n$. By Lemma~\ref{lem:BB}(5), $A^{(k+1)}\Tle A\oplus h\Tle A\oplus B$.
+
+(2) \emph{Upper bound.} On input $e$, search with oracle $A^{(k)}$ for a pair $(x,\bar y)$
+such that the $\Pi_k(A)$ matrix of a prenex form of $e$ holds at $(t_x,t_{\bar y})$, as in
+Theorem~\ref{thm:classification}(1). If $e$ describes $m$, the search halts with $x=m$. Then
+output the $\Delta_0$ description $x_0=t_m$. On other inputs the search may diverge, which
+the promise allows.
+\emph{Lower bound.} Let $k\ge1$ and let $F$ be a $B$-computable promise translator. For a
+$\Pi_k(A)$ sentence $\sigma$ put
+\[
+ d_\sigma(x_0):=(\sigma\land x_0=1)\lor(\dual\sigma\land x_0=0)\in\Sigma_{k+1}(A).
+\]
+It always describes a number: $1$ if $\sigma$ is true and $0$ otherwise. So
+$\varphi_\sigma:=F(d_\sigma)$ is defined, is in $\Pi_k(A)$, and describes the same number.
+Hence $\sigma\iff\dual{\varphi_\sigma}(t_0)$. The map $\sigma\mapsto\dual{\varphi_\sigma}(t_0)$
+is $B$-computable, and its values are $\Sigma_k(A)$ sentences, whose truth is computably
+enumerable in $A^{(k-1)}$ uniformly. So the set of true $\Pi_k(A)$ sentences is computably
+enumerable in $A^{(k-1)}\oplus B$. By Fact~\ref{fact:post}, the complement of $A^{(k)}$ is
+then computably enumerable in $A^{(k-1)}\oplus B$. So is $A^{(k)}$ itself. Hence
+$A^{(k)}\Tle A^{(k-1)}\oplus B$. With $B=A^{(j)}$ and $j\le k-1$ this would give
+$A^{(k)}\Tle A^{(k-1)}$, which is impossible.
+\end{proof}
+
+So the oracle needed to compute some translation depends on what is required outside the
+valid descriptions, while the oracle needed to compute the optimal \emph{cost} is always
+$A^{(k+1)}$ (Theorem~\ref{thm:taudeg}).
+
+An \emph{exact-domain translator} is a partial translator whose domain is exactly the set
+$D_k$ of codes of $\Sigma_{k+1}(A)$ descriptions (of some number).
+
+\begin{proposition}\label{prop:exact}
+Let $k\ge0$.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $D_k$ is the difference of two sets that are computably enumerable in $A^{(k)}$,
+ and it is many-one complete for such differences.
+\item For every $B\subseteq\N$: $D_k$ is computably enumerable in $B$ iff
+ $A^{(k+1)}\Tle B$.
+\item A $B$-computable exact-domain translator exists iff $A^{(k+1)}\Tle B$. It can be
+ chosen to output shortest $\Pi_k(A)$ descriptions.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) A formula $\varphi$ with only $x_0$ free is in $D_k$ iff $\exists x\,\varphi(x)$ holds and
+$\exists x,y\,(x\ne y\land\varphi(x)\land\varphi(y))$ fails. Both are $\Sigma_{k+1}(A)$
+sentences, so they are computably enumerable in $A^{(k)}$, uniformly
+(Fact~\ref{fact:post}). For completeness, let $P,Q$ be computably enumerable in $A^{(k)}$.
+By Fact~\ref{fact:post} they are defined by $\Sigma_{k+1}(A)$ formulas $P(e),Q(e)$. Put
+\[
+ \theta_e(x_0):=(P(t_e)\land x_0=0)\lor(Q(t_e)\land(x_0=1\lor x_0=2)).
+\]
+This formula defines $\{0\}$, $\{0,1,2\}$, $\{1,2\}$ or $\emptyset$, and it is a singleton
+exactly when $e\in P\setminus Q$.
+(2) If $A^{(k+1)}\Tle B$, then $D_k$ is $B$-computable by~(1). Conversely, let $D_k$ be
+$B$-c.e. For a $\Sigma_{k+1}(A)$ sentence $\sigma$, put
+\[
+ d^+_\sigma(x_0):=\sigma\land x_0=0,\qquad d^-_\sigma(x_0):=x_0=0\lor(\sigma\land x_0=1).
+\]
+Then $d^+_\sigma\in D_k$ iff $\sigma$ is true, and $d^-_\sigma\in D_k$ iff $\sigma$ is false.
+Enumerating $D_k$ until one of them appears decides $\sigma$, so $A^{(k+1)}\Tle B$ by
+Fact~\ref{fact:post}. No join with $A$ is needed.
+(3) The domain of a $B$-partial computable function is $B$-c.e., so~(2) gives necessity.
+For sufficiency, run the algorithm of Theorem~\ref{thm:effective}(1) and diverge on invalid
+inputs instead of returning a fixed string.
+\end{proof}
+
+\begin{remark}[Cost of promise translators]\label{rem:promisecost}
+The $A^{(k)}$-computable promise translator $F$ of Theorem~\ref{thm:effective}(2) outputs
+numerals. Its worst-case length on valid inputs, $h_F(n)$, satisfies
+$\tau(n)\le h_F(n)\le c_0\lceil\log_2(G(n)+2)\rceil+3$. Since $\Sigma_{k+1}(A)$ describes
+$aH+b$ from a description of $H$ at constant extra cost, $G(n+c)$ exceeds the right-hand
+side. Hence $h_F\shift\tau\shift G$. On the scale $\shift$, translators of the least jump
+level already reach the optimal class. Exact optimality at each fixed budget, general
+oracles $B$ and average costs are treated in Section~\ref{sec:translators2}.
+\end{remark}
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Translator & least $j$ & condition for an arbitrary oracle $B$\\
+\midrule
+promise & $k$ & iff a $B$-partial $b$ bounds $U^{A^{(k)}}$ on its domain (Prop.~\ref{prop:promiseB});\\
+ & & necessary ($k\ge1$): $A^{(k)}\Tle A^{(k-1)}\oplus B$\\
+total & $k+1$ & iff $B$ computes a bound for $\BB^{A^{(k)}}$ (Prop.~\ref{prop:totalB});\\
+ & & necessary: $A^{(k+1)}\Tle A\oplus B$; sufficient: $A^{(k+1)}\Tle B$\\
+exact domain & $k+1$ & necessary and sufficient: $A^{(k+1)}\Tle B$\\
+\midrule
+\multicolumn{3}{@{}l}{\footnotesize ``least $j$'': least $j$ such that some $A^{(j)}$-computable translator exists.}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{All boundaries}
+
+\begin{theorem}[Maximal separation at boundaries]\label{thm:boundary}
+Let $k\ge0$. Let $\mathcal S_1$ be a class of $\mathcal L_A$ formulas that contains
+$\Sigma_{k+1}(A)$ and is closed under $\land$ and unbounded $\exists$. Let $\mathcal S_2$ be
+any class of formulas contained in $\Sigma_k(A)\cup\Pi_k(A)$ that contains the formulas
+$x_0=t_m$. Then $\tau_{\mathcal S_1\to\mathcal S_2}\shift G_{\mathcal S_1}$. In particular:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item $\tau_{\Sigma_j(A)\to\Gamma}\shift R_{\Sigma_j(A)}$ whenever $j\ge k+1$ and
+ $\Gamma\in\{\Sigma_k(A),\Pi_k(A)\}$;
+\item $\tau_{\Arith(A)\to\Gamma}\shift R_A$ for every $\Gamma\subseteq\Sigma_k(A)\cup\Pi_k(A)$
+ containing the numerals, for any $k$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Redo the proof of Theorem~\ref{thm:tau} with $V_H$ taken over all formulas in
+$\Sigma_k(A)\cup\Pi_k(A)$ with only $x_0$ free and of length $\le H$. Instances of such
+formulas are $\Sigma_k(A)\cup\Pi_k(A)$ sentences, which $A^{(k)}$ decides. So $\mu$ is again
+$A^{(k)}$-computable, its graph is defined by a fixed $\Sigma_{k+1}(A)$ formula
+$\mathrm{Mu}$, and (M1) holds for the class $\Sigma_k(A)\cup\Pi_k(A)$. By Remark~\ref{rem:M1}(ii) it holds for every
+subclass $\mathcal S_2$, so no decidability of $\mathcal S_2$ is needed. The formulas $\chi$
+used for (M2) and (L) lie in $\mathcal S_1$ by the closure assumptions. (N) holds because
+$\mathcal S_2$ contains the numerals.
+\end{proof}
+
+So at \emph{every} boundary of the hierarchy, value-preserving translation is as expensive
+as the stronger envelope, up to an input shift. This includes the boundary between
+unrestricted arithmetic and any class of bounded rank. There the weaker envelope is
+pointwise below the stronger one, but the two are not equivalent under any computable
+rescaling of the argument (Theorem~\ref{thm:classification}(4)).
+
+\begin{proposition}\label{prop:boundarydeg}
+For $j\ge k+1$ and $\Gamma\in\{\Sigma_k(A),\Pi_k(A)\}$,
+$A\oplus\tau_{\Sigma_j(A)\to\Gamma}\Teq A^{(j)}$ and
+$A\oplus\tau_{\Arith(A)\to\Gamma}\Teq A^{(\omega)}$. For an arbitrary class
+$\mathcal S_2\subseteq\Sigma_k(A)\cup\Pi_k(A)$ containing the numerals, the lower bounds
+$A^{(j)}\Tle A\oplus\tau_{\Sigma_j(A)\to\mathcal S_2}$ and
+$A^{(\omega)}\Tle A\oplus\tau_{\Arith(A)\to\mathcal S_2}$ still hold. The upper bounds hold
+with $A^{(j)}$ replaced by $A^{(j)}\oplus\mathcal S_2$ (and $A^{(\omega)}$ by
+$A^{(\omega)}\oplus\mathcal S_2$), where $\mathcal S_2$ is viewed as a set of formula codes.
+\end{proposition}
+
+\begin{proof}
+The upper bounds are as in Theorem~\ref{thm:taudeg}: deciding ``$\psi$ describes $m$'' for
+$\psi\in\Gamma$ needs $A^{(k+1)}\Tle A^{(j)}$. For $\Arith(A)$, the descriptions and their
+values are computable from $A^{(\omega)}$. The lower bound for $\Sigma_j$ follows from
+Theorem~\ref{thm:boundary}, Theorem~\ref{thm:classification}(1) at level $j-1$, and
+Lemma~\ref{lem:BB}(5). For $\Arith(A)$, Theorem~\ref{thm:boundary} gives $R_A(n)\le\tau(n+c)$ for all
+$n$, so $g(n):=\tau(n+c)$ satisfies $g\Tle\tau$ and $g\ge R_A$ pointwise. Then apply
+Lemma~\ref{lem:truth}. These lower bounds use only Theorem~\ref{thm:boundary}, so they hold
+for every $\mathcal S_2$. In the upper bounds, membership in $\Gamma$ was decided
+syntactically. For a general $\mathcal S_2$ this membership test is the only extra resource
+needed.
+\end{proof}
+
+\subsection{Arbitrary oracles, fixed budgets and averages}\label{sec:translators2}
+We return to the adjacent pair. Throughout this subsection $Z=A^{(k)}$,
+$G=R_{\Sigma_{k+1}(A)}$ and $\tau=\tau_{\Sigma_{k+1}(A)\to\Pi_k(A)}$. Costs of translators are
+measured on valid descriptions.
+
+\begin{proposition}[Total translators]\label{prop:totalB}
+For every $B\subseteq\N$ the following are equivalent:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item there is a $B$-computable total translator;
+\item some $B$-computable $h$ satisfies $h(n)\ge\tau(n)$ for all $n$;
+\item some $B$-computable $g$ satisfies $g(n)\ge\BB^Z(n)$ for all $n$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1)$\Rightarrow$(2) is the lower-bound argument of Theorem~\ref{thm:effective}(1), with
+$h(n)=\max_{|e|\le n}|F(e)|$. (2)$\Rightarrow$(3): the same argument gives
+$\BB^Z(n)\le h(an+c_k+c)$. (3)$\Rightarrow$(1): on an input $e$ that is not a
+$\Sigma_{k+1}(A)$ formula with only $x_0$ free, output $x_0=0$. Otherwise compute a prenex
+form of $e$, as in the proof of Theorem~\ref{thm:effective}(2), and contract its leading
+existential block to one variable, so that $e(x_0)\leftrightarrow\exists w\,\theta_e(x_0,w)$
+with $\theta_e\in\Pi_k(A)$; the decoding of $w$ is $\Delta_0$ and is placed under bounded
+quantifiers. Let $p_e$ be the program that, with oracle $Z$, searches the pairs $\pair{x,w}$
+in increasing order for one with $\theta_e(t_x,t_w)$ true, and outputs $\pair{x,w}$. The
+program $p_e$ is computable from $e$. Output
+$\exists w<t_b\,\theta_e(x_0,w)$ with $b=g(|p_e|)$, renaming bound variables if needed. This
+formula is in $\Pi_k(A)$, since rank classes are closed under bounded quantification. If $e$
+describes $m$, then $p_e$ halts with a pair $\pair{m,w}$, so $w<\BB^Z(|p_e|)\le b$. The output
+then defines a subset of $\{m\}$ containing $m$, so it describes $m$. The translator never runs
+$p_e$, so it is total and $B$-computable.
+\end{proof}
+
+Condition~(3) lies between the two conditions of Theorem~\ref{thm:effective}(1):
+$A^{(k+1)}\Tle B$ implies~(3), and~(3) implies $A^{(k+1)}\Tle A\oplus B$ by
+Lemma~\ref{lem:BB}(5). For computable $A$ and $k=0$ it says $\emptyset'\Tle B$. In general
+it does not ask $B$ to compute $A$: the decision of $A$ is left to the interpretation of the
+output formula.
+
+\begin{proposition}[Promise translators]\label{prop:promiseB}
+There is a $B$-partial computable promise translator iff there is a $B$-partial computable
+$b$ such that $b(p)$ is defined and $b(p)>U^Z(p)$ whenever $U^Z(p)$ halts.
+\end{proposition}
+
+\begin{proof}
+Given $b$, use the construction of Proposition~\ref{prop:totalB} with $b(p_e)$ in place of
+$g(|p_e|)$. On valid inputs $p_e$ halts, so $b(p_e)$ is defined. Conversely, let $F$ be a
+$B$-partial computable promise translator, and let $\mu$ be the $Z$-computable function from
+the proof of Theorem~\ref{thm:tau}, with $K_{\Pi_k(A)}(\mu(H))>H$. The relation
+``$U^Z(p)$ halts with some value $H$ and $x=\mu(H)$'' is c.e.\ in $Z$, so by
+Fact~\ref{fact:post} it is defined by a $\Sigma_{k+1}(A)$ formula. Substituting the numeral
+of $\code p$ gives a $\Sigma_{k+1}(A)$ formula $e_p$, computable from $p$, which describes
+$\mu(H)$ when $U^Z(p)$ halts with value $H$. Put $b(p)=|F(e_p)|$. If $U^Z(p)$ halts with
+value $H$, then $F(e_p)$ is a $\Pi_k(A)$ description of $\mu(H)$, so $b(p)>H$.
+\end{proof}
+
+For a total $b$, $g(n)=1+\max_{|p|\le n}b(p)$ satisfies Proposition~\ref{prop:totalB}(3). The
+$Z$-computable promise translator of Theorem~\ref{thm:effective}(2) corresponds to
+$b(p)=U^Z(p)+1$.
+
+\emph{Fixed budgets.} If a $B$-computable translator of one of the three kinds exists, then
+for each $n$ there is a $B$-computable translator $F_n$ of the same kind with
+$\max\{|F_n(e)|:e\text{ valid},\ |e|\le n\}=\tau(n)$: change a given translator on the
+finitely many valid inputs of length $\le n$ to shortest $\Pi_k(A)$ descriptions. A finite
+change keeps $B$-computability, totality and the domain, and no translator does better at
+budget $n$ by Proposition~\ref{prop:basic}(1). This is the order $\forall n\,\exists F_n$. A
+single $F$ that is optimal at every budget exists when $A^{(k+1)}\Tle B$
+(Theorem~\ref{thm:effective}(1)). We do not know for which weaker $B$ it exists.
+
+\begin{proposition}[Average costs]\label{prop:average}
+For a valid description $e$ let its cost be $K_{\Pi_k(A)}$ of its value. Let $M(n)$ be one
+of the following, with the empty average equal to $0$: the average cost over all strings of
+length $\le n$, invalid strings counting $0$; the average cost over valid descriptions of
+length $\le n$; or the average of $K_{\Pi_k(A)}(m)$ over the distinct values $m$ with
+$K_{\Sigma_{k+1}(A)}(m)\le n$. Then $M(n)\le\tau(n)$ for all $n$, and there is $d$ with
+$G(n)\le M(n+d)$ for all large $n$. Moreover $A\oplus M\Teq A^{(k+1)}$, where $M$ is given
+by its exact rational values.
+\end{proposition}
+
+\begin{proof}
+The upper bound holds because every term is at most $\tau(n)$. Let $q$ be the size of the
+alphabet. Every denominator is at most $q^{n+1}$, and a term equal to $\tau(n)$ occurs, so
+$M(n)\ge q^{-(n+1)}\tau(n)$. If $G(n)\ge2$, then $H=G(n)-1$ has a $\Sigma_{k+1}(A)$
+description $\psi$ of length $\le n$, and
+$\exists x_1[\exists x_0(x_0=x_1\land\psi)\land\mathrm{Exp}(x_1,x_0)]$, where $\mathrm{Exp}$
+is a $\Delta_0$ formula for the graph of $x\mapsto2^x$ (Convention~\ref{conv:coding}),
+describes $2^H$ at a constant extra cost $a$. So $G(n+a)>2^{G(n)-1}$. With the constant $c$ of
+Theorem~\ref{thm:tau},
+\[
+ M(n+a+c)\ge q^{-(n+a+c+1)}\tau(n+a+c)\ge q^{-(n+a+c+1)}G(n+a)>q^{-(n+a+c+1)}2^{G(n)-1},
+\]
+which is at least $G(n)$ once $G(n)\ge n^2$, hence for large $n$. Put $d=a+c$.
+For the degree, $A^{(k+1)}$ decides validity (Proposition~\ref{prop:exact}(1)), computes values
+and computes $K_{\Pi_k(A)}$ of each value (proof of Theorem~\ref{thm:taudeg}), so it computes
+$M$. Conversely $g(n)=\max(\lceil M(n+d)\rceil,G(n_0))$, with $n_0$ beyond the finitely many
+exceptions, is $M$-computable and satisfies $g\ge G$. By
+Theorem~\ref{thm:classification}(1) and Lemma~\ref{lem:BB}(5), $A^{(k+1)}\Tle A\oplus g$.
+\end{proof}
+
+So the average costs have the same input-shift class as the worst case. The exponential
+denominator is absorbed only on this coarse scale: the proposition says nothing about the
+ratio of average to worst case at a fixed budget, or about medians.
+
+\section{Diagonal arithmetic and coding robustness}\label{sec:diagonal}
+
+\begin{theorem}[Diagonal characterization]\label{thm:diagonal}
+Let $D_A(N)=\max_{k\le N}\BB^{A^{(k)}}(N)$. There are constants $a,b,c$ with
+\[
+ R_A(n)\le D_A(bn+c)\quad\text{and}\quad D_A(N)\le R_A(aN+b)\qquad\text{for all }n,N.
+\]
+Hence $R_A\approx_{\Lin}D_A$.
+\end{theorem}
+
+\begin{proof}
+\emph{Upper bound.} Fix one interpreter $I$. On input $\hat\varphi$ it computes the
+unbounded-quantifier depth $d\le|\varphi|$ of $\varphi$. It then assumes its oracle is
+$A^{(d)}$ and searches for the least $x$ with $\varphi(t_x)$, deciding each instance by the
+uniform procedure of Fact~\ref{fact:post}. If $\varphi$ describes $m$, then
+$U^{A^{(d)}}(q_I\hat\varphi)=m$. The constant $|q_I|$ does not depend on $d$ or $k$, which
+is the point of using a single interpreter. So $m<\BB^{A^{(d)}}(bn+|q_I|)\le D_A(bn+|q_I|)$,
+since $d\le n\le bn+|q_I|$.
+\emph{Lower bound.} For $k\le N$ and $|p|\le N$, Lemma~\ref{lem:U} gives a description of
+length $\le c_3k+c_4+2c_0(N+2)+5\le aN+b$ of a number at least the output of
+$U^{A^{(k)}}(p)$. This uses the $O(k)$ length bound of Lemma~\ref{lem:S}. A naive
+satisfaction formula with fresh variables at each level would cost $O(k\log k)$ and give only
+a polynomial calibration.
+\end{proof}
+
+\begin{lemma}\label{lem:truth}
+Let $g$ satisfy $g(n)\ge R_A(n)$ for all $n$. Then $\mathrm{Th}(\N,A)\Tle A\oplus g$,
+uniformly. Hence $A\oplus R_A\Teq A^{(\omega)}$.
+\end{lemma}
+
+\begin{proof}
+Decide sentences by recursion on their construction, with numerals substituted for
+parameters. Literals and connectives are handled using $A$. Consider a sentence
+$\exists x\,\theta(x)$. If it is true, its least witness is described by
+$\eta:=\theta(x_0)\land\forall y<x_0\,\dual\theta(y)$, after renaming bound variables. The
+length $|\eta|$ is computable from the sentence, so the witness is less than $g(|\eta|)$.
+Therefore $\exists x\,\theta(x)$ holds iff $\theta(t_x)$ holds for some $x<g(|\eta|)$, and
+these instances are simpler sentences. Universal quantifiers are dual. The upper bound
+$R_A\Tle A^{(\omega)}$ is as in Theorem~\ref{thm:classification}(2).
+\end{proof}
+
+\subsection{Level classification and recoding}
+
+Let $\lambda(\Sigma_0)=\lambda(\Pi_0)=\lambda(\Sigma_1)=1$,
+$\lambda(\Pi_k)=\lambda(\Sigma_{k+1})=k+1$, and $\lambda(\Arith)=\omega$.
+
+\begin{theorem}\label{thm:levels}
+Fix the coding of Section~\ref{sec:arith}. For every cost class $\mathcal C$ with
+$\Lin\subseteq\mathcal C\subseteq\Comp$ and every pair of classes $\Gamma,\Gamma'$ among
+$\{\Sigma_k(A),\Pi_k(A):k\ge0\}\cup\{\Arith(A)\}$:
+\[
+ R_\Gamma\approx_{\mathcal C}R_{\Gamma'}\iff\lambda(\Gamma)=\lambda(\Gamma'),\qquad
+ A\oplus R_\Gamma\Teq A^{(\lambda(\Gamma))}.
+\]
+\end{theorem}
+
+\begin{proof}
+For equal levels, Theorem~\ref{thm:classification}(1) gives linear equivalence. Let
+$j=\lambda(\Gamma)<\lambda(\Gamma')=j'$ with $j'$ finite, and suppose that
+$R_{\Gamma'}\le R_\Gamma\circ h$ almost everywhere for a computable $h$. The function
+$F(n)=R_\Gamma(h(a'n+c'))$ is $A^{(j)}$-computable. On the other hand
+$R_{\Gamma'}(a'n+c')\ge\BB^{A^{(j'-1)}}(n)\ge\BB^{A^{(j)}}(n-c'')$, and this eventually
+exceeds $F(n)$ by Lemma~\ref{lem:BB}(3). Hence $R_{\Gamma'}(N)>R_\Gamma(h(N))$ for infinitely
+many $N$. For $j'=\omega$ use Theorem~\ref{thm:classification}(4). The degree claims are
+Theorem~\ref{thm:classification}(2) and Lemma~\ref{lem:truth}.
+\end{proof}
+
+The \emph{linear} refinement of this classification depends on the coding, as the following
+example shows.
+
+\begin{proposition}\label{prop:padding}
+There is a recoding $E'$ of the formulas, preserving each rank class and mutually
+translatable with the standard coding at computable cost, such that
+$\widetilde R_{\Delta_0}(h(n))<\widetilde R_{\Sigma_1}(n)$ for every polynomial $h$ and all
+large $n$. Here $\widetilde R$ denotes envelopes computed in $E'$.
+\end{proposition}
+
+\begin{proof}
+Let $E'$ pad every $\Delta_0$ formula $\delta$ with a prefix of $2^{|\delta|}$ copies of a new
+symbol, and leave all other formulas unchanged. Then
+$\widetilde R_{\Delta_0}(n)\le R_{\Delta_0}(\lfloor\log_2n\rfloor)$. Prefixing a vacuous
+unbounded $\exists$ to a $\Delta_0$ description gives an unpadded $\Sigma_1$ description, so
+$\widetilde R_{\Sigma_1}(n)\ge R_{\Delta_0}(n-c)$. Since
+$R_{\Delta_0}\approx_{\Lin}\BB$ and $\BB(n+c''')>\BB(n)$, we get
+$R_{\Delta_0}(\log_2h(n))<R_{\Delta_0}(n-c)$ for large $n$.
+\end{proof}
+
+\begin{corollary}\label{cor:recoding}
+Let $E'$ be a recoding that preserves the classes, with mutual translation costs in a cost
+class $\mathcal C$. Then $R^{E'}_\Gamma\approx_{\mathcal C}R_\Gamma$ for each $\Gamma$, so
+the $\approx_{\mathcal C}$-classification of Theorem~\ref{thm:levels} carries over to $E'$.
+In particular the classification by jump level ($\mathcal C=\Comp$) is invariant under all
+recodings of computable cost, but the $\approx_{\Lin}$-classes are not
+(Proposition~\ref{prop:padding}).
+\end{corollary}
+
+\subsection{Growth does not determine degree}
+
+Theorem~\ref{thm:classification} might suggest that the growth class of an envelope
+determines its degree. For general description systems it does not, even under input-shift
+equivalence.
+
+\begin{proposition}\label{prop:F}
+For $A\subseteq\N$, let $\mathcal S_A$ have descriptions $(i,s)$ with $i\in\{0,1\}$ and $s$
+a binary string, of length $1+|s|$. The value of $(0,s)$ is $\mathrm{val}(s)$ and the value of
+$(1,s)$ is $2\,\mathrm{val}(s)+\chi_A(|s|)$. Then for $n\ge1$
+\[
+ G_{\mathcal S_A}(n)=2^n-1+\chi_A(n-1),
+\]
+so $G_{\mathcal S_A}\shift G_{\mathcal S_\emptyset}$ while $G_{\mathcal S_A}\Teq A$.
+\end{proposition}
+
+\begin{proof}
+The largest value of length $\le n$ is attained by $(1,1^{n-1})$. It equals
+$2(2^{n-1}-1)+\chi_A(n-1)$. All other values are at most this. The two directions of the
+reduction are $G_{\mathcal S_A}(n)=2^n-1+\chi_A(n-1)$ and
+$\chi_A(j)=G_{\mathcal S_A}(j+1)+1-2^{j+1}$.
+\end{proof}
+
+This example is formalized in full, including the Turing equivalence
+(Appendix~\ref{app:lean}). It plants the bits of $A$ by hand. Without planting, the
+linear version has an example from algorithmic randomness.
+
+\begin{remark}[An oracle example]\label{rem:natural}
+Let $X=\Omega^{\emptyset'}$, the halting probability of the universal prefix-free machine
+relative to $\emptyset'$. Then $X$ is Martin-L\"of random relative to $\emptyset'$, and by
+Theorem~3.7 of Paper~IV in this series, $\BB(n)\le\BB^X(n+c)$ and
+$\BB^X(n)\le\BB(4n+c_X)$ for all $n$. So the envelopes of the machine $U$ and of the same
+machine with oracle $X$ are linearly equivalent. Their degrees, measured relative to the
+oracle of the system as elsewhere in this paper, differ: $\BB\Teq\emptyset'$, while
+$X\oplus\BB^X\Teq X'$ by Lemma~\ref{lem:BB}(4), and $X'\Teq X\oplus\emptyset'\Teq\emptyset''$
+because $2$-random sets are $\mathrm{GL}_1$ (see \cite{DH}) and $X\oplus\emptyset'$ computes
+$\emptyset''$ (Ku\v cera--G\'acs relative to $\emptyset'$, realized by
+$\Omega^{\emptyset'}$; see \cite{DH}). Nothing is planted: $X$ is the standard random real one
+jump up, and the difference in degree comes from the jump of $X$, which the envelope does not
+see. The equivalence is linear and not input-shift: by Proposition~3.23 of Paper~IV,
+$\BB^X(n)>\BB(n+\lfloor\log_2n\rfloor-c)$ for infinitely many $n$ and
+$\BB^X(n)\le\BB(n+\log_2n+2\log_2\log_2n+c_X)$ for all $n$, and the same holds for every
+$2$-random oracle. So random oracles give no input-shift example. The absolute degrees
+also differ: $\BB\Teq\emptyset'$, while $\BB^X\Teq X'\Teq\emptyset''$ by
+Theorem~\ref{thm:BBrandom} below, for every machine $U$ as in
+Convention~\ref{conv:machines}. Proposition~3.24 of Paper~IV had shown only that $\BB^X$ is
+not computable from $\emptyset'$.
+\end{remark}
+
+Changing the universal machine does not change the input-shift class of $\BB^X$, but it can
+raise its absolute degree to the largest possible value $X'$. For a string $\sigma$ let
+$\mathrm{num}(\sigma)=\sum_{i<|\sigma|}\sigma(i)2^i$, so $\mathrm{num}(\sigma)<2^{|\sigma|}$.
+
+\begin{proposition}\label{prop:BBdeg}
+Let $U_*$ be the oracle machine with $U_*^X(0p)\simeq U^X(p)$ and
+$U_*^X(1p)\simeq2^u+\mathrm{num}(X\restriction u)$, where $u=U^X(p)$. Then $U_*$ is optimal
+by prefixing, and for every $X$:
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+\item $\BB^X(n-1)\le\BB^X_{U_*}(n)\le\BB^X(n+c)$ for all $n\ge1$, with $c$ independent of $X$;
+\item $\BB^X_{U_*}\Teq X'$, uniformly in $X$.
+\end{enumerate}
+Consequently, for every $X$, either $\BB^X\Teq X'$, or $U$ and $U_*$ with oracle $X$ have
+input-shift equivalent envelopes of different degrees.
+\end{proposition}
+
+\begin{proof}
+$U_*$ is optimal by prefixing with $q^{U_*}_M=0q_M$. Let $f_X(u)=2^u+\mathrm{num}(X\restriction u)$.
+Then $2^u\le f_X(u)<2^{u+1}\le f_X(u+1)$, so $f_X$ is strictly increasing and $f_X(u)>u$. Fix
+$n\ge1$ and let $b=\BB^X(n-1)-1$. If some program of length $\le n-1$ halts, then $b$ is
+the largest value of such a program, and the largest value of $U^X_*$ on programs of length
+$\le n$ is $f_X(b)$, attained by $1p$ with $U^X(p)=b$. Hence
+\[
+ \BB^X_{U_*}(n)=1+f_X\bigl(\BB^X(n-1)-1\bigr)
+\]
+whenever $\BB^X(n-1)>1$, and $\BB^X_{U_*}(n)\le2$ otherwise.
+(1) The lower bound comes from the programs $0p$. For the upper bound, the machine
+$M^X(p)=2^{U^X(p)+1}$ gives $f_X(b)+1\le2^{b+1}<\BB^X(n-1+|q_M|)$.
+(2) $\BB^X_{U_*}\Tle X'$ as for every machine. Conversely, from $w=\BB^X_{U_*}(n)-1$ with
+$w\ge2$ we read off $b=\lfloor\log_2w\rfloor$, hence $\BB^X(n-1)$, and $X\restriction b$,
+the binary digits of $w-2^b$. Since $\BB^X(n-1)\to\infty$, this computes $X$ and $\BB^X$
+(up to finitely many values), and $X'\Tle X\oplus\BB^X$ by Lemma~\ref{lem:BB}(1),(4).
+For the consequence, $\BB^X\Tle X'$ always holds, so if $\BB^X\not\Teq X'$, then
+$\BB^X<_T X'\Teq\BB^X_{U_*}$, while the envelopes are input-shift equivalent by~(1).
+\end{proof}
+
+The machine $U_*$ plants the bits of $X$ in the values, as in
+Proposition~\ref{prop:F}, but it is a universal machine of the usual kind and the planting
+is uniform in $X$. For a given machine, $\BB^X\Teq X'$ is equivalent to
+$X\Tle\BB^X$, since $X\oplus\BB^X\Teq X'$. This holds for every $X\Teq\emptyset^{(k)}$. The
+next theorem shows that it holds for almost every $X$ in the sense of measure and of
+category, for every machine. Theorem~\ref{thm:BBsplit} shows that it can fail for a suitable
+machine, without any planting.
+
+\subsection{Absolute degrees of relativized Busy Beaver functions}\label{sec:BBdeg}
+For oracles $X,Y$ and $a\in\N$ put
+\[
+ P_a(X)=\{Y\subseteq\N:\BB^Y(n)\le\BB^X(n+a)\text{ for all }n\}.
+\]
+We use fair-coin measure $\lambda$ on Cantor space, and $[\sigma]$ for the cylinder of a
+string $\sigma$. Let $N_n$ be the number of programs $p$ with $|p|\le n$ for which $U^\emptyset(p)$
+halts, so $N_n<2^{n+1}$.
+
+\begin{theorem}\label{thm:BBrandom}
+Let $U$ be any machine as in Convention~\ref{conv:machines}, and let $X$ be Martin-L\"of
+random relative to $\emptyset'$ or weakly $2$-generic. Then $P_a(X)$ is finite for every
+$a$. Consequently $\BB^X\Teq X'$. In particular $\BB^X\Teq\emptyset''$ for
+$X=\Omega^{\emptyset'}$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 0: finiteness gives the degree.} A violation of $\BB^Y(n)\le\BB^X(n+a)$ is
+witnessed by a halting computation, which uses finitely many bits of $Y$. So $P_a(X)$ is
+$\Pi^0_1$ relative to $\BB^X$. If it is finite, each member is isolated. Fix
+$\sigma\subset X$ with $[\sigma]\cap P_a(X)=\{X\}$. Above $\sigma$, $\BB^X$ computes $X$ bit
+by bit: of the two children of an initial segment of $X$, exactly one cylinder is covered by
+finitely many excluded cylinders, and a search finds it. Hence $X\Tle\BB^X$ and
+$X'\Teq X\oplus\BB^X\Teq\BB^X$ (Lemma~\ref{lem:BB}(1),(4)).
+
+\emph{Step 1: guessing.} Fix a self-delimiting code of $d\ge1$ of length
+$\ell(d)=O(\log d)$. For $d$, a length $L$, a table $h:\{0,1\}^L\to\{0,1\}^{2d}$ and a
+string $\sigma$, put $n=2d+e_d(L,h,\sigma)$ and $m=n-d$, where $e_d$ is a computable
+injective coding of such triples. There is $c_1$, independent of all these parameters, such
+that for every $Y$:
+\begin{equation}\label{eq:guess}
+ h(Y\restriction L)=N_n\bmod2^{2d}\ \Longrightarrow\
+ \BB^Y(n+1-2d+\ell(d)+c_1)>\BB(n).
+\end{equation}
+Indeed, consider the machine that reads the code of $d$ and then a string $r$, sets
+$n=|r|+2d-1$, decodes $(L,h,\sigma)$ from $n-2d$, and reads the number $Q$ whose binary
+digits are $r$ followed by $h(Y\restriction L)$. It waits until $Q$ programs of length
+$\le n$ have halted with the empty oracle and outputs one plus the largest of their outputs
+(or $1$). If $r$ consists of the leading $n+1-2d$ digits of $N_n$ written with $n+1$
+digits and the hypothesis holds, then $Q=N_n$ and the output is $\BB(n)$. Let $c_1$ be the
+length of its prefix.
+
+\emph{Step 2: a conditional bound.} For all large $d$ and all $L,h,\sigma$,
+\begin{equation}\label{eq:condcost}
+ \lambda\bigl([\sigma]\cap\{Z:\BB^Z(m)>\BB(n)\}\bigr)\le2^{-|\sigma|-1}.
+\end{equation}
+Let $\Lambda(s)$ be the sum, over programs $p$ with $|p|\le m$, of the conditional probability
+on $[\sigma]$ that $U^Z(p)$ halts within $s$ steps. These are computable rationals, and the
+limit $\Lambda$ is below $2^{m+1}$. Let $u<2^{m+2}$ satisfy $u/2<\Lambda\le(u+1)/2$ if
+$\Lambda>0$, and $u=0$ otherwise. At the first $s$ with $\Lambda(s)\ge u/2$, the conditional
+probability that some program of length $\le m$ halts later is at most $1/2$. A machine with
+the empty oracle reads the code of $d$ and $u$ written with exactly $m+2$ digits, recovers
+$m$, $n=m+d$ and $\sigma$, finds this $s$, and outputs one plus the largest output of a program
+of length $\le m$ within $s$ steps on any oracle extending $\sigma$. Its length is
+$\ell(d)+m+2+c_2\le n$ for large $d$, so its output is below $\BB(n)$, and every $Z\in[\sigma]$
+outside the late event has $\BB^Z(m)$ at most that output.
+
+\emph{Step 3: many paths give a large output on every cylinder.} Fix $a$ and choose $d$ large
+for Step~2 with $1+\ell(d)+c_1+a\le d$. Suppose $P_a(X)$ has at least $2^{2d}$ members. Choose
+$2^{2d}$ of them, a length $L$ at which their prefixes differ, and a table $h$ that maps these
+prefixes onto $\{0,1\}^{2d}$. For every $\sigma$, some chosen $Y$ satisfies the hypothesis
+of~\eqref{eq:guess}, and $Y\in P_a(X)$, so
+\begin{equation}\label{eq:allcyl}
+ \BB^X(m)\ge\BB^X(n+1-2d+\ell(d)+c_1+a)\ge\BB^Y(n+1-2d+\ell(d)+c_1)>\BB(n).
+\end{equation}
+
+\emph{Step 4: randomness.} Let $E_\sigma=[\sigma]\cap\{Z:\BB^Z(m)>\BB(n)\}$, with $m,n$
+computed from $(d,L,h,\sigma)$. These sets are $\Sigma^0_1(\emptyset')$ uniformly in $\sigma$,
+since $\emptyset'$ computes $\BB(n)$. Let $V_0$ be the whole space, and obtain $V_{i+1}$ by
+writing $V_i$ as a disjoint union of cylinders $[\sigma]$ and replacing each by $E_\sigma$.
+This is uniform in $\emptyset'$. By~\eqref{eq:condcost}, $\lambda(V_{i+1})\le\lambda(V_i)/2$,
+and by~\eqref{eq:allcyl}, $X\in V_i$ for all $i$. So $X$ is not Martin-L\"of random
+relative to $\emptyset'$.
+
+\emph{Step 5: genericity.} Enlarge $d$ if necessary. For each $\sigma$, $\emptyset'$ computes
+an extension $\rho_\sigma$ as follows. Start with $\rho=\sigma$. As long as some extension of
+$\rho$ makes a further program of length $\le m$ halt, take the first such extension in a
+fixed computable search, replace $\rho$ by it and record the program. This stops after fewer
+than $2^{m+1}$ steps, and every program of length $\le m$ that halts on some
+$Z\in[\rho_\sigma]$ is recorded, with the same output. A machine with the empty oracle that
+reads the code of $d$ and the number of recorded programs in $m+1$ digits can replay the
+searches and output one plus the largest recorded output. Its length is at most $n$, so
+$\BB^Z(m)<\BB(n)$ for all $Z\in[\rho_\sigma]$. The union of the cylinders $[\rho_\sigma]$ is
+dense and $\Sigma^0_1(\emptyset')$, so a weakly $2$-generic $X$ lies in one of them. This
+contradicts~\eqref{eq:allcyl}.
+
+\emph{Step 6: the halting probability.} $X=\Omega^{\emptyset'}$ is Martin-L\"of random
+relative to $\emptyset'$, $X\oplus\emptyset'\Teq\emptyset''$, and every $2$-random set is
+$\mathrm{GL}_1$ \cite{DH,NST,DHMN}. So $\BB^X\Teq X'\Teq\emptyset''$.
+\end{proof}
+
+The guessing machine of Step~1 comes from Proposition~3.24 of Paper~IV. The new point is
+that the table and the conditioning cylinder are coded into the budget $n$, so that one
+finite table covers all residues and works on every cylinder.
+
+\begin{corollary}\label{cor:lowerset}
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item For every $U$ and $d$, the class $P_d(\emptyset)=\{Y:\BB^Y(n)\le\BB(n+d)\text{ for all
+ }n\}$ is finite, and each member $Y$ satisfies $Y\Tle\emptyset'$ and $Y'\Teq\emptyset'$. So
+ the oracles $Y$ with $\BB^Y\shift\BB$ form a countable class of low sets.
+\item If $X$ satisfies the hypothesis of Theorem~\ref{thm:BBrandom}, then every $Y$ with
+ $\BB^Y(n)\le\BB^X(n+a)$ for some $a$ and all $n$ satisfies $Y\Tle\BB^X$ and $Y'\Tle X'$,
+ and there are countably many such $Y$. If $X$ and $Y$ both satisfy the hypothesis and
+ $\BB^X\shift\BB^Y$, then $X'\Teq Y'$.
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(1) Choose $d'$ with $1+\ell(d')+c_1+d\le d'$. If $P_d(\emptyset)$ had $2^{2d'}$ members, a
+table as in Step~3 and~\eqref{eq:guess} for any $\sigma$ would give a member $Y$ with
+$\BB^Y(k)>\BB(n)$ for some $k\le n-d'-d$, while $\BB^Y(k)\le\BB(k+d)\le\BB(n)$. The class is
+$\Pi^0_1(\emptyset')$, so its members are $\emptyset'$-computable as in Step~0. By
+Lemma~\ref{lem:BB}(1),(4) with $g(n)=\BB(n+c+d)$, $Y'\Tle Y\oplus\emptyset'\Teq\emptyset'$.
+Finally $\BB(n)\le\BB^Y(n+c)$ always holds by Lemma~\ref{lem:BB}(2).
+(2) As in Step~0, each member of the finite class $P_a(X)$ is computable from $\BB^X$, and
+Lemma~\ref{lem:BB}(1),(4) with the bound $\BB^X(n+a+c)$ gives $Y'\Tle\BB^X\Teq X'$. Apply this
+in both directions for the last claim.
+\end{proof}
+
+Part~(1) bears on the shift-trivial oracles of Paper~IV: they are low and countably many. We
+do not know whether a noncomputable one exists.
+
+The next theorem shows that some hypothesis on $X$ or on $U$ is needed. Recall that
+Convention~\ref{conv:machines} only asks $U$ to be optimal by prefixing.
+
+\begin{theorem}\label{thm:BBsplit}
+There are a machine $U$ as in Convention~\ref{conv:machines} and a computable involution
+$\pi$ of $\N$, acting on oracles by $\pi X=\{\pi(x):x\in X\}$, such that for some $X$
+\[
+ \BB^{\pi X}(n)\le\BB^X(n)\le\BB^{\pi X}(n+1)\ \ (n\ge0),\qquad
+ \BB^X<_T\BB^{\pi X}\Tle X'.
+\]
+In fact $\BB^X$ can be kept fixed while $\BB^{\pi X}$ takes continuum many values, of
+continuum many degrees. Equivalently, for one oracle $X$ the machines $U$ and
+$V^X(p)\simeq U^{\pi X}(p)$, which is also optimal by prefixing, have input-shift equivalent
+envelopes of different degrees, and neither machine plants oracle bits in its outputs.
+\end{theorem}
+
+\begin{proof}
+\emph{The machine.} Fix any $W$ as in Convention~\ref{conv:machines}. Regard an oracle as a set
+of pairs $\pair{w,t}$ with $w$ a binary string and $t\in\N$, and call
+$\{t:\pair{w,t}\in X\}$ the \emph{column} of $w$. Let $U^X(0w)$ be the least element of the
+column of $w$ (undefined if it is empty), $U^X(11111p)\simeq W^X(p)$, and let all other
+inputs diverge. For $i\ge1$, a string $w$ of length $2i-1$ is \emph{early} if it begins with
+$0$ and \emph{late} if it begins with $1$. Let $\pi$ swap $\pair{w,t}$ and $\pair{w0,t}$ for
+every late $w$ and every $t$, and fix all other numbers. A mark in a late column is read at
+cost $2i$ by $U^X$ and at cost $2i+1$ by $U^{\pi X}$. A universal program of length
+$l\ge5$ is said to lie in \emph{row} $\lfloor l/2\rfloor$.
+
+\emph{Prescribed records.} For a strictly increasing sequence $t=(t_1,t_2,\dots)$ of positive
+integers and $z\in2^\omega$ let $f_t(0)=f_t(1)=1$ and $f_t(2i)=f_t(2i+1)=1+t_i$. Let $R(z,t)$
+hold if some $X$ satisfies, for $Y=\pi X$ and all $i\ge1$,
+\begin{equation}\label{eq:records}
+\begin{gathered}
+ \BB^X=f_t,\qquad \BB^Y(0)=\BB^Y(1)=1,\qquad \BB^Y(2i+1)=1+t_i,\\
+ \BB^Y(2i)\le1+t_i,\qquad z_i=1\iff\BB^Y(2i)<\BB^Y(2i+1).
+\end{gathered}
+\end{equation}
+Let $R(z,t)$ fail if $t$ is not strictly increasing and positive. If $R(z,t)$ holds, $\BB^Y$
+computes $t$ and $z$, while $\BB^X\Teq t$.
+
+\emph{$R$ is closed in $2^\omega\times\N^\N$.} Keep $X$ as a third coordinate. Under
+\eqref{eq:records} both envelopes are bounded by $f_t$, so by Lemma~\ref{lem:BB}(1) every
+halting computation of a program $p$ on $X$ or $Y$ halts before step $f_t(|p|+b)$ for a
+constant $b$. Add these cutoffs as conditions; each is closed, since a violation is shown by
+a finite computation and one value of $t$. Under the cutoffs, the envelopes at each budget
+equal their versions computed with the cutoffs, which depend continuously on $(X,t)$. So the
+set of triples satisfying~\eqref{eq:records} and the cutoffs is closed, and it is exactly the
+set of witnesses. Projecting along the compact coordinate $X$ preserves closedness.
+
+\emph{Realization.} Call a tree $T\subseteq\N^{<\omega}$ \emph{infinitely splitting} if it
+contains the empty sequence and every node has infinitely many children. We claim: for every
+$z$ and every infinitely splitting $T$, some $t\in[T]$ satisfies $R(z,t)$. We build $X$ from
+finitely many marks $\pair{w,v}$, at most one per column, using at row $i$ only columns of
+length $2i-1$ whose first bit is $z_i$, and keeping a finite set of protected positions. At
+stage $s\ge1$ extend the current node of $T$ to length $s$, choosing each new entry larger
+than all marks so far and all protected positions, and install it as a mark in a fresh
+column of its row. Then run the universal programs of length $\le2s+1$ for $s$ steps on $X$
+and on $\pi X$. A violation is a halt with value $v\ge t_j$ by a program in row $j$. If there
+is one, take one of least row, protect its finite oracle use (pulled back through $\pi$ on the
+$\pi X$ side), and replace $t_j,\dots,t_s$ by new children along $T$, each larger than $v$
+and than everything so far, installed as new marks. Old marks stay. The protected computation
+keeps its value $v$, which is now below $t_j$, so each pair of a side and a program causes at
+most one revision. A revision of row $i$ is caused by a program of length $\le2i+1$, so row $i$
+receives at most $1+2(2^{2i-3}-1)=2^{2i-2}-1$ marks for $i\ge2$, fewer than the $2^{2i-2}$
+available columns. Row $1$ needs one column and has no universal programs. Hence every row
+changes finitely often, $t$ converges to a path of $T$, and $X$ is the union of the marks.
+A universal computation in row $i$ with a value $\ge t_i$ would eventually be seen and would
+cause a further revision, so all universal outputs in row $i$ are below $t_i$ on both sides.
+In $X$ the largest mark of row $i$ is $t_i$, at cost $2i$. In $\pi X$ it appears at cost $2i$
+if $z_i=0$ and at cost $2i+1$ if $z_i=1$, and the columns of length $2i$ of $X$ are empty.
+This gives~\eqref{eq:records}.
+
+\emph{One sequence for many patterns.} We claim that there is one $t$ for which
+$\{z:R(z,t)\}$ contains a perfect set. For a fixed $z$, call a finite sequence $u$
+\emph{good} if every infinitely splitting tree above $u$ has a path $t$ with $R(z,t)$. The
+empty sequence is good by the realization claim. If $u$ is good, then all but finitely many
+children of $u$ are good: otherwise the union of witnessing trees for infinitely many bad
+children would be an infinitely splitting tree above $u$ without such a path. Build a common
+prefix $u$ and finitely many disjoint cylinders of $2^\omega$, each containing uncountably many
+$z$ for which $u$ is good. At each step split every cylinder into two subcylinders that still
+contain uncountably many such $z$; this is possible because an uncountable set has at least two
+condensation points. In each new cylinder every such $z$ has a threshold above which all children
+of $u$ are good for $z$; uncountably many $z$ share one threshold. Extend $u$ by one child
+above all these finitely many thresholds, and keep only the $z$ sharing them. The prefixes
+converge to some $t$. For each branch of the cylinders let $z$ be its limit, and at level $k$
+pick $z^{(k)}$ in the level-$k$ cylinder for which the level-$k$ prefix of $t$ is good, and
+$t^{(k)}$ extending that prefix with $R(z^{(k)},t^{(k)})$. Then $(z^{(k)},t^{(k)})\to(z,t)$,
+so $R(z,t)$ by closedness. The branches give a perfect set of such $z$.
+
+\emph{Conclusion.} Fix this $t$ and choose $z\not\Tle t$ in the perfect set, and $X$ with
+\eqref{eq:records}. Then $\BB^X\Teq t$, while $\BB^{\pi X}$ computes $z$ as well, so
+$\BB^X<_T\BB^{\pi X}\Tle(\pi X)'\Teq X'$. The inequalities between the envelopes follow
+from~\eqref{eq:records} and monotonicity. Distinct $z$ give distinct $\BB^{\pi X}$, and each
+degree contains countably many functions. Finally $V$ is optimal by prefixing because $\pi$
+is a computable involution.
+\end{proof}
+
+So the equality $\BB^X\Teq X'$ for all $X$ is not a consequence of optimality. It holds for
+the planting machine $U_*$ of Proposition~\ref{prop:BBdeg}, and for every machine it holds on
+a set of measure one and on a comeager set (Theorem~\ref{thm:BBrandom}). The oracles in
+Theorem~\ref{thm:BBsplit} are constructed for the purpose, and the pattern $z$ is carried by
+the budgets at which records first appear.
+
+\begin{remark}[An example without oracles]\label{rem:nooracle}
+Planting is not needed even for systems without oracles, if the systems need not be optimal
+machines. Let $D$ be the binary string system in which a string $p$ is a description of
+$i=\mathrm{val}(p)$ (leading zeros allowed) iff $i<N_{|p|-1}$, with $N_{-1}=0$. It is
+partial computable: wait for $i+1$ halts. Its envelope is $\max(1,N_{n-1})$. Optimality of $U$
+gives $N_{n-1}\ge2^{n-1-c}$, and $N_{n-1}<2^n$, so the envelope is input-shift equivalent to
+$2^n$, the envelope of plain binary notation, and the complexities of the two systems differ
+by an additive constant. But $N_{n-1}$ computes the halting programs of length $<n$, so the
+envelope of $D$ has degree $\emptyset'$ while $2^n$ is computable.
+\end{remark}
+
+\section{Beyond arithmetic, and open problems}\label{sec:open}
+
+The diagonalization principle is not tied to arithmetic. In a companion paper we treat
+set-theoretic descriptions. The envelope of Lévy-$\Sigma_1$ descriptions is absolute and
+dominates every function with a lightface $\Sigma^1_2$ graph. Moreover
+$\tau_{\text{Lévy-}\Sigma_1\to\Arith}$ is input-shift equivalent to it, by the same argument
+with arithmetical truth expressed by a Lévy-$\Delta_1$ formula. That paper also shows that
+Lévy-$\Sigma_2$ envelopes are not absolute for forcing.
+
+\begin{question}[Missing values]\label{q:missing}
+Is $\Missing_{\Pi_k(A)}\oplus A\Teq A^{(k+1)}$ for the syntax of Section~\ref{sec:arith}?
+The upper bound is clear. For plain complexity relative to $X$, the standard argument
+(before Proposition~\ref{prop:missingco}) shows that the least incompressible number at
+each length computes $X'$ together with $X$. That argument uses a computable approximation
+of ``being described'', which rank classes do not provide: being described by a $\Pi_k(A)$
+formula is a $\Pi_{k+1}(A)$ property. By Proposition~\ref{prop:missingarith}, a positive
+answer follows from two separate facts: that $A\oplus\Missing_{\Pi_k(A)}$ computes
+$A^{(k)}$, and that the values $\Missing_{\Pi_k(A)}(n)$ have an unbounded
+$A^{(k)}$-computable lower bound on their complexity relative to $A^{(k)}$. The machine
+counterpart has no convention-free answer: by Propositions~\ref{prop:missingco}
+and~\ref{prop:missingall}, $X'\oplus\Missing_{\Co}$ takes every degree c.e.\ in and above
+$X'$ as the machine varies. By Remark~\ref{rem:missingrecoding} the same holds for
+$\Pi_k(A)$ after a linear recoding of the formulas. In the fixed arithmetic syntax, gating a
+formula by a sentence ($\varphi(x)\wedge\sigma$) only lengthens it, and the numeral lengths
+are fixed, so these constructions do not transfer. The question is therefore one about this
+particular syntax.
+\end{question}
+
+\begin{question}[Effective choice in the diagonalization principle]
+Proposition~\ref{prop:M2} characterizes, through the envelopes, the pairs of systems for
+which Theorem~\ref{thm:B} applies, and shows that the function $\mu$ may have to be
+noncomputable. When can $\mu$ be chosen computable, or computable in a given oracle, with the
+least constant or with some constant? For proof-bounded descriptions, where a description
+carries a proof and the value includes the proof's witness, (M2) fails in its naive form, and
+one would first have to evaluate the quantity $r(H)$ of Proposition~\ref{prop:M2} for them.
+\end{question}
+
+\begin{question}[Exact costs and the machine]\label{q:mintoco}
+By Theorem~\ref{thm:mintoco}, the degree of $\tau_{\Min\to\Co}$ is c.e.\ in and above
+$X'$, and which such degree it is depends on the machine $V$. By
+Proposition~\ref{prop:mintocofamily} this remains so when the machines agree on all short
+programs and on all $\Min$ values and their costs differ by at most one, and a
+structural gating rule gives the constant degree $X''$ (the remarks after that proposition).
+Is the degree constant on a class of machines that contains the usual implementations and is
+not built for the purpose? Which properties of the exact costs at fixed budgets, as opposed
+to their input-shift classes, do not depend on the choice of $U$ and $V$?
+\end{question}
+
+\begin{question}[Absolute degrees of $\BB^X$]\label{q:natural}
+By Theorem~\ref{thm:BBrandom}, $\BB^X\Teq X'$ for every machine when $X$ is $2$-random or
+weakly $2$-generic, in particular for $X=\Omega^{\emptyset'}$. By
+Theorem~\ref{thm:BBsplit}, some machine has $\BB^X<_TX'$ for continuum many $X$, and
+Proposition~\ref{prop:BBdeg} gives a machine with $\BB^X\Teq X'$ for all $X$. Which machines
+have an $X$ with $\BB^X<_TX'$? Does every machine have one? Does $\BB^X\Teq X'$ hold for every
+machine and every Martin-L\"of random, every $1$-generic, or every $\Delta^0_2$ set $X$?
+Is there a noncomputable $Y$ with $\BB^Y\shift\BB$ (such $Y$ are low and countably many by
+Corollary~\ref{cor:lowerset})? The examples of Theorem~\ref{thm:BBsplit} use constructed
+oracles. Is there an input-shift example with a natural oracle? It cannot come from a
+$2$-random or weakly $2$-generic oracle (Theorem~\ref{thm:BBrandom} and
+Remark~\ref{rem:natural}).
+\end{question}
+
+\begin{question}[Effective and average costs]
+Section~\ref{sec:translators2} gives the exact condition on an arbitrary oracle $B$ for total
+and for promise translators, shows that at each fixed budget the least cost of a
+$B$-computable translator is $\tau(n)$ as soon as one exists, and shows that three natural
+average costs have the input-shift class and the degree of the worst case. Two questions
+remain. For which $B$ is there a single $B$-computable translator that is optimal at every
+budget? And what can be said about averages and medians at a fixed budget, beyond the
+input-shift scale?
+\end{question}
+
+\appendix
+\section{Machine-checked components}\label{app:lean}
+
+The abstract layer of Section~\ref{sec:abstract}, including the monotonicity lemma used to
+derive the cost matrix, has been formalized in Lean~4, in the
+accompanying directory \texttt{lean/}. Versions:
+\begin{itemize}[nosep]
+\item toolchain \texttt{leanprover/lean4:v4.35.0};
+\item Mathlib tag \texttt{v4.35.0}, pinned in \texttt{lake-manifest.json} to commit
+ \texttt{56a00585}.
+\end{itemize}
+To reproduce, run \texttt{lake exe cache get}, then \texttt{lake build}, then
+\texttt{lake env lean} on the file \texttt{MetaGrowth/Audit.lean}. The development has no
+\texttt{sorry}. Every listed result depends only on the standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), as checked by
+\texttt{\#print axioms} in that file.
+
+\begin{center}\small
+\begin{tabular}{@{}ll@{}}
+\toprule
+Paper & Lean name\\
+\midrule
+Def.~\ref{def:system} & \texttt{DescSystem}, \texttt{DescSystem.G}, \texttt{DescSystem.Missing}, \texttt{tau}\\
+Def.~\ref{def:costs} & \texttt{ShiftLe}, \texttt{ShiftEquiv} (an equivalence relation), \texttt{LinLe}\\
+Prop.~\ref{prop:basic}(1) & \texttt{translation\_iff}\\
+Prop.~\ref{prop:basic}(2) & \texttt{missing\_le\_ncard}, \texttt{lt\_missing\_of\_numeral}\\
+Prop.~\ref{prop:basic}(3) & \texttt{tau\_le\_numeral}, \texttt{tau\_le\_log\_of\_numeral}\\
+Thm.~\ref{thm:B} & \texttt{diag\_lower}, \texttt{diag\_upper}, \texttt{diag\_shiftEquiv}\\
+Rem.~\ref{rem:M1}(i)--(iii) & \texttt{M1\_of\_cover}, \texttt{M1\_missing}, \texttt{M1\_of\_le}, \texttt{infinite\_hard\_values}\\
+Lemma~\ref{lem:mono}(1) & \texttt{G\_source\_shift}, \texttt{tau\_source\_shift}\\
+Lemma~\ref{lem:mono}(2)--(4) & \texttt{tau\_target\_shift}, \texttt{tau\_le\_of\_le}, \texttt{infinite\_hard\_of\_tau}\\
+Prop.~\ref{prop:F} & \texttt{G\_sysF}, \texttt{propF\_shiftEquiv}, \texttt{propF\_turingEquivalent}\\
+Lemma~\ref{lem:BB}(4), $X=\emptyset$ & \texttt{halting\_le\_of\_bound}, \texttt{halting\_le\_of\_shift\_bound}\\
+Common lower cones & \texttt{cone\_eq\_of\_shiftEquiv}, \texttt{cone\_mono\_of\_comp}, \texttt{halting\_mem\_cone}\\
+Lemma~\ref{lem:U}, combinatorial core & \texttt{vhist\_unique}, \texttt{vhist\_selection\_fails}, \texttt{wit\_unique}, \texttt{wit\_exists}\\
+Thm.~\ref{thm:mintoco}(2), candidates & \texttt{MinToCo.Forbid.spec}\\
+Thm.~\ref{thm:mintoco}(2), movers & \texttt{MinToCo.Mover.isCo\_iff}, \texttt{MinToCo.Mover.exists\_hole}\\
+Thm.~\ref{thm:mintoco}(2), Claim & \texttt{MinToCo.Machine.KCo\_dlim}\\
+Thm.~\ref{thm:mintoco}(2), value of $\tau^V$ & \texttt{MinToCo.Machine.tau\_eq}, \texttt{open\_iff\_tau}, \texttt{V\_universal}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Proposition~\ref{prop:F} uses Mathlib's \texttt{TuringEquivalent}, based on
+\texttt{Nat.RecursiveIn}, with $A$ given as its characteristic function. The instance
+$X=\emptyset$ of Lemma~\ref{lem:BB}(4) uses Mathlib's \texttt{Nat.Partrec.Code} and its
+step-bounded evaluation \texttt{evaln}. In this formalization the size of a program is its
+code number, not its bit length, and the two differ by a monotone change of variable.
+Mathlib has no oracle machine codes, so the relativized statement is not formalized. The
+lemma \texttt{cone\_eq\_of\_shiftEquiv} states that input-shift equivalent functions have
+the same set of functions computable from all their pointwise upper bounds. It is used in
+the companion paper, and \texttt{cone\_mono\_of\_comp} extends it to computable argument
+transformations with finitely many exceptions. For Lemma~\ref{lem:U} we formalize the
+combinatorial core for an abstract deterministic oracle machine. Correct virtual histories
+are unique, and so are least-witness sequences, with dummy entries at non-query steps.
+Least-witness sequences exist for every correct history. No fixed choice among virtual
+histories with the same output works for all oracles, which is the error corrected in
+Lemma~\ref{lem:U}. The $\Delta_0$-definability of these checks is not formalized.
+For Theorem~\ref{thm:mintoco}(2) the file \texttt{MinToCo.lean} formalizes the whole
+construction at the level of printed sets. A machine $V_0$ is given by arbitrary finite
+stage sets $P_0(q,s)$, monotone in $s$, and the gates by an arbitrary relation $G(\kappa,s)$.
+The machine $V$ is defined with programs as bit strings and lengths as bit lengths, and
+$K_{\Co}$, the $\Min$ ball and $\tau^V$ are defined from its printed sets. The file proves
+$\tau^V(n)=\ell^*_n-1$ when $G(n-3,\cdot)$ holds infinitely often and $\tau^V(n)=\ell^*_n$
+otherwise, for every $n$ such that $V_0$ has a $\Min$ description of length $\le n-4$.
+Not formalized: computability of the construction relative to $X$, the uniform
+$\Pi_2(X)$ normal form of the gates, the computation of $\ell^*_n$ from $X'$, part~(1), and
+the resulting Turing equivalences.
+Not formalized: arithmetic syntax and the rank classes,
+Lemmas~\ref{lem:S} and~\ref{lem:U}, Post's theorem, the remaining Busy Beaver lemmas, the
+five machine systems and the forbidding constructions of Lemmas~\ref{lem:MC}
+and~\ref{lem:LM}. The machine and arithmetic instances of (M1), (M2), (N) and (L) are
+therefore proved only on paper. In particular the Lean results say nothing about bit lengths
+of programs: where the formalization measures a program by its code number, no input-shift
+statement about bit lengths follows from it directly.
+
+\section{Coding facts used in Lemma~\ref{lem:U}}\label{app:coding}
+
+We collect the bounded-coding facts on which the $\Delta_0$ claims of
+Lemma~\ref{lem:U} rest. None of them follows merely from primitive recursiveness. Each is
+justified by an explicit bounded formula, using that the graph of $x\mapsto2^x$ is
+$\Delta_0$-definable in $\N$ \cite[Ch.~I and V]{HP}.
+
+\begin{lemma}\label{lem:coding}
+The following relations are $\Delta_0$, and in each case the decoded values are bounded by
+the code from which they are decoded.
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item The graph of Cantor pairing; moreover $x,y\le\pair{x,y}\le(x+y+1)^2$.
+\item ``$s$ codes a sequence of length $\ell$ whose $i$-th entry is $y$'', with
+ $\ell,y\le s$, and $\mathrm{Same}(s',s)$, for the following coding. A sequence
+ $(y_i)_{i<\ell}$ with all $y_i<2^r$, $r\ge1$, is coded by
+ $s=\pair{\ell,\pair{r,d}}$ with payload
+ \[
+  d=2^{r\ell}+\sum_{i<\ell}y_i2^{ri}.
+ \]
+ The leading sentinel gives $2^{r\ell}\le d\le s$, so every power $2^{ri}$ with $i\le\ell$
+ is at most $s$, and $y_i=\lfloor d/2^{ri}\rfloor\bmod 2^r$. The empty sequence has the codes
+ $\pair{0,\pair{r,1}}$. Every sequence has codes (for every large enough $r$), and its
+ canonical code is the least one.
+\item ``the $i$-th bit of the string $p$ is $\beta$'', as a relation between $\code p$, $i$
+ and $\beta$, for $i<|p|$. Here $\code p=2^{|p|}+\sum_{i<|p|}p_i2^{|p|-1-i}$, the length
+ $|p|$ is the unique $\ell$ with $2^\ell\le\code p<2^{\ell+1}$, and
+ $p_i=\lfloor\code p/2^{|p|-1-i}\rfloor\bmod2$.
+\item ``$c$ codes a configuration of $U$'', where a configuration is the tuple of state,
+ head position, the two halves of the work tape read as binary numbers, and the contents
+ of the oracle query tape. Also ``$c'$ is the successor of $c$ when the recorded answer
+ bit is $b$''. This relation is expressed by a bounded formula by cases over the finite
+ table of $U$: each case compares components of $c$ and $c'$ by doubling, halving and parity
+ conditions. No numerical bound on $c'$ in terms of $c$ is needed, because $c$ and $c'$ both
+ occur as entries of the history $h$ and are therefore bounded by $h$.
+\item ``the query of $c$ is $q$'' and ``the output of the halting configuration $c$ is
+ $v$'', with $q,v\le c$.
+\end{enumerate}
+Consequently every variable in $\Hist_0$, $\Hist$ and in the frame of $E_k,P_k$ ranges below
+$h$, $w$ or $x_0=\pair{\pair{v,h},w}$, and all these formulas are $\Delta_0$ apart from the
+displayed satisfaction formulas.
+\end{lemma}
+
+\begin{proof}[Sketch]
+(1) is a polynomial identity. For (2) and (3), the displayed decodings use only
+exponentiation, division with remainder and comparison, with all arguments bounded by $s$
+(respectively $\code p$). The graph of $x\mapsto2^x$ is $\Delta_0$, so each decoding is a
+bounded formula. $\mathrm{Same}(s',s)$ compares lengths and all entries below the codes. For (4) and (5), each clause of the transition
+table compares bounded arithmetic expressions in the components of $c$ and $c'$. All the
+details are routine and as in \cite[Ch.~I]{HP}.
+\end{proof}
+
+\section*{Disclosure}
+This draft was prepared with substantial assistance from an AI system. That includes
+drafting the text and the Lean code, and internal reviews of earlier drafts. Those reviews
+are not peer reviews. They suggested Proposition~\ref{prop:padding},
+Proposition~\ref{prop:F}, Proposition~\ref{prop:cosingleton},
+Proposition~\ref{prop:envelopes}, Lemmas~\ref{lem:MC}, \ref{lem:LM} and~\ref{lem:CL}
+(hence Theorem~\ref{thm:matrix}), Theorem~\ref{thm:effective}, Proposition~\ref{prop:exact},
+Remark~\ref{rem:promisecost}, and the corrected form of Lemma~\ref{lem:U}. Propositions~\ref{prop:M2},
+\ref{prop:missingall}, \ref{prop:mintocofamily}, \ref{prop:missingarith}, \ref{prop:totalB},
+\ref{prop:promiseB} and~\ref{prop:average}, Remarks~\ref{rem:missingrecoding}
+and~\ref{rem:nooracle}, Theorems~\ref{thm:BBrandom} and~\ref{thm:BBsplit} and
+Corollary~\ref{cor:lowerset} were first drafted in unpublished AI-assisted research notes on
+open problems. We have read them critically and rewritten them but are not formalized and have not been checked by experts. The human authors
+are responsible for the correctness of all statements and citations. Before submission this
+disclosure will be adapted to the policy of the venue, and the results will be checked
+independently by experts in computability theory.
+
+\begin{thebibliography}{99}
+\bibitem{Aaronson} S.~Aaronson, \emph{The Busy Beaver frontier}, SIGACT News 51(3) (2020), 32--54.
+\bibitem{BFNP} V.~Becher, S.~Figueira, A.~Nies, S.~Picchi, \emph{Program size complexity for possibly infinite computations}, Notre Dame J. Formal Logic 46(1) (2005), 51--64.
+\bibitem{BMSV} L.~Bienvenu, An.~Muchnik, A.~Shen, N.~Vereshchagin, \emph{Limit complexities revisited}, STACS 2008, 73--84; arXiv:0802.2833.
+\bibitem{BdBP} V.~Brattka, M.~de~Brecht, A.~Pauly, \emph{Closed choice and a uniform low basis theorem}, Ann. Pure Appl. Logic 163(8) (2012), 986--1008; arXiv:1002.2800.
+\bibitem{Boolos} G.~Boolos, \emph{A new proof of the G\"odel incompleteness theorem}, Notices Amer. Math. Soc. 36 (1989), 388--390.
+\bibitem{FZG-max} M.~Ferbus-Zanda, S.~Grigorieff, \emph{Kolmogorov complexities $K_{\max}$, $K_{\min}$ on computable partially ordered sets}, Theoret. Comput. Sci. 352 (2006), 159--180; arXiv:0801.0351.
+\bibitem{FZG-coimm} M.~Ferbus-Zanda, S.~Grigorieff, \emph{Refinment of the ``up to a constant'' ordering using contructive co-immunity and alike. Application to the Min/Max hierarchy of Kolmogorov complexities}, arXiv:0801.0350 (2008).
+\bibitem{FZG-rep} M.~Ferbus-Zanda, S.~Grigorieff, \emph{Kolmogorov complexity and set theoretical representations of integers}, Math. Logic Quart. 52(4) (2006), 375--403; arXiv:0801.0353.
+\bibitem{Daley} R.~P.~Daley, \emph{Busy beaver sets and the degrees of unsolvability}, J. Symbolic Logic 46(3) (1981), 460--474.
+\bibitem{DLNT} R.~Downey, Y.~Liu, K.~M.~Ng, D.~Turetsky, \emph{Limit complexities, minimal descriptions, and $n$-randomness}, J. Symbolic Logic (2025); arXiv:2208.02982.
+\bibitem{DH} R.~Downey, D.~Hirschfeldt, \emph{Algorithmic Randomness and Complexity}, Springer, 2010.
+\bibitem{DHMN} R.~Downey, D.~R.~Hirschfeldt, J.~S.~Miller, A.~Nies, \emph{Relativizing Chaitin's halting probability}, J. Math. Logic 5(2) (2005), 167--192.
+\bibitem{HP} P.~H\'ajek, P.~Pudl\'ak, \emph{Metamathematics of First-Order Arithmetic}, Springer, 1993.
+\bibitem{LV} M.~Li, P.~Vit\'anyi, \emph{An Introduction to Kolmogorov Complexity and Its Applications}, 4th ed., Springer, 2019.
+\bibitem{NST} A.~Nies, F.~Stephan, S.~A.~Terwijn, \emph{Randomness, relativization and Turing degrees}, J. Symbolic Logic 70(2) (2005), 515--535.
+\bibitem{Rado} T.~Rad\'o, \emph{On non-computable functions}, Bell System Tech. J. 41 (1962), 877--884.
+\bibitem{Rayo} A.~Rayo, \emph{Big Number Duel} (2007), \url{https://web.mit.edu/arayo/www/bignums.html}.
+\bibitem{Soare} R.~I.~Soare, \emph{Turing Computability}, Springer, 2016.
+\bibitem{Vereshchagin} N.~K.~Vereshchagin, \emph{Kolmogorov complexity conditional to large integers}, Theoret. Comput. Sci. 271 (2002), 59--67.
+\bibitem{Vereshchagin07} N.~K.~Vereshchagin, \emph{Kolmogorov complexity of enumerating finite sets}, Inform. Process. Lett. 103(1) (2007), 34--39.
+\end{thebibliography}
+
+\end{document}
