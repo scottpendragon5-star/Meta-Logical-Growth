@@ -934,16 +934,18 @@ theorem L_le_len {T : Fm → Prop} (p : Proof T) : p.L ≤ p.len := by
   calc p.L = ∑ _j ∈ Finset.range p.L, 1 := by simp
     _ ≤ p.len := Finset.sum_le_sum (fun j _ => size_pos' (p.line j))
 
-theorem embed {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ = ind ψ) (p : Proof T)
-    {ℓ : ℕ} (hℓ : p.len ≤ ℓ) :
+/-- The length bound controls terms and heights. Only modus ponens needs the rank bound. -/
+theorem embed_of_rank {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ = ind ψ) (p : Proof T)
+    {ℓ : ℕ} (hℓ : p.len ≤ ℓ) {r : ℕ}
+    (hr : ∀ i < p.L, ∀ ρ, RkLe (tr (p.line i) ρ) r) :
     ∀ j < p.L, ∀ n, 2 * ℓ + 12 ≤ n → ∀ ρ : ℕ → ℕ, (∀ v, ρ v ≤ n) →
-      Der (ℓ + 1) n (omul3 (j + 1)) {tr (p.line j) ρ} := by
+      Der (r + 1) n (omul3 (j + 1)) {tr (p.line j) ρ} := by
   intro j
   induction j using Nat.strong_induction_on with
   | _ j ih =>
   intro hj n hn ρ hρ
   have hsz : (p.line j).size ≤ ℓ := (line_size p hj).trans hℓ
-  have toLine : ∀ {Γ : Set Fml}, Der (ℓ + 1) n W3 Γ → Der (ℓ + 1) n (omul3 (j + 1)) Γ :=
+  have toLine : ∀ {Γ : Set Fml}, Der (r + 1) n W3 Γ → Der (r + 1) n (omul3 (j + 1)) Γ :=
     fun d => d.mono_height (reach_replicate n (fin 3) j)
   rcases p.valid j hj with hTj | hL | ⟨a, ha, b, hb, hab⟩ | ⟨a, ha, hga⟩
   · apply toLine
@@ -969,7 +971,7 @@ theorem embed {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ
     have da := ih a ha (by omega) n hn ρ hρ
     have db := ih b hb (by omega) n hn ρ hρ
     rw [hab] at db
-    have hsa : (p.line a).size ≤ ℓ := (line_size p (by omega)).trans hℓ
+
     have db' := (Der.inv_or (A₀ := (tr (p.line a) ρ).dual) (A₁ := tr (p.line j) ρ) db).mono_set
       (Γ' := insert (tr (p.line a) ρ).dual {tr (p.line j) ρ}) (by
         intro x hx
@@ -978,7 +980,7 @@ theorem embed {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ
         · exact Or.inl h
         · exact Or.inr h
         · exact absurd h1 h2)
-    exact Der.cut (tr (p.line a) ρ) ℓ ((rk_tr _ ρ).mono hsa) (by omega) (lt_omul3 ha)
+    exact Der.cut (tr (p.line a) ρ) r (hr a (by omega) ρ) (by omega) (lt_omul3 ha)
       (lt_omul3 hb) (da.mono_set (Set.singleton_subset_iff.2 (Set.mem_insert _ _))) db'
   · -- generalization
     rw [hga]
@@ -986,6 +988,13 @@ theorem embed {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ
       (Set.mem_singleton _) (fun _ => lt_omul3 ha)
       (fun i => (ih a ha (by omega) (max n i) (by omega) (scons i ρ) (scons_le hρ)).mono_set
         (Set.singleton_subset_iff.2 (Set.mem_insert _ _)))
+
+theorem embed {T : Fm → Prop} (hT : ∀ φ, T φ → BasicOK φ ∨ ∃ ψ, φ = ind ψ) (p : Proof T)
+    {ℓ : ℕ} (hℓ : p.len ≤ ℓ) :
+    ∀ j < p.L, ∀ n, 2 * ℓ + 12 ≤ n → ∀ ρ : ℕ → ℕ, (∀ v, ρ v ≤ n) →
+      Der (ℓ + 1) n (omul3 (j + 1)) {tr (p.line j) ρ} := by
+  exact embed_of_rank hT p hℓ (r := ℓ) (fun i hi ρ =>
+    (rk_tr _ ρ).mono ((line_size p hi).trans hℓ))
 
 /-! ### Proposition 6.3 -/
 

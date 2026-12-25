@@ -25,7 +25,7 @@ checked in the original and which only through secondary literature.
 |:--|:--|:--:|
 | [`paper1/paper1.pdf`](paper1/paper1.pdf) | Paper I: *Growth Envelopes and Optimal Translation Costs for Positive, Negative and Limit Descriptions of Integers* | 40 |
 | [`paper2/paper2.pdf`](paper2/paper2.pdf) | Paper II: *Definability Envelopes, Projective Complexity, and Forcing Absoluteness* | 19 |
-| [`paper3/paper3.pdf`](paper3/paper3.pdf) | Paper III: *Proof-Budget Growth Envelopes and Value-Preserving Translation under Reflection* | 26 |
+| [`paper3/paper3.pdf`](paper3/paper3.pdf) | Paper III: *Proof-Budget Growth Envelopes and Value-Preserving Translation under Reflection* | 27 |
 | [`paper4/paper4.pdf`](paper4/paper4.pdf) | Paper IV: *Meta-Operations on Oracles and the Observables That See Them* | 20 |
 
 **Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
@@ -93,7 +93,10 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/MinToCo.lean` | Paper I, Theorem 3.14(2): machine dependence of $\tau_{\mathrm{Min}\to\mathrm{Co}}$, at the level of output sets. Computability and degree computations are not formalized. |
 | `MetaGrowth/Hardy.lean` | Paper III, Lemma B.1(a)–(h): fundamental sequences on Cantor normal forms, the relations $\preceq_n$ and $\lhd_n$, Hardy functions $\mathsf H_\alpha$ and $F_\alpha=\mathsf H_{\omega^\alpha}$. |
 | `MetaGrowth/OmegaCalc.lean` | Paper III, Lemmas B.2, B.3 and B.5–B.7: controlled infinitary derivations with the rules (Ax), (∧), (∨), (∀), (∃), (Cut) and (Grow); inversion, reduction, cut elimination, bounding, and the ordinal comparison used for Proposition 6.3. |
-| `MetaGrowth/PAEmbed.lean` | Paper III, Lemma B.4 and Proposition 6.3 for a concrete Hilbert calculus for PA: a proof of length $\le\ell$ of $\exists x\,\delta$ has a witness $\le F_{\varepsilon_0}(2\ell+12)$ (`PA_upper`). |
+| `MetaGrowth/PAEmbed.lean` | Embedding with separate bounds for proof size and cut rank (`embed_of_rank`), and the witness bound of Paper III, Proposition 6.3 (`PA_upper`). |
+| `MetaGrowth/Trimming.lean` | Paper III, Appendix C. Trimming, substitution and rank estimates on the syntax used in `PAEmbed.lean`. |
+| `MetaGrowth/Quadratic.lean` | Paper III, Theorem 6.5, lower bound. `quadratic_lower` combines proof trimming, embedding, cut elimination and ordinal comparison to bound a witness. |
+| `MetaGrowth/Polar.lean` | Paper III, Lemma A.2. Semantic checks of the two polarity identities and the selector block. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -108,16 +111,22 @@ lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
 | File | Contents |
 |:--|:--|
 | `paper2/Q10Kernels.lean` | The finite combinatorial steps of Paper II, Sections 8–11 (Remark 11.4): the König step, the slot lemma for an abstract machine, and the record values. |
-| `paper3/Q83Syntax.lean` | The syntactic part of Paper III, Appendix C: the truncation map commutes with substitution, preserves the axioms and rules, and its rank satisfies rank² ≤ 32 × number of nodes. |
+| `paper3/Q83Syntax.lean` | Independent check of the syntactic lemmas for the first four layers of each line. The integrated proof in `Quadratic.lean` also preserves the fixed basic axioms. |
 
 ### Scope of the formalization
 
-Only the parts listed above are machine-checked. The following are proved on paper only:
+In Paper III, `quadratic_lower` applies to a proof of a bounded existential sentence
+in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
+and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
+deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
+the least witness. To build just these modules, run `lake build MetaGrowth.Quadratic MetaGrowth.Polar` in `lean/`.
+
+The following arguments are on paper only:
 
 - The construction of the machine systems and the forbidding arguments of Paper I.
 - The arithmetization, and the relativized Busy Beaver lemmas.
 - The set theory of Paper II.
-- In Paper III: the transfer to other proof systems, the embedding with two parameters, and the quadratic construction.
+- In Paper III, the transfer to symbol counts and other proof systems, the correspondence of ordinal codes, and the quadratic upper construction.
 - Paper IV.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in

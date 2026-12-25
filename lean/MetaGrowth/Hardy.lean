@@ -1,4 +1,8 @@
-import Mathlib
+import Mathlib.SetTheory.Ordinal.Exponential
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Tauto
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Fundamental sequences and Hardy functions (Paper III, Lemma B.1)

@@ -37,7 +37,7 @@
 \newcommand{\dual}[1]{{\sim}#1}
 
 \title[Proof-budget envelopes and translation]{Proof-Budget Growth Envelopes and\\ Value-Preserving Translation under Reflection}
-\date{Working draft, revised 13 December 2026}
+\date{Working draft, revised 25 December 2026}
 
 \begin{document}
 
@@ -588,7 +588,7 @@ So $\operatorname{bud}(n)$ is the least cost of a description of \emph{some} num
 
 \begin{theorem}[Quadratic budgets]\label{thm:quad}
 For the system just fixed there are a real $a>0$ and an integer $A\ge1$ such that
-$an^2\le\operatorname{bud}(n)\le An^2$ for all sufficiently large $n$. In particular
+$an^2<\operatorname{bud}(n)\le An^2$ for all sufficiently large $n$. In particular
 $G(\lfloor an^2\rfloor)\le F_{\varepsilon_0}(n)$ and $F_{\varepsilon_0}(n)<G(An^2)$ for all large
 $n$.
 \end{theorem}
@@ -1003,22 +1003,40 @@ $\tau_{\SP{T'}\to\SP T}\approx_{\Lin}\GP{T'}$?
 \subsection*{Templates}
 For predicate symbols $P$ not in $\mathcal L_A$, let $\mathrm{PA}(P)$ be $\mathrm{PA}$ in the
 language $\mathcal L_A\cup\{P\}$, with induction for all formulas of that language. A
-\emph{template} is a fixed $\mathrm{PA}(P)$-proof. Let $\chi(\bar v)$ be a formula of
-$\mathcal L_A$ with free variables among $\bar v$, and let $\pi$ be a template in which every
-argument $\bar t$ of an atom $P(\bar t)$ consists of variables that are not bound in $\chi$.
-Replacing each such atom by $\chi(\bar t)$ gives a $\mathrm{PA}$-proof $\pi[\chi/P]$:
-logical axioms and rules are preserved, and induction axioms of $\mathrm{PA}(P)$ become
-induction axioms of $\mathrm{PA}$. Its length is at most $c_\pi(|\chi|+1)$, because each
-occurrence of $P$ becomes a copy of $\chi$ with variables renamed. This is the form of (H1)
-that we use. All templates below use variables that do not occur in the formulas
-substituted into them.
+\emph{template} is a fixed $\mathrm{PA}(P)$-proof. Replace each $P(\bar t)$ by
+$\chi(\bar t)$, where the only free variables of $\chi$ are among its argument variables.
+We allow fixed terms as arguments, including $0$ and $1$. Use capture-free substitution
+inside $\chi$, leaving the variables of $\bar t$ bound by the surrounding context as before.
+This interpretation commutes with term substitution by induction on formulas.
+At $P(\bar t)$ use composition of substitutions, and under a binder lift both
+substitutions. Thus the quantifier,
+equality and induction schemata are preserved, as are the propositional schemata and both
+rules. No additional free variables enter the side conditions.
+
+For the linear estimate, assume the free argument occurrences in $\chi$ are bounded in
+number and in binder depth, uniformly over the family being substituted. Then the resulting
+proof has length at most $c_\pi(|\chi|+1)$. Indeed the template contains a fixed number
+of predicate occurrences. In each copy only the free argument positions change, and
+the fixed terms inserted there have bounded size even after lifting de~Bruijn indices.
+For named variables one can reserve a fixed pool of names for auxiliary binders. Only
+binders on the paths to the free positions can capture an argument. This also works
+for a fixed number of predicate letters. When a long closed term is needed, first prove
+the template with a variable, then instantiate its universal closure.
 
 \subsection*{Ordinal notations}
-We code Cantor normal forms below $\varepsilon_0$ by iterated Cantor pairing, as in
-Sommer~\cite{Sommer}, with the fundamental sequences and the hierarchy $F_\alpha$ of
-Section~\ref{sec:ordinal}. Let $\mathrm{OT}(\alpha)$ say that $\alpha$ is a notation. The
-relations $<$, $\gamma=\beta+\eta$, $\gamma=\beta+\omega^\alpha\cdot m$ and $\eta=\omega^\alpha$
-are expressed by fixed formulas, and the graph of $\alpha\mapsto\omega^\alpha$ is $\Delta_0$.
+Use the fundamental sequences and hierarchy of Section~\ref{sec:ordinal}
+(cf.\ \cite{Sommer,Freund}). We specify our own coding. Put
+$\pair{x,y}=(x+y)^2+x$. Code the empty list by $0$ and a nonempty list by
+$1+\pair{\text{head},\text{tail}}$, listing the exponents in nonincreasing order
+with repetitions. Thus $1$ codes the ordinal $1$ and $W(a,b)$, the operation of
+forming a singleton list, is the bounded equation $b=1+\pair{a,0}$. On ordinal
+notations this represents $b=\omega^a$. Write $\mathrm{OT}$ for the predicate
+of being a valid notation below $\varepsilon_0$. The order, addition and fundamental
+sequence operations have fixed arithmetical definitions. A finite computation of
+$F_\alpha(x)$ consists of a successor computation at index zero, a chain of $x+1$
+computations at the preceding index for a successor, or a computation at the
+fundamental sequence entry for a limit. Include the computation history for the
+primitive recursive checks of its tree in the certificate $u$.
 Let $\exists u\,\theta_0(\alpha,x,y,u)$, with $\theta_0\in\Delta_0$, define the graph of
 $(\alpha,x)\mapsto F_\alpha(x)$. All ordinal quantifiers below range over $\mathrm{OT}$. Put
 \begin{align*}
@@ -1027,12 +1045,15 @@ $(\alpha,x)\mapsto F_\alpha(x)$. All ordinal quantifiers below range over $\math
  \forall\gamma<\beta+\omega^\alpha\,P(\gamma)\bigr),\\
  \psi_0(\alpha)&:=\forall x\,\exists y\,\exists u\,\theta_0(\alpha,x,y,u).
 \end{align*}
-Let $\mathrm{Seq}(m,s)$ be the $\Delta_0$ formula saying that $s$ codes a sequence of length
-$m+1$ with $(s)_0=1$ and $(s)_{i+1}=\omega^{(s)_i}$ for $i<m$. In $\N$ the sequence $s$ is
-unique and $(s)_m=\omega_m$.
+Let $\mathrm{Seq}(m,s)$ say that $s$ codes $m+1$ entries, starting at $1$
+and satisfying $W((s)_i,(s)_{i+1})$ for $i<m$. Take $s=\pair{b,c}$ and read entry $i$ as the
+remainder of $b$ modulo $1+(i+1)c$. The graph $\mathrm{Ent}(s,i,a)$ uses only
+bounded quantifiers since the components, quotient and remainder are at most $s$.
+Require existence of the components and entries. Thus $\mathrm{Seq}$ is bounded,
+and although the code need not be unique, the entries are unique and $(s)_m=\omega_m$.
 
-The following facts have fixed proofs in $\ISig$, where we rely on~\cite{Sommer,Freund} for
-the standard verifications:
+We use the following arithmetical facts (cf.\ \cite{Sommer,Freund} for related
+formalizations in $\ISig$). Fixed $\mathrm{PA}$ proofs suffice here.
 \begin{enumerate}[label=\textup{(O\arabic*)}]
 \item the elementary properties of notations used in Gentzen's argument. These are: $<$ is a
  linear order on $\mathrm{OT}$ with least element $0$; every notation is $0$, a successor
@@ -1043,8 +1064,21 @@ the standard verifications:
 \item $\mathrm{Prog}(\psi_0)$;
 \item $\forall m\,\exists s\,\mathrm{Seq}(m,s)$.
 \end{enumerate}
-For (O2), the successor step iterates $F_\beta$ by $\Sigma_1$-induction, and the limit step
-uses $\{\lambda\}(x)<\lambda$.
+For (O1), comparison is lexicographic and addition drops the tail with exponents
+smaller than the leading exponent of the right summand before concatenation.
+These algorithms are primitive recursive since subcodes decrease. The order
+laws follow by induction on the finite trees. For $\beta\le\gamma<\beta+\omega^\alpha$,
+remove the common initial terms of $\beta,\gamma$ to obtain a tail $\xi$ with
+$\gamma=\beta+\xi$ and $\xi<\omega^\alpha$. If $\alpha=\eta+1$, take $m$ one
+larger than the number of initial terms $\omega^\eta$ of $\xi$. At a limit take
+$\alpha'$ one larger than the leading exponent of $\xi$, or $0$ if $\xi=0$.
+For $\gamma<\beta$ the bounds are immediate.
+For (O2), assume totality at smaller indices. In the successor case accumulate
+the finite chain of computations by induction on its length. For a limit use
+$\{\lambda\}(x)<\lambda$, proved by induction on the notation tree.
+For (O3), iterate singleton formation by primitive recursion and apply the
+usual G\"odel $\beta$-function coding lemma for finite sequences.
+None of these arguments requires transfinite induction over all notations.
 
 \begin{lemma}[Gentzen's templates]\label{lem:gentzen}
 For a unary predicate symbol $P$, $\mathrm{PA}(P)$ proves:
@@ -1128,6 +1162,9 @@ respectively, and $\Phi(1,\alpha)$ is equivalent to the form of $\neg P_0^+(\alp
 quantifier on $x^{1-i}$ becomes vacuous; the domain is nonempty, so it can be dropped.
 These equivalences are valid in pure logic with equality, using $0\ne1$. The ordinal
 quantifiers are relativized to $\mathrm{OT}$, and $0\in\mathrm{OT}$ serves as a dummy witness.
+The file \texttt{MetaGrowth/Polar.lean} checks the two matrix equivalences and the
+single selector block semantically. Pulling the selector equalities back to their
+respective blocks uses nonemptiness of the quantified domains.
 \end{proof}
 
 \begin{lemma}[Compact iterated jumps]\label{lem:compact}
@@ -1149,8 +1186,12 @@ $P(j,\delta)$ is replaced by $H_k$ with its free variables $i,\alpha$ renamed to
 variables $j,\delta$ of $\Phi_{X_k}$. The renaming is capture-free. The free occurrences of
 $i,\alpha$ in $H_k$ lie in the matrix of $\Phi_{X_{k-1}}$, outside the scope of the binders
 of $H_{k-1}$. Since $\Phi_{X_{k-1}}$ uses the other pool of variables, none of its binders is
-$j$ or $\delta$ of $\Phi_{X_k}$. As $P$ occurs once in $\Phi$,
-$|H_{k+1}|=|H_k|+|\Phi|+O(1)$.
+$j$ or $\delta$ of $\Phi_{X_k}$. A repeated name deeper in $H_{k-1}$ cannot
+capture an argument at these positions. Choose the bound names of $H_0$ outside
+both pools. All free argument positions are in the outer fixed layer, so their
+number and binder depth are uniformly bounded. The abbreviations $\land,\lor,\exists$
+can each be expanded using each operand once. Hence the single occurrence of $P$
+gives $|H_{k+1}|\le |H_k|+O(1)$, also with binary de~Bruijn indices.
 
 $\mathrm{Hyp}(H_0)$ and $H_0(0,\alpha)\leftrightarrow\psi_0(\alpha)$ have fixed proofs. If
 $\mathrm{Hyp}(H_k)$ has been proved, then the instance $\pi_{\Phi_{X_k}}[H_k/P]$ of the
@@ -1188,7 +1229,7 @@ following parts, of the stated lengths.
 \end{enumerate}
 The formula $\delta_n$ is $\Delta_0$ with only $z$ free and has length $O(\log n)$. The
 proof has length polynomial in $n$, and $O(n^2\log n)$ if the template instances are linear
-as above. In $\N$, every witness $z$ of $\delta_n$ contains the unique sequence $s$, so
+as above. In $\N$, every witness $z$ of $\delta_n$ gives the same sequence of entries, so
 $\eta=\omega_{n+1}$ and $y=F_{\omega_{n+1}}(n)$. Since
 $\{\varepsilon_0\}(n)=\omega_{n+1}$, we have $y=F_{\varepsilon_0}(n)$, and $z\ge y$. So the
 description $(\delta_n,\pi)$ has cost at most $p(n)$ and value at least $F_{\varepsilon_0}(n)$,
@@ -1365,6 +1406,13 @@ applies. If $i>n$ it is $\max(n,i)$, and (a) gives height $\alpha$.
 (d) If $A$ is $\Delta_0$, use (Ax). If $A=\forall xB$, then by the induction hypothesis and
 $(\exists)$ with witness $i$, $\max(n,i)\vdash^{2\mathrm{rk}(B)+1}_0\Gamma,A,\dual A,B(\bar i)$
 for every $i$, and $(\forall)$ gives height $2\mathrm{rk}(B)+2$. Conjunctions are similar.
+
+For use in the embedding, the displayed propositional rules are also admissible
+when their principal formula is bounded. If it is true, use (Ax). If a bounded
+conjunction is false, choose a false conjunct. If a bounded disjunction is false,
+the chosen disjunct is false. In either case delete the false principal formula
+and the false auxiliary formula from that premise by (b), then weaken by (a).
+This convention does not change the primitive rules.
 \end{proof}
 
 \begin{lemma}[Raising the control]\label{lem:raise}
@@ -1418,7 +1466,14 @@ $\exists x(B\land\dual A)\lor\dual B\lor\forall xA$, the premise for $i$ of $(\f
 the identities for $B$ and $A(\bar i)$ by $(\land)$ and $(\exists)$ with witness
 $i\le\max(n,i)$. For an equality axiom $s=t\to(A(s)\to A(t))$, either $\neg s=t$ is a true
 $\Delta_0$ sentence, or $A(s)$ and $A(t)$ are value-equivalent. An instance that is itself
-$\Delta_0$ is true and is an axiom.
+$\Delta_0$ is true and is an axiom. For a primitive bounded universal with
+unbounded matrix, expand it to its guarded universal. For a bounded matrix,
+let $B=\forall x<t\,A(x)$ be the bounded atom and $U=\forall x(x<t\to A(x))$
+its expansion. If $B$ is true, derive $U$ by $(\forall)$ from true bounded
+instances. If $B$ is false, derive $\dual U$ using a counterexample below the
+value of $t$, raising the control and then returning to $n$ as in the next
+paragraph. Together with the true literal among $B,\dual B$ this proves both
+defining implications at height $\preceq_n\omega^3$.
 
 \emph{The first quantifier schema.} The normal form is $\exists x\dual A\lor A(t)$. Let $v$ be
 the value of $t$ and $n'=\max(n,v)\le\mathsf H_\kappa(n)$. The identity for $A(\bar v)$, value
@@ -1438,7 +1493,8 @@ $\dual\varphi(\bar0)\lor\exists x(\varphi(x)\land\dual\varphi(x+1))\lor\forall x
 with the parameters already replaced by numerals, let $\rho=\mathrm{rk}(\varphi)\le\ell$ and
 $\Gamma_0=\{\dual\varphi(\bar0),\exists x(\varphi(x)\land\dual\varphi(x+1))\}$. We show
 $m\vdash^{\omega\cdot i+2\rho}_0\Gamma_0,\varphi(\bar i)$ for $m\ge\max(n,i)$, by induction on
-$i$. For $i=0$ this is an identity. For the step, $(\land)$ applied to the derivation for $i$
+$i$. For $i=0$ this is an identity. In the step, use the admissible bounded
+conjunction rule above if $\varphi$ is bounded. In either case $(\land)$ applied to the derivation for $i$
 and to the identity for $\varphi(\overline{i+1})$ gives
 $\Gamma_0,\varphi(\overline{i+1}),\varphi(\bar i)\land\dual\varphi(\overline{i+1})$ at height
 $\omega\cdot i+2\rho+1$; here $2\rho\lhd_m\omega\cdot i+2\rho+1$ by Lemma~\ref{lem:ord}(c),
@@ -1637,8 +1693,9 @@ occurs in this sum, and $s$ distinct positive integers have sum at least $s(s+1)
 \end{proof}
 
 A repeated major premise is charged at the place where it is written. Charging its length to
-every later use would invalidate the estimate. Equivalently, one may mark the first four logical
-layers of every line, which contain every pattern; this is the version checked in Lean below.
+every later use would invalidate the estimate. Alternatively mark the first four logical
+layers of every line and add depths $1,\ldots,6$ once to cover the fixed basic axioms.
+These extra depths add $21$ to the sum. This is the version used in the integrated Lean proof.
 
 \subsection*{Trimming}
 Define $\mathcal E$ on formulas. Atoms are unchanged. At a logical node $A$ whose depth lies in
@@ -1788,25 +1845,32 @@ Theorem~\ref{thm:quad}.\hfill$\square$
 
 \medskip
 \paragraph{Scope.} The upper bound uses the linear templates and the ordinal facts (O1)--(O3) of
-Appendix~\ref{app:lower}, which we have not rederived. The lower bound uses only
+Appendix~\ref{app:lower}. The lower bound uses only
 Appendix~\ref{app:upper}. It does not depend on any conjecture about partial truth definitions,
 and it applies to every proof of a bounded existential sentence in the fixed calculus.
 
 \medskip
-\paragraph{Formal verification.} The file \texttt{paper3/Q83Syntax.lean} checks the syntactic
-part of the lower bound in Lean~4 (version 4.35.0, with the standard library \texttt{Std} only). It reproduces the
-de~Bruijn syntax and the logical schemata of \texttt{MetaGrowth/PAEmbed.lean} without importing
-it. It proves Lemma~\ref{lem:trim}(a),(b), the preservation of the nine logical schemata, of
-induction axioms, of modus ponens, of generalization and of the final existential, all for the
-marking of the first four logical layers of each line. For this marking it proves that the
-squared rank of every transformed formula is at most $32$ times the total node count, with the
-rank function that counts two for a bounded universal with unbounded matrix and zero for a
-boxed formula. This rank function agrees with the translation into the infinitary calculus in
-\texttt{PAEmbed.lean}. The basic axioms are handled by adding their finitely many subformulas to
-the marked list, which adds a constant to $L$. The axiom audit reports \texttt{propext} and
-\texttt{Quot.sound}, and \texttt{Classical.choice} for the two rank bounds; there is no
-\texttt{sorry}. Proposition~\ref{prop:twopar}, Lemma~\ref{lem:absorb} and the upper bound are
-mathematical arguments here. They are not an end-to-end Lean theorem.
+\paragraph{Formal verification.}
+The standalone file \texttt{paper3/Q83Syntax.lean} checks the syntactic argument for
+the first four layers. The integrated proof in \texttt{MetaGrowth/Trimming.lean}
+and \texttt{MetaGrowth/Quadratic.lean} uses the syntax and proof type of
+\texttt{MetaGrowth/PAEmbed.lean} directly. It checks the fixed basic axioms,
+the transformed proof and its size, the two-parameter embedding
+(\texttt{embed\_of\_rank}), cut elimination, bounding and the comparison
+of Lemma~\ref{lem:absorb}.
+
+More precisely, for $n\ge32$ and a proof with $L$ nodes and $128L\le n^2$,
+\texttt{quadratic\_lower} gives a witness strictly below $F_{\varepsilon_0}(n)$.
+The sum of the marked depths with repetitions is at most $4L+21$, so the
+square of each translated rank is at most $32L+168<n^2$. Take $r=n-1$,
+$x=8L+12$ and use the number of proof lines as the multiplier of $\omega^3$.
+Here $x\le n^2+12<2^{n+1}$. Since the total symbol cost dominates $L$,
+the least witness is also below the threshold and
+$\operatorname{bud}(n)>n^2/128$ for $n\ge32$.
+This last transfer to symbol counts, the identification of ordinal codes with
+the formal Cantor expressions, and the quadratic upper construction are outside
+the Lean theorem. The axiom audit for the witness bound reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.
 
 \section*{Disclosure}
 This draft was prepared with substantial assistance from an AI system, including drafting
@@ -1819,7 +1883,8 @@ and \cite{EM} were checked against the published abstracts or the arXiv text; th
 \cite{FW} cited by Freund and the explicit
 parameters in \cite{BW} were not checked. Propositions~\ref{prop:lower} and~\ref{prop:upper}, and the
 appendices, were drafted with AI assistance. Appendix~\ref{app:lower}
-relies on the standard properties (O1)--(O3) of ordinal notations. We have not rederived (O1)--(O3). Appendix~\ref{app:upper}
+uses (O1)--(O3) for ordinal notations. We outline their proofs, without a formal
+arithmetization in Lean. Appendix~\ref{app:upper}
 avoids Freund's uniform reflection theorem \cite{Freund15}, whose formal proof we have not
 checked, by a direct cut-elimination
 argument in which all ordinal facts used are proved (Lemma~\ref{lem:ord}); the items of
@@ -1835,10 +1900,11 @@ sequences were compared with \cite[Section~2]{Freund}.
 
 Theorem~\ref{thm:quad}, Corollary~\ref{cor:quad}, Section~\ref{sec:inter} and
 Appendix~\ref{app:quad} are based on two unpublished AI-assisted research notes, whose
-arguments we checked step by step and rewrote. The syntactic part of
-Appendix~\ref{app:quad} is checked in Lean (\texttt{paper3/Q83Syntax.lean}, also AI-assisted). The
-embedding with two parameters, the ordinal comparison, the quadratic construction and
-Section~\ref{sec:inter} are not formalized and have not been checked by an expert.
+arguments we checked step by step and rewrote. The subsequent revisions of the
+template argument and ordinal coding, the checks of the polarity identities, and
+the integrated Lean proof of the lower witness bound were AI-assisted. The
+quadratic upper construction and Section~\ref{sec:inter} are not formalized.
+The results have not been independently reviewed by an expert.
 Section~\ref{sec:related} was written with AI assistance. The statements quoted from \cite{Pudlak} were checked in Sections~4--7 of that
 survey. For \cite{Buss94,CI05,Fischer14,FP20,Royer89} only the published abstracts were
 checked. \cite{Krajicek89}, \cite{Pudlak86} and \cite{Pudlak87} were checked in the

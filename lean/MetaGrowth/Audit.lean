@@ -63,3 +63,9 @@ import MetaGrowth
 #print axioms MetaGrowth.Hardy.PA.embed
 #print axioms MetaGrowth.Hardy.PA.upper_bound
 #print axioms MetaGrowth.Hardy.PA.PA_upper
+#print axioms MetaGrowth.Hardy.PA.embed_of_rank
+#print axioms MetaGrowth.Hardy.PA.Quadratic.absorb
+#print axioms MetaGrowth.Hardy.PA.Quadratic.quadratic_lower
+#print axioms MetaGrowth.Polar.selector
+#print axioms MetaGrowth.Polar.pos
+#print axioms MetaGrowth.Polar.neg

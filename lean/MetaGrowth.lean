@@ -8,3 +8,5 @@ import MetaGrowth.MinToCo
 import MetaGrowth.Hardy
 import MetaGrowth.OmegaCalc
 import MetaGrowth.PAEmbed
+import MetaGrowth.Quadratic
+import MetaGrowth.Polar
