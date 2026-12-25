@@ -1,7 +1,7 @@
 import MetaGrowth.UpperPack
 
 /-!
-# Bounds on the formulas in the four open templates
+# Bounds on the formulas in the four templates
 
 The fixed-formula estimate in HilbertLinear doubles the constant under
 a binder. The renamings used here must instead work uniformly on arbitrary

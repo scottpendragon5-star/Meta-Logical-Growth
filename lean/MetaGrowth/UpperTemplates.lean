@@ -84,8 +84,9 @@ def price (p : Pred2) := wt p.val + 1
 def pairPrice (x : Pred2 × ℕ) := price x.1 + x.2
 def origin (l : Language) : Pred2 := ⟨start (syntaxData l),start_slots _⟩
 
-/-- These are obligations, not new rules of PA. In particular a semantic
-truth about the jump cannot serve as a script. -/
+/-- Interface for proof assembly. UpperCover constructs all four fields
+from two arithmetic proof hypotheses. A semantic truth alone cannot
+serve as a script. -/
 structure Templates (l : Language) : Prop where
   initial : Script (fun _ : Unit => 1) (fun _ _ => False)
     (fun _ => state l (origin l))

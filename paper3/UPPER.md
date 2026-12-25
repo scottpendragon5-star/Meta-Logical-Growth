@@ -1,9 +1,10 @@
 # Paper III, Theorem 6.5 — tree proof upper bound
 
-**Status.** The matching upper bound remains conditional on four PA proof
-templates. The statement `Upper.explicit_family` is unconditional. All
-names below are relative to `MetaGrowth.Hardy.PA`. The theorem statements
-are in [QuadraticUpper.lean](../lean/MetaGrowth/QuadraticUpper.lean).
+**Status.** The matching upper bound is conditional on two fixed proofs
+in PA. The statement `Upper.explicit_family` is unconditional. All names
+below are relative to `MetaGrowth.Hardy.PA`. The statement for four
+templates is in [QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean).
+The reduction to two proofs is in [UpperCover](../lean/MetaGrowth/UpperCover.lean).
 
 ## What has been proved
 
@@ -80,28 +81,95 @@ bounds the endpoint formulas uniformly even for arbitrary two-slot
 predicates. `Upper.excursion` performs ascent and descent together,
 keeping the earlier progressiveness lines available to the descent.
 
-The open target is to construct three arithmetic guards for the notation
-domain, the lower comparison and the comparison with $b+\omega^a$,
-and provide a term of the following type for those guards.
+## From four scripts to two PA proofs
+
+[UpperTemplates](../lean/MetaGrowth/UpperTemplates.lean) specifies the four
+fields of `Upper.Templates`. The theorem `Upper.four_scripts` in
+[UpperCover](../lean/MetaGrowth/UpperCover.lean) constructs them from two
+ordinary PA proofs. Neither proof has a growth bound as a hypothesis.
+
+| Field | Checked derivation | Remaining input |
+|---|---|---|
+| `peak` | [UpperPeak](../lean/MetaGrowth/UpperPeak.lean) uses progressiveness at ordinal zero and one, then equality substitution at $0+0$. | None for the guarded system |
+| `fall` | [UpperJumpOut](../lean/MetaGrowth/UpperJumpOut.lean) and [UpperFall](../lean/MetaGrowth/UpperFall.lean) instantiate a jump at base ordinal zero and transfer the result from code $2i$ to code $2(i+1)$. | None for the guarded system |
+| `initial` | [UpperInitial](../lean/MetaGrowth/UpperInitial.lean) derives both polarities and transports unpolarized progressiveness. | A PA proof of `baseProgress` |
+| `rise` | [UpperRise](../lean/MetaGrowth/UpperRise.lean) and [UpperSegments](../lean/MetaGrowth/UpperSegments.lean) derive the compact step from an ordinary jump and prove the latter by induction on a stage number. | A PA proof of `Segments.coverage` |
+
+The local deduction rules in [HilbertDeduction](../lean/MetaGrowth/HilbertDeduction.lean)
+discharge assumptions with A1 and A2. Generalization shifts the local context
+and uses A5. [UpperSelectors](../lean/MetaGrowth/UpperSelectors.lean),
+[HilbertEquiv](../lean/MetaGrowth/HilbertEquiv.lean) and
+[UpperPrefix](../lean/MetaGrowth/UpperPrefix.lean) eliminate the five
+dummy variables inside PA. [UpperMatrix](../lean/MetaGrowth/UpperMatrix.lean),
+[UpperChoice](../lean/MetaGrowth/UpperChoice.lean) and
+[UpperPolarity](../lean/MetaGrowth/UpperPolarity.lean) derive the two matrix
+equivalences and the next polarity law. The lemma `Rise.polarity_script`
+uses only the old polarity law as a reference.
+
+There is also an alternative route through a single derivation in PA with
+one additional predicate letter. [UpperSchema](../lean/MetaGrowth/UpperSchema.lean)
+checks substitution and a uniform cost bound, including arbitrary terms
+under binders. [UpperReduction](../lean/MetaGrowth/UpperReduction.lean)
+compiles that derivation to a script. The coverage route supplies the
+induction directly, so it needs no such derivation as an input.
+
+### Guard conventions
+
+The formula family for the current reduction is `Upper.system d t r`.
+The raw guards $d,t,r$ must eventually implement the notation domain,
+the lower comparison and the comparison with $b+\omega^a$. The wrapper
+makes three properties available by definition.
+
+- The domain includes code 1 and every even number.
+- Code 1 has no predecessors. The predecessor test at code 0 is equality
+  with code 1. Other lower comparisons use $t$.
+- The upper comparison includes the case $b=1$, $a=2i$, and the tested
+  notation below code $2(i+1)$. All other cases rely on $r$.
+
+These conventions explain why `peak` and `fall` require no arithmetic
+hypotheses. They do not establish progressiveness or coverage for
+arbitrary raw guards. In particular, the history checker accepts
+noncanonical codes. A domain of canonical notations would avoid treating
+two different codes of one ordinal as equal in the base case below.
+
+### The two open arithmetic obligations
+
+Choose the same $d,t,r$ for both proofs and a formula $C(z,i,s)$ for
+membership in a stage of a sequence of initial segments. Write $D,L,R$
+for the wrapped guards. The target hypotheses of `Upper.minimum_of_cover`
+are exactly
 
 ```lean
-Upper.Templates (History.language domain left right)
+PAProves (baseProgress (system d t r))
+PAProves (Segments.coverage (system d t r) w)
 ```
 
-[UpperTemplates](../lean/MetaGrowth/UpperTemplates.lean) specifies all
-four fields. Each requires a fixed tree of allowed Hilbert steps with
-uniform bounds on inserted lines, including the intermediate formulas.
+Here $w$ is the syntax of $C$. The predicate `PAProves` requires an actual
+nonempty `Proof PAax` ending with the indicated formula.
 
-| Field | Required derivation |
-|---|---|
-| `initial` | Prove the polarity invariant and progressiveness of the base totality formula for the concrete checker. This includes PA-internal coding and closure of histories. |
-| `rise` | From those invariants for an arbitrary two-slot predicate, derive them for one compact jump. This includes the internal selector equivalences and Gentzen's progressiveness argument. |
-| `peak` | Derive the positive predicate at the code of ordinal one from the state at the highest level. |
-| `fall` | From the current state and the next jump at code $2i$, derive the current predicate at code $2(i+1)$. |
+1. **Base progressiveness.** Let $A(a)$ assert that for every input the
+   concrete history checker has an output and a history beneath a common
+   bound. Derive $D(a)\to((\forall z\,(L(z,a)\to A(z)))\to A(a))$
+   universally in PA. This requires internal arithmetic for constructing
+   and extending certificates. The external existence proof above does
+   not discharge this obligation.
+2. **Coverage.** For $D(a)$ and $R(y,b,a)$, show that $L(y,b)$, or
+   $D(b)$ and $b=y$, or $y$ occurs in a stage of a suitable sequence.
+   A suitable sequence starts inside $L(-,b)$. Each member $z$ of stage
+   $i+1$ either belongs to stage $i$ or satisfies $R(z,c,e)$ for some
+   $L(e,a)$ with $L(-,c)$ included in stage $i$. The Lean formula uses
+   the classical contrapositive with free parameters $y,b,a$ at indices
+   0, 1, 2. `Segments.coverage_independent` verifies independence of the
+   predicate argument.
+
+The induction formula in `Segments.induction_line` asserts that every
+member of stage $i$ satisfies the previous predicate. With the two
+arithmetic inputs, `Upper.upper_of_cover` yields the quadratic upper
+bound and `Upper.minimum_of_cover` yields the two-sided estimate.
 
 The three unused guards in `History.concrete` are placeholders solely for
 projecting the output matrix. They are absent from that matrix. No claim
-is made that those placeholders satisfy the template requirements.
+is made that those placeholders satisfy the arithmetic obligations.
 
 ## Reproduction
 
@@ -109,10 +177,10 @@ From `lean/` with the pinned toolchain and Mathlib dependencies available,
 run the following commands.
 
 ```sh
-lake build MetaGrowth.QuadraticUpper
+lake build MetaGrowth.UpperCover
 lake build MetaGrowth
 lake env lean MetaGrowth/Audit.lean
 ```
 
 The axiom audit checks dependencies. Explicit hypotheses such as
-`Templates` remain visible in theorem types even with a clean audit.
+`PAProves` remain visible in theorem types even with a clean audit.

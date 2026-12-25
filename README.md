@@ -102,7 +102,8 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/PAEmbed.lean` | Embedding with separate bounds for proof size and cut rank (`embed_of_rank`), and the witness bound of Paper III, Proposition 6.3 (`PA_upper`). |
 | `MetaGrowth/Trimming.lean` | Paper III, Appendix C. Trimming, substitution and rank estimates on the syntax used in `PAEmbed.lean`. |
 | `MetaGrowth/Quadratic.lean` | Paper III, Theorem 6.5, lower bound. `quadratic_lower` combines proof trimming, embedding, cut elimination and ordinal comparison to bound a witness. |
-| `MetaGrowth/QuadraticUpper.lean` | Paper III, Theorem 6.5, [upper-bound work in progress](paper3/UPPER.md). An explicit sentence family with a verified witness threshold and a quadratic lower bound. The matching upper bound remains conditional on four PA proof templates. |
+| `MetaGrowth/QuadraticUpper.lean` | Paper III, Theorem 6.5, [upper-bound work in progress](paper3/UPPER.md). An explicit sentence family with a verified witness threshold and an unconditional quadratic lower bound. |
+| `MetaGrowth/UpperCover.lean` | The four Hilbert templates reduced to two fixed arithmetic proofs. The peak and descent are verified. Base progressiveness and arithmetic coverage remain open. |
 | `MetaGrowth/Polar.lean` | Paper III, Lemma A.2. Semantic checks of the two polarity identities and the selector block. |
 | `MetaGrowth/Dag.lean` | Paper III addendum. Lower bounds for decoded DAGs, including bounded sharing, and the syntax of the shared Gentzen jumps. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
@@ -127,12 +128,12 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.Dag MetaGrowth.QuadraticUpper` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.Dag MetaGrowth.UpperCover` in `lean/`.
 
 For the tree-format upper bound, `Upper.explicit_family` verifies the size,
 truth, witness threshold and lower bound of a concrete family of sentences.
-`Upper.minimum_of_scripts` derives a two-sided estimate for the minimum weighted
-cost given four fixed PA derivations. The [formalization notes](paper3/UPPER.md)
+`Upper.minimum_of_cover` derives a two-sided estimate for the minimum weighted
+cost given two fixed PA proofs. The [formalization notes](paper3/UPPER.md)
 describe the modified ordinal coding and the open obligations.
 
 For the DAG addendum, Lean verifies the witness and lower bounds for decoded
@@ -145,7 +146,7 @@ The following arguments are on paper only:
 - The construction of the machine systems and the forbidding arguments of Paper I.
 - The arithmetization, and the relativized Busy Beaver lemmas.
 - The set theory of Paper II.
-- In Paper III, the transfer to the paper's symbol counts and other proof systems, and the PA-internal arithmetic and jump arguments still needed for the quadratic upper bound.
+- In Paper III, the transfer to the paper's symbol counts and other proof systems, and the base progressiveness and coverage arguments still needed for the quadratic upper bound.
 - Paper IV.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in

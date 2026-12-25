@@ -7,9 +7,9 @@ import MetaGrowth.HistoryComplete
 # Paper III, Appendix C: reduction of the upper bound to fixed templates
 
 The arithmetic history checker is concrete and verified. The growing
-proof is assembled in PAEmbed's calculus. The remaining hypothesis is
-a choice of ordinal guards with four fixed PA scripts. See the final
-two theorems for the unconditional result and the conditional upper bound.
+proof is assembled in PAEmbed's calculus given four PA scripts.
+UpperCover reduces these script requirements to two arithmetic proofs.
+See explicit_family for the unconditional result.
 -/
 namespace MetaGrowth.Hardy.PA.Upper
 open Fm Compact Build
