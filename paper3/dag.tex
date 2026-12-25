@@ -1,0 +1,327 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1.12in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\PA}{\mathrm{PA}}
+\newcommand{\bud}{\operatorname{bud}}
+\newcommand{\Fe}{F_{\varepsilon_0}}
+\newcommand{\Prog}{\mathrm{Prog}}
+\newcommand{\OT}{\mathrm{OT}}
+\newcommand{\Hh}{\mathsf H}
+\newcommand{\N}{\mathbb N}
+\newcommand{\rk}{\mathrm{rk}}
+\newcommand{\dpF}{\mathrm{dp}}
+\newcommand{\tagline}[1]{\smallskip\noindent\textbf{#1}\enspace}
+\title[Sharing in PA proofs]{Sharing in PA proofs and the cost of large witnesses}
+\date{25 December 2026}
+\begin{document}
+\begin{abstract}
+For the Hilbert system of Paper~III, a global directed acyclic graph of terms
+and formulas reduces the budget for a least witness at least $\Fe(n)$ from
+quadratic to linear. Sharing confined to individual lines leaves the budget
+quadratic. More generally, if each syntax vertex is used by at most $b$
+proof lines, the optimal cost is $\Theta(n+n^2/b)$, uniformly in $b$.
+We give two bit encodings and specify the parts checked in Lean.
+\end{abstract}
+\maketitle
+
+\noindent\emph{Working addendum to Paper III, Question 9.3.}
+\section{The model and the result}
+We use the PA axioms, logical schemata, modus ponens and generalization of
+Paper~III, Appendix~B(ii), with de~Bruijn variables. The values and proofs are
+unchanged. A description consists of a bounded arithmetic formula $\delta$
+with only its argument free, and a proof ending in $\exists v\,\delta(v)$.
+Its value is the least standard witness. We use the fundamental sequences
+of Paper~III, so $\omega_0=1$, $\omega_{i+1}=\omega^{\omega_i}$,
+and $\Fe(n)=F_{\omega_{n+1}}(n)$.
+
+\tagline{Representation.}
+Use one finite acyclic table of $s$ syntax vertices. A vertex is a single term
+or formula constructor with edges to its immediate children. Edges carry
+no substitutions or environments. Unfolding a vertex gives raw syntax,
+possibly open, so a variable index is interpreted in the context of each
+occurrence. Repeated vertices are allowed. A list of $m$ line records points
+to formula roots. Rules are checked on the unfolded lines, with earlier
+premises available for reuse. The output matrix is recovered from the last
+line. Write $d=s+m$. For the structural budget charge $d$ plus the binary
+lengths of all variable labels, counted once per variable vertex. This keeps
+the number of descriptions within each budget finite.
+
+\tagline{Sharing.}
+A line uses a syntax vertex if it is reachable from its formula root,
+including the root. Multiple paths from one line count once. References to
+earlier proof lines do not count as syntax edges. Bound the number of lines
+using each syntax vertex by $b\ge1$. This bounds sharing across lines and
+allows arbitrary sharing within a line. Let $\bud_b(n)$ be the minimum
+structural cost for a value at least $\Fe(n)$, and allow $b=\infty$.
+
+\begin{theorem}\label{thm:main}
+Uniformly for $b\in\N_{\ge1}\cup\{\infty\}$, with $1/\infty=0$,
+\[
+ \bud_b(n)=\Theta(n+n^2/b).
+\]
+In particular the unrestricted budget is linear. For $n\ge32$ every
+qualifying description satisfies $n<2d+4$ and, for finite $b$, $n^2<256bd$.
+\end{theorem}
+
+For example, $b=1$, $b=\lceil\sqrt n\rceil$ and $b=n$ give orders
+$n^2$, $n^{3/2}$ and $n$ respectively. A bound on the number of incoming
+edges at each vertex would be a different condition.
+
+\newpage
+\section{Lower bounds}
+We use the following facts from Paper~III, Appendices B and C.
+For a proof of unfolded node length $\ell$ with $m$ lines and translated
+ranks at most $r$, the two-parameter embedding, cut elimination and bounding
+give a witness at most
+\[
+ \Hh_{\omega_r(\omega^3\cdot m)}(x),\qquad x=2\ell+12.
+\]
+Here $\omega_r(\alpha)$ means $r$ iterations of $\xi\mapsto\omega^\xi$
+starting at $\alpha$. One may use any upper bound on $\ell$. In particular
+the numerical control can be exponentially larger than the cut rank.
+
+\begin{lemma}\label{lem:abs}
+For $n\ge2$, $x\ge m+4$ and $r+1\le n$, the displayed bound is strictly
+below $\Fe(n)$ if $x<\Hh_{\omega_{r+2}}(n)$.
+\end{lemma}
+\begin{proof}
+Use the fundamental-sequence reachability of Paper~III, Lemma~B.1.
+As in Lemma~C.5, $\omega^3\cdot m\preceq_x\omega_2$, whence
+$\omega_r(\omega^3\cdot m)\preceq_x\omega_{r+2}$. Put $k=r+2$.
+Then $\omega_k\cdot2\preceq_n\omega_{k+1}\preceq_n\omega_{n+2}$.
+Strict increase in the numerical argument and composition for normal sums give
+\[
+ \Hh_{\omega_k}(x)<\Hh_{\omega_k}(\Hh_{\omega_k}(n))
+ =\Hh_{\omega_k\cdot2}(n)\le\Hh_{\omega_{n+2}}(n)=\Fe(n).
+\]
+\end{proof}
+
+\tagline{Unrestricted sharing.}
+In a topological ordering, the unfolded size of vertex $i$ plus two is at
+most $2\cdot 2^i$ (numbering from 1). Each constructor adds at most two
+to the sizes of at most two earlier children. The translated rank increases
+by at most two per vertex. Thus $\ell\le 2m2^s\le2\cdot2^d$ and $r=2s$
+suffices. If $2d+4\le n$, then
+$x\le4\cdot 2^d+12<2^{n+1}\le\Hh_{\omega_{r+2}}(n)$.
+Lemma~\ref{lem:abs} supplies a witness below the threshold, a contradiction.
+
+\tagline{Bounded sharing.}
+Let $S=\sum_j\dpF(A_j)$ be the sum of logical depths of the unfolded proof
+lines. A longest logical path visits each vertex at most once, so $S\le bs$.
+Suppose $256bd\le n^2$ and $n\ge32$. Trim the unfolded proof as in
+Paper~III, Appendix~C. The first four layers of a line have at most
+$1+2+4+8=15$ logical occurrences. The sum of their marked depths, with
+the extra basic-axiom depths $1,\ldots,6$, is at most $15S+21$.
+Thus every trimmed rank $q$ satisfies
+$q^2\le8(15S+21)<n^2$. The trimmed proof has the same line count,
+preserves the set of witnesses, and has length at most $4\ell$.
+
+Take $r=n-1$ and $x=8\ell+12<2^{n^2+12}$. Since
+$n^2+12<2^{n+1}\le\Hh_{\omega^2}(n)$, a second application of
+$\Hh_{\omega^2}$ exceeds $x$. This composition is bounded by
+$\Hh_{\omega_2\cdot2}(n)\le\Hh_{\omega_3}(n)\le\Hh_{\omega_{n+1}}(n)$
+by reachability. Lemma~\ref{lem:abs} again contradicts the threshold.
+The two lower bounds together give the claimed order from below.
+
+\tagline{Necessary sharing in a linear proof.}
+Suppose $d\le Cn$ with fixed $C\ge1$, and $n\ge\max(32,C)$.
+The same proof only needed $d\le n^2$ and $256S\le n^2$ to
+obtain a contradiction. Hence $S>n^2/256$. Choose one deepest
+logical path per line. Their incidences with logical vertices sum to $S$.
+Vertices on fewer than $n/(512C)$ selected paths contribute at most
+$Cn\cdot n/(512C)=n^2/512$. Each remaining vertex contributes at most
+$m\le Cn$. Thus more than $n/(512C)$ distinct logical vertices each
+serve at least $n/(512C)$ lines. A single heavily reused subformula
+cannot account for a linear proof.
+
+\newpage
+\section{A proof with a linear number of vertices}
+We use the ordinal arithmetic, fixed PA proofs and computation certificates
+of Paper~III, Appendix~A. The ordinary Gentzen jump suffices here.
+
+\tagline{A repeated subtree.}
+Let $P_0(a)$ assert totality of $F_a$. Write $B(b)$ for $\OT(b)$,
+$L(z,b)$ for $\OT(z)\land z<b$, and $R(z,b,a)$ for
+$\OT(z)\land z<b+\omega^a$, using the fixed formulas for ordinal operations.
+Set
+\[
+ P_{k+1}(a)=\forall b\Bigl(B(b)\to\bigl(
+  \forall z(L(z,b)\to P_k(z))\to
+  \forall z(R(z,b,a)\to P_k(z))\bigr)\Bigr).
+\]
+Both occurrences of $P_k$ have just the innermost bound variable as
+argument. They have identical raw de~Bruijn syntax even after arbitrary
+substitution for $a$. Once the three guards are present, three universal
+quantifiers and four implications suffice to add one level. The unfolded
+formula has size at least $2^k$ at level $k$.
+
+\tagline{Fixed templates.}
+Substitute $P_k$ for a unary predicate letter in a fixed Hilbert proof
+template, using capture-free substitution as in Paper~III. At an occurrence
+$P_k(t)$ with $k>0$ only the fixed outer right guard depends on $t$.
+The two inner occurrences both point to the same $P_{k-1}$ vertex.
+The case $k=0$ is fixed. Thus each line requires only a constant number
+of additional vertices if the arguments are fixed terms or have already
+been stored as closed terms. Bound variable indices remain bounded, since
+no free argument is carried through multiple jump layers. The same reasoning
+applies to intermediate lines, including term substitutions in induction
+and equality axioms. All predicate letters here belong to fixed templates.
+The resulting Hilbert proof uses only the rules of Paper~III.
+
+\tagline{Ascending and descending.}
+Put $N=n+1$ and store $u_0=0$, $u_{i+1}=u_i+1$ once each. Let $T(i,a)$
+say that the $i$th tower code is $a$, via a sequence as in Appendix~A.
+PA has fixed proofs of totality, $T(0,a)\to a=1$, and
+\[
+ T(i+1,c)\to\exists a\,(T(i,a)\land W(a,c)),\qquad W(a,c)\equiv c=\omega^a
+\]
+on codes. This follows by reading the preceding entry of the same sequence.
+Here $\Prog(P)$ asserts that $P$ holds at every notation where it holds
+at all smaller notations. Start with $\Prog(P_0)$ by the recursion for
+the hierarchy, then derive $\Prog(P_k)$ in increasing order by
+Paper~III, Lemma~A.1(a). The jump of $P_k$ is literally $P_{k+1}$
+when the guards are expanded as above.
+Put $D_k=\forall a(T(u_{N-k},a)\to P_k(a))$.
+Progressiveness at level $N$ gives $P_N(1)$ and hence $D_N$.
+For $k<N$ use $\Prog(P_k)$ and the jump at base zero to derive
+$P_{k+1}(a)\land W(a,c)\to P_k(c)$ on notations.
+The recurrence and $D_{k+1}$ give $D_k$ by fixed templates. Indeed,
+given $T(u_{N-k},c)$, take $a$ at the preceding index. Then $D_{k+1}$
+gives $P_{k+1}(a)$, and the jump implication gives $P_k(c)$.
+Each step appends only a bounded number of lines.
+
+Finally $D_0$ gives totality at $\omega_N$. Instantiate at $u_n$ and
+pack the sequence, last code, output and computation history into one
+bounded matrix as in Paper~III, Appendix~C. Every witness dominates
+$F_{\omega_N}(n)=\Fe(n)$. There are $O(n)$ vertices and lines.
+For finite $b$, partition the line list into batches of at most $b$ lines
+and copy the needed syntax separately for each batch. Premises stay
+available across batches. The cost is $O(n\lceil m/b\rceil)=O(n+n^2/b)$,
+completing the proof of Theorem~\ref{thm:main}.
+
+\newpage
+\section{What changes when addresses cost bits?}
+Fix an explicit table of $d$ records, one per syntax vertex or proof line.
+Tags determine arity. Each line points to its formula root and the next line
+(or a terminator). A header gives $d$ and the first line. Check acyclicity
+of the syntax, the line order, and the usual Hilbert conditions by unfolding.
+Line order and physical record order are independent. One may also record
+the at most two premises explicitly. Use self-delimiting binary integers
+for labels and header fields. Let $f(n,b)=n+n^2/b$.
+
+\begin{corollary}
+With signed relative references of length $\Theta(1+\log(1+|\Delta|))$
+for nonzero record displacement $\Delta$, the optimal bit budget is
+$\Theta(f(n,b))$. With absolute references of fixed width
+$\lceil\log_2(d+1)\rceil$ in each table, it is $\Theta(f(n,b)\log(n+2))$.
+\end{corollary}
+\begin{proof}
+Each record costs at least one bit. To obtain the relative upper bound,
+lay out the construction by layers $k=0,\ldots,N$. Layer $k$ contains
+$P_k$, $u_{N-k}$, its progressiveness step and its descent step, including
+their intermediate lines. Replicate the fixed guards and fixed arithmetic
+proofs locally. At an endpoint, add the fixed initial or final templates.
+The last step needs $u_N$ and $u_{N-1}$, in layers 0 and 1.
+Each layer contains a bounded number of records. For example, for $N=3$
+the dependency pattern is as follows. Arrows point from a stored object to
+the object that uses it, with the vertical dependencies within layers omitted.
+\[
+\begin{array}{c|ccccccc}
+ k & 0 && 1 && 2 && 3\\ \hline
+ \text{predicate} & P_0&\to&P_1&\to&P_2&\to&P_3\\
+ \text{numeral} & u_3&\leftarrow&u_2&\leftarrow&u_1&\leftarrow&u_0\\
+ \text{ascent} & \Prog(P_0)&\to&\Prog(P_1)&\to&\Prog(P_2)&\to&\Prog(P_3)\\
+ \text{descent} &D_0&\leftarrow&D_1&\leftarrow&D_2&\leftarrow&D_3
+\end{array}
+\]
+The $P$ chain and numeral chain run in opposite directions.
+All syntax edges, line successors and cited premises stay in the same
+or an adjacent layer, by the construction of $D_k$. In particular the
+ascending and descending uses of progressiveness occur in the same layer.
+The physical order need not be topological. This gives constant reference
+cost and $O(n)$ bits.
+
+For finite $b$, batch by layer to keep both uses of progressiveness
+together. If each layer has at most $C$ lines and $b\ge C$, group
+$\lfloor b/C\rfloor$ consecutive layers per batch, with their required
+syntax. Preserve physical order within each copy, discarding unused records.
+Each copy costs $O(n)$ bits internally, since deletion cannot increase distances.
+Only adjacent layers can exchange line references, hence
+$O(1)$ per boundary. If $b<C$, use one copy per line, with $O(n)$
+cross-copy references overall. Each such reference costs $O(\log(n+2))$ bits. In both cases the total fits $O(f(n,b))$.
+
+For fixed width, $d=O(f(n,b))$ records suffice. Conversely, discard unused
+syntax for counting purposes. The remaining $d'$ records still satisfy
+the structural lower bounds on $s+m$. Every used syntax vertex has an
+incoming reference from a parent or a root record. Every line has its own
+root field. Thus at least $d'/2$ fields have width at least
+$\log_2(d'+1)$, giving the lower bound.
+\end{proof}
+
+\tagline{Scope.}
+The relative result allows forward references. All sharing restrictions
+concern syntax. Shared proof rules, predicate substitution rules, or macros
+that compute a new formula on an edge require separate analysis.
+
+\newpage
+\section{Consequences and verification}
+
+\begin{corollary}
+For a fixed $b$, including $b=\infty$, the growth envelope of the
+structural system, or of the relative encoding, satisfies
+\[
+ G_b(L)\ \approx_{\rm Lin}\
+ \Fe\!\left(\left\lceil\min\{L,\sqrt{bL}\}\right\rceil\right),
+\]
+where the minimum is $L$ for $b=\infty$.
+\end{corollary}
+\begin{proof}
+Put $t=\min\{L,\sqrt{bL}\}$ for $L\ge1$. Then
+$L\le f(\lceil t\rceil,b)\le 6L$. The upper budget bound therefore gives
+$\Fe(\lceil t\rceil)<G_b(AL)$ for some constant $A$ and large $L$.
+Conversely, let $c>0$ be a uniform lower budget constant. Choose an integer
+$B>1/c$ and $j=\lceil\min\{BL,\sqrt{bBL}\}\rceil$.
+Then $\bud_b(j)\ge c f(j,b)\ge cBL>L$, so $G_b(L)\le\Fe(j)$.
+Monotonicity absorbs the finitely many small arguments by an additive shift.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Lines per vertex & Structural or relative & Fixed-width references\\
+\midrule
+$1$ & $\Theta(n^2)$ & $\Theta(n^2\log n)$\\
+$\lceil\sqrt n\rceil$ & $\Theta(n^{3/2})$ & $\Theta(n^{3/2}\log n)$\\
+$\ge n$ & $\Theta(n)$ & $\Theta(n\log n)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\tagline{Lean 4.}
+In \texttt{MetaGrowth/Dag.lean}, a graph is represented after decoding
+by a reverse topological list of unfolded labels. Every operand must occur
+later in that list. A line can select a valid subtable containing its root.
+The subtable of reachable vertices provides such a selection for every
+actual graph. Duplicate labels are allowed.
+The theorems \texttt{linear\_lower} and \texttt{bounded\_use\_lower} prove
+the two numerical bounds of Theorem~\ref{thm:main} for this representation.
+The checks include the total-depth estimate and counting selected vertices.
+The lemmas \texttt{shared\_tail}, \texttt{tower\_table} and
+\texttt{unfolded\_tower} establish substitution stability, the seven-vertex
+construction with guards already present, and exponential unfolded size.
+
+The full upper-bound proof generator, the transfer from concrete serializations
+and the bit estimates are paper arguments. As in Paper~III, the identification
+of formal Cantor expressions with the ordinal notation system is external.
+
+\tagline{Status and source.}
+AI-assisted research draft, without independent peer review. The reference
+throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving
+Translation under Reflection}, Paper~III of this repository, in particular
+Theorem~6.5 and Appendices A--C. This note addresses the graph case of
+Question~9.3. It makes no priority claim.
+\end{document}
