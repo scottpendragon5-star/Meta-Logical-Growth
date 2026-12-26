@@ -27,8 +27,8 @@ proof lines, the optimal cost is $\Theta(n+n^2/b)$, uniformly in $b$.
 For any positive nondecreasing sharing cap $f(d)$ on graphs of $d$
 records, the optimal cost is within constant factors of the least
 $t\ge n$ with $t f(t)\ge n^2$. This gives a strict spectrum of growth
-rates for power caps. We give two bit encodings and specify the parts
-checked in Lean.
+rates for power caps. Relative and absolute references give two strictly
+interleaved bit spectra. We specify the results checked in Lean.
 \end{abstract}
 \maketitle
 
@@ -479,4 +479,140 @@ throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving
 Translation under Reflection}, Paper~III of this repository, in particular
 Theorem~6.5 and Appendices A--C. This note addresses the graph case of
 Question~9.3. It makes no priority claim.
+\newpage
+\section{General bit budgets}
+Use the two codes of Section~4 with implicit premises. All $d$ slots
+count toward $f(d)$, including unused zero records. These cost four bits
+apiece and carry no pointers. For mode $m$ write $w_m(x)=1$ for relative
+references and $w_m(x)=1+\lfloor\log_2\max(1,x)\rfloor$ for fixed fields.
+Let $r=w_m(n+1)$ and put
+\[
+ S_{m,f}(n)=\min\{t\ge nr:n^2r\le t f(t)\},\qquad
+ J_{m,f}(L)=\min\left\{\left\lfloor\frac L{w_m(L)}\right\rfloor,
+ \left\lfloor\sqrt{\frac{L f(L)}{w_m(L)}}\right\rfloor\right\}.
+\]
+Let $K_{m,f}$ minimize stream length and $G_{m,f}$ be the corresponding
+growth envelope. The cap uses the record count even in fixed mode.
+
+\begin{theorem}[General bit budget]\label{thm:bits}
+For all rules of Section~7, both modes and $n\ge1$, with a uniform $A$,
+\[
+ S_{m,f}(n)\le2860 K_{m,f}(n),\qquad K_{m,f}(n)\le A S_{m,f}(n).
+\]
+Moreover $G_{m,f}\approx_{\rm Lin}\Fe\circ J_{m,f}$. For two modes and rules,
+\[
+ G_{m,f}\le_{\rm Lin}G_{u,g}
+ \quad\Longleftrightarrow\quad
+ \exists C\in\N\ \forall n\ge1,\quad S_{u,g}(n)\le C S_{m,f}(n).
+\]
+\end{theorem}
+\begin{proof}
+Write $S=S_{m,f}(n)$ and $w=w_m$. Given a qualifying $k$-bit table,
+take $b=f(d)$. For $n\ge32$, retain the targets of all pointers into the syntax
+and the line records. Their count $a$ is at most $2d$. Every retained
+syntax record is a target and each line contributes a successor field,
+so $a w(d)\le k$. Section~5 gives $n+\lfloor n^2/b\rfloor\le260a$.
+Thus $n\le520d$ and $r\le11w(d)$, whence
+$(n+\lfloor n^2/b\rfloor)r\le2860k$. Multiplication by $b$ bounds
+$n^2r$. Since $d\le k$, monotonicity gives $S\le2860k$.
+For $1\le n<32$, use $S\le n^2r\le31^2\cdot6$ and $k\ge4$.
+
+For the upper bound choose $b=f(S)$. Then
+$(n+\lfloor n^2/b\rfloor)r\le2S$. The finite-cap construction therefore
+costs $O(S)$ bits. If it has $d<S$ records, append $S-d$ unused zeros.
+All old positions stay fixed and the table now permits the chosen cap.
+In absolute mode $w(S)\le3r$ since $S\le n^2r\le(n+1)^3$.
+Also $r\le11w(d)$ by $n\le520d$ for $n\ge32$ and directly otherwise.
+Thus existing fields grow by at most a constant factor. The extra slots
+and header cost $O(S)$ bits.
+
+Write $J=J_{m,f}$. We have $S_{m,f}(J(L))\le2L$ since
+$w(J(L)+1)\le2w(L)$ for $L\ge1$. Conversely $S\le L$ implies
+$2n\le J(256L)$. Indeed $S w(256L)\le12Lw(S)$ follows from
+$L\le2^{\lfloor L/S\rfloor}S$. Use $w(S)\le3r$ and the two defining
+inequalities for $S$. These bounds and strict increase of $\Fe$ give
+the asserted calibration. Indeed $K_{m,f}(J(L))\le 2AL$ when $J(L)>0$.
+For the reverse bound take $j=J(256(2860L+2))\ge1$. If $K_{m,f}(j)\le L$
+then $S_{m,f}(j)\le2860L$, implying $2j\le j$. Positive constant shifts
+cover zero inputs.
+For comparison, crossing $\Fe(n)$ at budget $L$ is equivalent to
+$K_{m,f}(n)\le L$. Necessity follows by rescaling this budget.
+For sufficiency take $n=\max(1,J(L))$ and apply the upper budget
+bound for $(u,g)$ at $n$. This dominates $\Fe(J(L))$ at affine cost.
+\end{proof}
+
+\tagline{Equivalent optimization.}
+For $d\ge D_f(n)$ put $E(d)=d+(n+\lfloor n^2/f(d)\rfloor)w(d)$.
+Then $S/2\le\min_d E(d)\le7S$. Indeed $r\le 2w(d)$ and $d\le E(d)$,
+so $2E(d)$ passes both scale tests by monotonicity of $f$.
+Conversely $S\ge D_f(n)$ and $w(S)\le3r$ give $E(S)\le7S$.
+The first term pays for slots and the second estimates fields.
+This distinction matters even for a continuous power law rounded down.
+
+\newpage
+\section{Interleaved bit spectra}
+For the power caps of Section~6 write $K_{m,\alpha}$ and $G_{m,\alpha}$.
+Use $R$ for relative references and $A$ for absolute ones.
+
+\begin{theorem}[Bit growth spectrum]\label{thm:bit-spectrum}
+Uniformly in the exponent, mode and $n\ge1$,
+\[
+ K_{m,\alpha}(n)=\Theta\left(\max\left\{nr,(n^2r)^{1/(1+\alpha)}\right\}\right),
+ \qquad r=w_m(n+1).
+\]
+The growth calibration is $G_{m,\alpha}\approx_{\rm Lin}\Fe\circ J_{m,b_\alpha}$.
+For $0\le\alpha<\beta\le1$ we have
+\[
+ G_{A,\alpha}\prec_{\rm Lin}G_{R,\alpha}
+ \prec_{\rm Lin}G_{A,\beta}\prec_{\rm Lin}G_{R,\beta}.
+\]
+\end{theorem}
+\begin{proof}
+Rounding the maximum up gives the least integer $t$ with $t\ge nr$
+and $n^2r\le t^{1+\alpha}$. Since $b_\alpha(t)\le t^\alpha\le2b_\alpha(t)$,
+the scale of Theorem~\ref{thm:bits} lies between $t$ and $2t$.
+
+Put $V_\alpha(d)=d b_\alpha(d)$. For $C,d\ge1$,
+$V_\alpha(Cd)\le2C^2 V_\alpha(d)$. At $x=S_{m,b_\alpha}(n)$,
+\[
+ n^2r\le V_\alpha(x)\le8n^2r^2.
+\]
+Indeed if $x=nr$ use $V_\alpha(x)\le x^2$. Otherwise the product
+test fails at $x-1$ and $x\le2(x-1)$. The relative scale is at most
+the absolute scale. A bound in the reverse direction by a constant
+factor would bound $w_A(n+1)$ by a constant, by the last display.
+This proves strict separation at every fixed exponent.
+
+For the middle comparison put $w=w_A(n+1)$. For some $B$ depending
+only on the gap, and every $d\ge n\ge1$,
+\[
+ w^3 V_\alpha(d)\le B V_\beta(d).
+\]
+Choose $\alpha\le p/q<r'/s\le\beta$ and raise to $qs$. The exponent
+gap supplies at least one power of $d$, absorbing $w^{3qs}$ by
+$w^k\le(k+1)^k d$ for $k\ge1$. Rounding the caps costs a constant.
+Now take $d=S_{R,b_\alpha}(n)$ and $x=S_{A,b_\beta}(n)$.
+We have $V_\beta(x)\le8n^2w^2$ and $V_\beta(d)\ge n^2w^3/B$.
+Thus $x\le8Bd$ by monotonicity of the cap (take $B\ge1$).
+If $d\le Cx$ held uniformly, the dilation inequality would give
+$w\le16BC^2$, a contradiction. Apply Theorem~\ref{thm:bits}.
+\end{proof}
+
+\tagline{Example.}
+At $\alpha=1/2$ the absolute budget is
+$\Theta(n^{4/3}(\log(n+2))^{2/3})$. Charging a full logarithm on
+the relative optimum overestimates it by an unbounded factor.
+Spare records can increase sharing without adding reference fields.
+For an explicit sequence let $t=2^{B^3}$, $n=t^3$, $B\ge1$.
+Then $B^3<w_A(n+1)\le8B^3$ and $2B\le t$. The relative scale is
+at least $t^4$, while $4B^2t^4$ passes both unrounded absolute tests.
+The absolute scale is thus at most $8B^2t^4$. Taking $B$ arbitrarily
+large defeats any proposed constant in front of the absolute budget.
+
+\tagline{Lean 4.}
+\texttt{BitGeneral.lean} and \texttt{BitEnvelope.lean} prove
+Theorem~\ref{thm:bits}. \texttt{BitPower.lean} and \texttt{BitSpectrum.lean}
+prove the integer tests and strict comparisons of Theorem~\ref{thm:bit-spectrum}
+using the rational bounds of Section~6. \texttt{DagBitSpectrum.lean}
+verifies the unbounded factor for minimum stream lengths.
 \end{document}

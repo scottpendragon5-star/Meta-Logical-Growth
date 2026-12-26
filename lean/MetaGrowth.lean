@@ -19,3 +19,4 @@ import MetaGrowth.DagBudget
 import MetaGrowth.DagGeneral
 import MetaGrowth.DagSpectrum
 import MetaGrowth.DagBits
+import MetaGrowth.DagBitSpectrum

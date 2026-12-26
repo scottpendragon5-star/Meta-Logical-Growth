@@ -449,6 +449,58 @@ $\alpha_i=i/(i+1)$. The two endpoints recover within-line sharing and
 unrestricted sharing. At the upper endpoint `full_costs` proves equality
 of the entire set of qualifying costs with the original graph model.
 
+## Size-dependent bit budgets
+
+Theorems 7 and 8 in the [addendum](dag.pdf#page=8) use the namespace
+`MetaGrowth.Hardy.PA.Dag.Bits.Adaptive`. The sharing budget $f(d)$
+depends on the number of physical slots, including spare zero records.
+The header, labels and tags contribute to the price. Premises are implicit.
+
+[BitGeneral](../lean/MetaGrowth/BitGeneral.lean) keeps the original
+codecs and defines a new set of admissible streams. Write $w(x)=1$ in
+relative mode and $w(x)=1+\lfloor\log_2\max(1,x)\rfloor$ in fixed mode.
+With $r=w(n+1)$ define
+$$
+ S(n)=\min\{t\ge nr : n^2r\le t f(t)\}.
+$$
+For all $n\ge1$, `general_bit_budget` proves that the minimum bit
+length $k$ satisfies $S(n)\le2860k$ and $k\le A S(n)$ with a single
+constant for all positive nondecreasing caps and both modes.
+`relative_scale` recovers the structural scale exactly. The upper proof
+can enlarge a table to meet its chosen cap. `grow_cost` accounts for
+the extra slots, header and every affected absolute reference.
+
+[BitEnvelope](../lean/MetaGrowth/BitEnvelope.lean) proves `growth`,
+using the integer height
+$$
+ J(L)=\min\{\lfloor L/w(L)\rfloor,\lfloor\sqrt{L f(L)/w(L)}\rfloor\}.
+$$
+Thus $G\approx_{\mathrm{Lin}}F_{\varepsilon_0}\circ J$.
+The two bounds `height_scale` and `scale_height` handle width jumps.
+`compare_scale` compares arbitrary modes and rules. The first envelope
+is affinely dominated by the second exactly when the second scale is
+bounded by a constant times the first at every positive target.
+
+[BitPower](../lean/MetaGrowth/BitPower.lean) converts power caps to
+the test $d\ge nr$, $(n^2r)^q\le d^{q+p}$ for every rational upper
+bound $p/q$ of the exponent. `power_price` bounds $S(n)$ between the
+least passing integer and twice that integer. `spectrum_budget` and
+`growth_spectrum` give the budget and envelope. The [same convention](#the-growth-spectrum)
+for real infima applies. [BitSpectrum](../lean/MetaGrowth/BitSpectrum.lean)
+proves `bit_growth_spectrum` for each rational gap $\alpha<\beta$.
+With $A$ for absolute and $R$ for relative references the result is
+$$
+ G_{A,\alpha}\prec_{\mathrm{Lin}}G_{R,\alpha}
+ \prec_{\mathrm{Lin}}G_{A,\beta}\prec_{\mathrm{Lin}}G_{R,\beta}.
+$$
+
+[DagBitSpectrum](../lean/MetaGrowth/DagBitSpectrum.lean) proves the
+equivalent minimum over possible table sizes (`variational`). At
+$\alpha=1/2$, `stream_counterexample` gives arbitrarily large $n$
+with $C K_A(n)<K_R(n)w_A(n+1)$ for every prescribed $C$. Both
+prices minimize actual stream lengths. The cap in the earlier fixed-$b$
+theorem stays constant while the table size varies.
+
 ## Reproduction
 
 From `lean/` with the pinned toolchain and Mathlib dependencies available,
@@ -458,7 +510,8 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagSpectrum MetaGrowth.DagBits
+lake build MetaGrowth.DagBitSpectrum
+lake env leanchecker --fresh MetaGrowth.DagBitSpectrum
 lake env leanchecker --fresh MetaGrowth.DagBits
 lake env leanchecker --fresh MetaGrowth.DagSpectrum
 lake build MetaGrowth
@@ -467,6 +520,6 @@ lake env lean MetaGrowth/Audit.lean
 
 The audit includes the five PA proofs, their assembly, the minimum
 budget theorems, the graph equivalence, the general comparison criterion,
-the growth spectrum, unique parsing and exact bit lengths.
+the growth spectra, unique parsing, exact bit lengths and the square-root counterexample.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.
