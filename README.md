@@ -133,6 +133,10 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/DagSigma.lean`, `DagComplete.lean` | The comparison upper bound and a many-one complete family using bounded program evaluation. |
 | `MetaGrowth/DagLattice.lean`, `DagBoolean.lean` | The bounded distributive lattice of realized degrees, its endpoints and its internal Boolean sublattice. |
 | `MetaGrowth/DagClassification.lean` | Completeness of equality of degrees on the same family. Imports all six effective and algebraic modules. |
+| `MetaGrowth/PredicateRule.lean`, `PredicateBudget.lean`, `PredicateLibrary.lean` | Iterated unary predicate substitution, the general bounds and the quadratic fixed-library theorem. |
+| `MetaGrowth/Fragments.lean`, `FragmentBudget.lean`, `FragmentFixed.lean` | Syntactic induction levels, trimming, finite tower budgets and fixed-fragment estimates. |
+| `MetaGrowth/FragmentLibrary.lean` | Combines bounded substitutions with restricted induction. |
+| `MetaGrowth/PredicateUniform.lean`, `PredicateLimits.lean` | Uniform superlinear lower bounds for proof-dependent arithmetic bodies and two limitations of the height argument. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -155,7 +159,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagClassification` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagClassification MetaGrowth.PredicateLimits` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -208,6 +212,18 @@ specify the index model. In each format the full degree lattice is
 bounded and distributive. Its only complemented elements are its endpoints,
 yet it contains a copy of the Boolean lattice $\mathcal P(\mathbb N)/\mathrm{Fin}$
 strictly between them.
+
+[Sections 15–19](paper3/dag.pdf#page=15) extend the calculus to a unary
+predicate substitution rule and restrict the induction schema to
+syntactic arithmetic fragments. A fixed finite list of arithmetic
+replacements preserves quadratic tree cost, even with unlimited reuse.
+Even if each proof chooses its own arithmetic bodies without a size
+limit, [Theorem 19](paper3/dag.pdf#page=18) gives a uniform
+$\Omega(n^{4/3})$ lower bound on tree cost.
+When bodies may themselves contain the predicate letter, the known
+bounds are linear below and quadratic above. [The finite tower theorem](paper3/UPPER.md#restricted-induction)
+separates input, target height and induction level. The sharp asymptotic
+for a fixed $\mathrm I\Sigma_k$ at $F_{\omega_k}(n)$ remains open.
 
 The following arguments are on paper only:
 

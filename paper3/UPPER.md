@@ -659,6 +659,119 @@ realized by admissible caps. Representatives need not be computable.
   Complements in the image are therefore relative to those two elements.
   The full lattice is not complemented (`not_complemented`).
 
+## Predicate substitution
+
+[Sections 15 and 17–19](dag.pdf#page=15) use a single unary predicate letter.
+Each written proof line contributes its tree node count. Variable labels
+have unit cost. The output is read from the last line. The replacement
+body has no separate charge. The namespace is `MetaGrowth.Hardy.PA.PredicateRule`.
+
+* [PredicateRule](../lean/MetaGrowth/PredicateRule.lean) defines ordered
+  proofs with substitution from any earlier theorem. The body may contain
+  the letter again. Argument slot zero is filled by the occurrence term.
+  Auxiliary free slots are closed with zero. `replace_ok` proves composition
+  under capture-free substitution. `conservative` proves equivalence with
+  ordinary PA for arithmetic conclusions.
+* [PredicateControl](../lean/MetaGrowth/PredicateControl.lean) and
+  [PredicateEmbed](../lean/MetaGrowth/PredicateEmbed.lean) give a direct
+  infinitary embedding. On each dependency path a nonvacuous substitution
+  pays for the replacement from the written result (`body_paid`).
+  The interpreted sizes can be exponential in the total cost, while the
+  cut rank is at most twice the cost plus a constant.
+* [PredicateBudget](../lean/MetaGrowth/PredicateBudget.lean) proves
+  `small_witness` for two independent parameters. Reaching
+  $F_{\omega_k}(n)$ at cost $c$ requires $k<2c+6$ or $n<c+5$.
+  For the diagonal, `budget` gives $n<2c+5$ and $c\le An^2$.
+  The optimal exponent for unrestricted iterated substitution is open.
+* [PredicateLibrary](../lean/MetaGrowth/PredicateLibrary.lean) restricts
+  bodies to a finite list of arithmetic formulas. Each line is compiled
+  once per interpretation into a single PA proof (`compile_library`).
+  With $W$ the sum of their closed-slot sizes plus three for the seed,
+  `library_budget` gives $n^2<128Wc$ and $c\le An^2$ for $n\ge32$.
+  This yields quadratic cost for a fixed list. It does not give a uniform
+  quadratic lower bound for lists of unbounded total size.
+
+The following bounds concern the minimum tree cost for $F_{\varepsilon_0}(n)$.
+
+| Allowed replacement bodies | Lower bound | Upper bound |
+| --- | --- | --- |
+| Fixed finite arithmetic library | $\Omega(n^2)$ with a library-dependent constant | $O(n^2)$ |
+| Arbitrary arithmetic formulas chosen by each proof | $\Omega(n^{4/3})$ uniformly | $O(n^2)$ |
+| Arbitrary formulas, including occurrences of $P$ | $\Omega(n)$ | $O(n^2)$ |
+
+### Proof-dependent arithmetic bodies
+
+[Sections 18–19](dag.pdf#page=18) allow any arithmetic body without
+the letter $P$. The library can depend on the proof. Its specification
+costs nothing. The height argument gives a uniform lower bound even
+when $W$ grows so quickly that the fixed-list bound becomes weak.
+
+* [PredicateMarks](../lean/MetaGrowth/PredicateMarks.lean) tracks the
+  depth of the deepest predicate occurrence and the height at the seed.
+  The heights needed for the first four layers of every interpretation
+  lie in a sumset. [DepthSums](../lean/MetaGrowth/DepthSums.lean) covers
+  these sums and the basic heights by at most $73m^3$ values when the
+  input list has weight at most $38m^4$ and $m\ge1$.
+* [PredicateSupport](../lean/MetaGrowth/PredicateSupport.lean) constructs
+  the interpretation family from the proof. The written cost $c$ pays
+  for every nonvacuous replacement, giving family weight at most $c+3$.
+  [PredicateTrim](../lean/MetaGrowth/PredicateTrim.lean) uses a common
+  trimming and a direct infinitary embedding with cut rank at most $146m^3$.
+* [PredicateUniform](../lean/MetaGrowth/PredicateUniform.lean) proves
+  `uniform_lower` for every qualifying proof and `arithmetic_budget`
+  for the minimum over all libraries. For $n\ge32$ the minimum satisfies
+  $n^4<1176^4c^3$ and $c\le An^2$. The more general `support_lower`
+  applies to any proof admitting a common interpretation family closed
+  under the required lookups, using a budget that also covers one sixth
+  of its weight.
+* [PredicateLimits](../lean/MetaGrowth/PredicateLimits.lean) shows
+  that sumsets of weight $O(m^4)$ can fill $m^3$ consecutive values.
+  A separate seven-line proof uses $P(x)\gets\neg P(x)$ once and admits
+  no common finite family (`Negation.no_closed`). The examples concern
+  the proof method. Whether subquadratic cost is attainable remains open.
+
+## Restricted induction
+
+[Section 16](dag.pdf#page=16) uses the namespace
+`MetaGrowth.Hardy.PA.Fragment`. The fragment index $\ell$ limits induction
+bodies. The target $F_{\omega_k}(n)$ has height $k$ and input $n$.
+These three parameters are independent.
+
+* [Fragments](../lean/MetaGrowth/Fragments.lean) counts quantifier blocks
+  at both polarities, reversing polarity in antecedents and under negation.
+  Bounded quantifiers preserve the counts. Level zero is exactly bounded
+  induction. This specifies the syntactic convention without requiring a
+  conversion to prenex normal form. For $32L+168<(r+1)^2$, `compress`
+  turns a PA proof of tree size $L$ into one of size at most $4L$ with
+  induction level $2r$. The resulting bounded matrix has the same
+  satisfaction relation for all assignments and no new free variables.
+* [TowerControl](../lean/MetaGrowth/TowerControl.lean) and
+  [FragmentScale](../lean/MetaGrowth/FragmentScale.lean) separate ordinal
+  height and numerical control. Theorem `tree_tradeoff` gives
+  $(k-1)_+^2\le32c+168$ or $2^{n+1}\le8c+12$ for tree proofs with $n\ge2$.
+* [FragmentBudget](../lean/MetaGrowth/FragmentBudget.lean) proves
+  `strip_budget`. There are absolute constants $A,B$ so that for $j\ge32$,
+  $j\le n\le2^{j+1}$ and $\ell\ge Bj$, the minimum tree node count
+  for $F_{\omega_{j+1}}(n)$ lies in $(j^2/128,Aj^2]$ and the minimum
+  structural DAG cost lies in $((j-4)/2,Aj]$. This does not identify
+  $B$ with 1.
+* [FragmentFixed](../lean/MetaGrowth/FragmentFixed.lean) proves
+  `fixed_budget` and `fixed_unbounded`. Even for $\ell=k$ fixed,
+  the tree minimum exists and tends to infinity. The upper bound uses
+  a binary numeral for the target value itself and a 29-line proof
+  using only logical axioms and modus ponens. It is logarithmic in
+  the **value**, leaving the sharp dependence on the input open.
+* [FragmentSubstitution](../lean/MetaGrowth/FragmentSubstitution.lean)
+  proves conservativity at every induction level when replacement bodies
+  are bounded, including iterated substitutions with the letter present.
+  [FragmentLibrary](../lean/MetaGrowth/FragmentLibrary.lean) shows the
+  syntactic obstruction for unrestricted replacement. It also proves
+  `regulated_budget`, giving quadratic tree cost on the same parameter
+  range for a fixed finite library of bounded arithmetic bodies.
+  For arbitrary proof-dependent lists of bounded arithmetic bodies,
+  `Fragment.variable_budget` in `PredicateUniform` gives
+  $j^4<1176^4c^3$ and $c\le Aj^2$ on the same range.
+
 ## Reproduction
 
 From `lean/` with the pinned toolchain and Mathlib dependencies available,
@@ -668,7 +781,8 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagClassification
+lake build MetaGrowth.DagClassification MetaGrowth.PredicateLimits
+lake env leanchecker --fresh MetaGrowth.PredicateLimits
 lake env leanchecker --fresh MetaGrowth.DagClassification
 lake env leanchecker --fresh MetaGrowth.DagSmooth
 lake env leanchecker --fresh MetaGrowth.DagAntichain
@@ -683,6 +797,7 @@ The audit includes the five PA proofs, their assembly, the minimum
 budget theorems, the graph equivalence, the general comparison criterion,
 the growth spectra, unique parsing, exact bit lengths, the square-root
 counterexample, the order embeddings, the antichains, smoothing, effective
-universality, both completeness results and the lattice classification.
+universality, both completeness results, the lattice classification,
+substitution rules, finite tower bounds and restricted induction.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

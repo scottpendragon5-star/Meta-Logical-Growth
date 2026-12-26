@@ -23,3 +23,4 @@ import MetaGrowth.DagBitSpectrum
 import MetaGrowth.DagAntichain
 import MetaGrowth.DagSmooth
 import MetaGrowth.DagClassification
+import MetaGrowth.PredicateLimits

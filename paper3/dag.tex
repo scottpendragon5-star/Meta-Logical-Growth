@@ -926,10 +926,312 @@ the computability and reduction arguments. \texttt{DagLattice} and
 \texttt{DagBoolean} construct the lattices and the injective lattice
 homomorphism. \texttt{DagClassification} proves completeness for equality.
 
+\newpage
+\section{A rule of unary predicate substitution}
+Here we change the calculus itself. Add a unary letter $P$, allow it
+in the logical and induction schemata, and add the following rule on
+earlier theorems, without open assumptions:
+\[
+ \frac{A(P)}{A[P(t):=B(t)]}.
+\]
+The notation means simultaneous replacement at all occurrences with their
+respective arguments. The body $B(x)$ may itself contain $P$. Slot zero
+is its sole argument and all auxiliary free slots are closed with zero.
+Substitution under a binder lifts the argument. The result can be used in
+any subsequent rule. Charge the syntax nodes of all written lines, including
+the term and one node at $P(t)$. There is no extra charge for $B$.
+The final sentence is arithmetical and is charged once as the last line.
+
+\begin{theorem}[Unary substitution]\label{thm:unary}
+The rule is conservative over PA for arithmetical conclusions.
+If a proof of cost $c$ reaches $F_{\omega_k}(n)$, then
+\[
+ k<2c+6\quad\text{or}\quad n<c+5.
+\]
+In particular the minimum cost $c$ for $\Fe(n)$ satisfies
+$n<2c+5$ and $c\le An^2$ for $n\ge1$.
+\end{theorem}
+\begin{proof}
+Interpret $P$ by an arithmetic body $R$, starting at $0=0$.
+Commutation with term substitution gives
+\[
+ (A[P:=B])[P:=R]=A[P:=B[P:=R]]
+\]
+with the slot convention above. To simulate a substitution step, derive
+the cited theorem under the composed interpretation. The other steps
+are ordinary PA steps after interpretation. Induction on the cited line
+index yields a finite PA proof. Conversely every PA proof is allowed.
+
+For the quantitative argument, follow dependencies backwards. Write
+$h$ for logical height, counting each connective and binder once.
+Interpreting a formula of mass $a$ has size at most $a|R|$ and height at
+most $a+h(R)$. Indeed term substitution preserves logical height, and
+plugging $t$ increases size by at most a factor $|t|$. If $P$ is absent
+from the cited theorem, skip the substitution. Otherwise $|B|$ is at most
+the mass of the written result, since term instantiation cannot decrease
+size. Maintain $|R|\le2^d$ and $h(R)\le d$, initially with $d=2$.
+At substitution increase $d$ by $|B|$. This fits the cost of the line
+just left, since $|B|\le2^{|B|}$ and earlier indices strictly decrease.
+
+Put $D=c+2$. Thus every interpreted line encountered has size at most
+$2^D$ and rank at most $2D$. The infinitary embedding at line $i$
+starts at height $\omega^3(i+1)$, with cut bound $2D+1$ and numerical
+control $x=2\cdot2^D+12$. Substitution uses the earlier derivation at
+the new interpretation and raises its height. It introduces no cut.
+For $n\ge c+5$ we have $x<2^{n+1}$, and $k\ge2D+2$ suffices for
+the finite tower estimate in Section~16. This gives a smaller witness,
+a contradiction. The upper bound follows from the ordinary tree family.
+\end{proof}
+
+\tagline{Open gap.}
+For unrestricted iterated substitution this leaves a linear lower and
+a quadratic upper bound. The calculus here has a single unary letter.
+
+\newpage
+\section{Restricted induction and finite towers}
+Use a syntactic hierarchy closed under bounded quantifiers. For a formula
+$a$, let $b_+(a)$ and $b_-(a)$ count the required blocks with a leading
+existential or universal block, respectively. Atoms have count zero,
+negation reverses the sign, and implication takes the maximum after
+reversing the sign on its antecedent. Bounded quantifiers preserve both
+counts. Put
+\[
+ b_-(\forall x\,a)=\max(1,b_-(a)),\qquad
+ b_+(\forall x\,a)=b_-(\forall x\,a)+1.
+\]
+Write $\mathrm I\Sigma_\ell$ for the Hilbert system with the same basic
+axioms and induction only for $b_+(a)\le\ell$. At level zero this is
+exactly bounded induction. We use this explicit convention throughout.
+Write $T_\ell(k,n)$ and $D_\ell(k,n)$ for the minimum tree node count
+and structural DAG cost reaching $F_{\omega_k}(n)$, respectively.
+
+\begin{theorem}[Finite tower budgets]\label{thm:fragments}
+There are absolute constants $A,B$ such that for $j\ge32$,
+$j\le n\le 2^{j+1}$ and $\ell\ge Bj$, both minima exist and
+\begin{align*}
+ j^2 &< 128\,T_\ell(j+1,n), & T_\ell(j+1,n)&\le Aj^2,\\
+ j &< 2D_\ell(j+1,n)+4, & D_\ell(j+1,n)&\le Aj .
+\end{align*}
+Independently, every qualifying tree proof of size $c$ for $k,n$ with
+$n\ge2$ satisfies $(k-1)_+^2\le32c+168$ or $2^{n+1}\le8c+12$,
+where $(k-1)_+=\max(k-1,0)$.
+\end{theorem}
+\begin{proof}
+Keep the two parameters separate in the absorption argument of
+Section~2. Given the embedded derivation of height $\omega^3M$,
+cut bound $r+1$ and control $M+4\le x<2^{n+1}$ with $n\ge2$,
+elimination gives a witness at most $H_{\omega_r(\omega^3M)}(x)$.
+Here $\omega_r(\alpha)$ iterates $\alpha\mapsto\omega^\alpha$.
+The same reachability calculation bounds this by $H_{\omega_{r+2}}(x)$.
+Since $x<H_{\omega_{r+2}}(n)$, doubling the ordinal and absorbing it
+in $\omega_{r+3}$ gives a strict bound $F_{\omega_k}(n)$ for $k\ge r+2$.
+
+Appendix~C trimming gives size at most $4c$ and squared line rank at
+most $32c+168$. If both alternatives fail, take $r=k-2$, $x=8c+12$.
+The trimmed matrix has precisely the same witnesses. This proves the
+independent estimate. Moreover $b_+(a)\le2\,\mathrm{rank}(a)$ by induction,
+and an induction line has rank at least that of its body. Thus if
+$32c+168<(r+1)^2$, the trimmed proof belongs to $\mathrm I\Sigma_{2r}$.
+No free variable is introduced, by commutation with term substitution.
+
+For the two-sided estimates use
+$\Fe(j)\le F_{\omega_{j+1}}(n)<\Fe(j+1)$ in the indicated range.
+The first inequality is monotonicity in the input. The second uses
+$n<H_{\omega_{j+2}}(j+1)$ and the same doubling argument. Apply the
+PA lower bounds at $j$. For the upper bounds trim the quadratic PA tree
+proof at $j+1$ as above. In the linear DAG proof each line has rank
+at most twice the vertex count, so restriction already works directly.
+\end{proof}
+
+\tagline{Fixed fragments.}
+For fixed $\ell,k$, even $\ell=k$, tree minima exist and tend to infinity
+with $n$. For $z=F_{\omega_k}(n)$ a closed term $t$ of size at most
+$6(\lfloor\log_2 z\rfloor+1)+1$ computes $z$ by binary recursion.
+A 29-line logical proof of $\exists x\,(x=t)$ suffices. Conversely
+a proof of size $c$ gives $n\le z\le\Fe(2c+12)$ by PA soundness with
+witness bounds. The sharp fixed-fragment asymptotics remain open.
+
+\newpage
+\section{Finite libraries and substitution in fragments}
+Let $\mathcal B$ be a finite list of arithmetic bodies for the unary
+letter. The order of the list is immaterial. Define
+\[
+ W(\mathcal B)=3+\sum_{b\in\mathcal B}|b|,
+\]
+with sizes measured after closing the auxiliary free slots with zero.
+The initial interpretation $0=0$ accounts for the first three nodes.
+
+\begin{theorem}[Finite libraries]\label{thm:library}
+Allow substitution from $\mathcal B$ any number of times. For $n\ge32$
+the minimum tree cost $c$ reaching $\Fe(n)$ satisfies
+\[
+ n^2<128\,W(\mathcal B)c,\qquad c\le A n^2
+\]
+with $A$ independent of the list. Thus each fixed library gives quadratic
+cost. The lower estimate also applies to a library chosen for one proof.
+\end{theorem}
+\begin{proof}
+Maintain a single PA proof containing every past line under each
+interpretation in $\mathcal B$ and the initial interpretation. Axioms,
+modus ponens and generalization can be processed separately under each
+interpretation. A substitution step needs no new line. Its interpretation
+is precisely the cited line evaluated at the chosen arithmetic body,
+which is already available. The size estimate of Section~15 bounds the
+sum of the new sizes at a line of mass $a$ by $aW(\mathcal B)$.
+Truncate at a copy of the final sentence and apply the PA quadratic
+lower bound. Ordinary PA proofs give the upper bound.
+\end{proof}
+
+\begin{theorem}[Substitution with restricted induction]\label{thm:guard}
+Treat $P$ as atomic in the block test. Allow arbitrary iterated
+substitutions by bounded bodies, possibly containing $P$.
+At each $\ell$ the arithmetic consequences are exactly those of
+$\mathrm I\Sigma_\ell$.
+
+For a fixed finite library of bounded arithmetic bodies, in the range
+of Theorem~\ref{thm:fragments} the minimum tree cost $c$ of reaching
+$F_{\omega_{j+1}}(n)$ with this rule satisfies
+\[
+ j^2<128\,W(\mathcal B)c,\qquad c\le A j^2.
+\]
+\end{theorem}
+\begin{proof}
+For a bounded interpretation $R$, both block counts are unchanged by
+interpreting $P$ as $R$. At an atomic occurrence this uses preservation
+of the counts under term substitution. The remaining cases follow from
+the recursive definitions. Thus each interpreted induction body stays
+within its original level. Composition of bounded replacements also
+stays bounded. The simulation in Section~15 now uses only fragment axioms.
+The converse follows by allowing ordinary proofs. For the finite list
+apply the compilation in Theorem~\ref{thm:library} and the PA lower bound
+at $j$, then use the ordinary fragment upper bound of Section~16.
+\end{proof}
+
+\tagline{Why check the body?}
+Substituting an arbitrary formula into induction on $P(x)$ can produce
+an induction instance of arbitrarily high syntactic level. For example,
+iterate $a\mapsto\forall x\,\neg a$ starting with $x=x$. This is a
+syntactic obstruction to the simulation, without a claim of independence.
+
+\tagline{Lean 4.}
+The modules from \texttt{PredicateRule} through \texttt{PredicateLibrary}
+and from \texttt{Fragments} through \texttt{FragmentLibrary} verify
+these statements, using \texttt{TowerControl} for finite tower absorption.
+
+\newpage
+\section{Arithmetic substitutions with no fixed library}
+Here $P$ may occur in any schematic line, but each replacement body is
+arithmetical. A proof can choose its own list of bodies of arbitrary
+size. Charge only the lines, as in Section~15.
+
+\begin{theorem}[Uniform arithmetic substitution]\label{thm:variable}
+For $n\ge32$ the minimum tree cost $c$ reaching $\Fe(n)$ satisfies
+\[
+             n^4<1176^4 c^3,\qquad c\le A n^2 .
+\]
+Thus even a different library for each proof cannot give linear cost.
+\end{theorem}
+\begin{proof}
+Use $m=\lceil c^{1/4}\rceil$, so $1\le m$ and $c\le m^4\le16c$.
+Start with $0=0$. For each substitution that changes its line, store
+the arithmetic body with auxiliary slots closed. Its size is paid by
+an occurrence in the result. All interpretations together have weight
+$W\le c+3\le6m^4$. A backward step uses a stored interpretation or
+retains the current one.
+
+Write $h$ for logical height, with atomic height zero. On each of the
+first four layers of a schematic line, record two numbers for the
+subformula $a$ at each node. Record $h(a[0=0])$ and the greatest
+depth $d$ of an occurrence of $P$ in $a$, taking $d=0$ if absent.
+For an interpretation $R$, the height is the first number if $P$ is
+absent, and otherwise
+\[
+       h(a[R])=\max\{h(a[0=0]),d+h(R)\}.
+\]
+Term substitution preserves heights. Each layer costs at most twice
+the line mass, since subtrees on the layer are disjoint. Also record
+zero and, for each $R$, its height and the heights in its first four
+layers. The resulting list $D$ has sum at most $8c+5W\le38m^4$.
+Every required height lies in $D+D$, including nodes inside a body.
+
+There are at most $14m^2$ distinct entries of $D$. Indeed, the entries
+through $6m^2$ give at most $6m^2+1$ values, and at most $7m^2$
+entries exceed this threshold. At most $2m$ entries exceed $19m^3$.
+Keep the interval $[0,38m^3+6]$ and all sums with one summand above
+$19m^3$. This covers $D+D$ and the basic axioms with at most
+$38m^3+7+28m^3\le73m^3$ heights.
+
+Trim all interpretations using this common set. The four visible layers
+preserve the rules, and the bounded matrix retains its truth under every
+assignment. The cut rank bound is $146m^3$. For $L$ lines, use the
+embedding of Section~15 with numerical control $x=48m^8+12$,
+since $L+4\le x$ and $8cW+12\le x$. If $n\ge147m^3$ then
+$146m^3+2\le n+1$ and $x<2^{8m+6}\le2^{n+1}$. Tower extraction gives
+a witness below $\Fe(n)$, a contradiction. Thus $n<147m^3$.
+Raise to the fourth power and use $m^4\le16c$. Ordinary PA proofs
+give the upper bound.
+\end{proof}
+
+\newpage
+\section{Scope of the height argument}
+\tagline{Restricted induction.}
+In Theorem~\ref{thm:guard}, let each proof select any finite list of
+bounded arithmetic bodies. For $j\ge32$, $j\le n\le 2^{j+1}$ and
+$\ell\ge Bj$, the minimum cost $c$ for $F_{\omega_{j+1}}(n)$ satisfies
+\[
+               j^4<1176^4c^3,\qquad c\le A j^2.
+\]
+The lower bound follows by forgetting the induction restriction and
+using $\Fe(j)\le F_{\omega_{j+1}}(n)$. The upper bound again uses the
+ordinary fragment proof. The constants are independent of the list.
+
+\tagline{How far can counting sums go?}
+For $m\ge1$ put
+\[
+ D=\{0,\ldots,m^2-1\}\ \cup\ \{q m^2:0\le q<m\}.
+\]
+The combined weight is at most $2m^4$. By quotient and remainder,
+$D+D$ contains every integer from $0$ through $m^3-1$.
+Consequently the exponent $3/4$ in the number of heights is sharp
+given just the weight of a list. This example makes no claim that
+a short PA proof realizes those heights or requires all of them.
+
+\tagline{A common family of interpretations.}
+The argument of Theorem~\ref{thm:variable} works under a more general
+hypothesis. Let a finite family contain $0=0$. Require each line to
+be initial, follow by modus ponens or generalization, or have a single
+earlier line whose interpretations cover all interpretations of the
+current line. If both the cost and one sixth of the family weight are
+at most $C$, then $n^4<1176^4 C^3$. This formulation also applies to
+schematic substitutions whenever such a family is available.
+
+\tagline{Why the hypothesis matters.}
+Let $p=P(v_0)$ and $I(a)=(a\to a)$. Take the following seven lines,
+where $A=p\to(I(p)\to p)$ and $B=p\to I(p)$.
+\[
+\begin{array}{rll}
+1,2,3 & A,\quad B,\quad A\to(B\to I(p)) & \text{logical axioms}\\
+4,5   & B\to I(p),\quad I(p) & \text{modus ponens twice}\\
+6     & I(\neg p) & P(x)\gets\neg P(x)\\
+7     & I(\neg(0=0)) & P(x)\gets(0=0)
+\end{array}
+\]
+Line 6 is neither initial nor an instance of the two ordinary rules
+on earlier lines. Only line 5 can match it under interpretation, since
+the first four lines have implications as consequents. Matching line 6
+at $R$ requires line 5 at a predicate of height $h(R)+1$. No nonempty
+finite family is closed under this demand. A backward traversal can
+still use different families on different lines. The sharp budget for
+unrestricted iterated substitution remains open.
+
+\tagline{Lean 4.}
+See \texttt{PredicateUniform} for both minima and \texttt{PredicateLimits}
+for the two examples.
+
 \tagline{Status and source.}
 AI-assisted research draft, without independent peer review. The reference
 throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving
 Translation under Reflection}, Paper~III of this repository, in particular
 Theorem~6.5 and Appendices A--C. This note addresses the graph case of
-Question~9.3. It makes no priority claim.
+Question~9.3 and gives partial results for its other cases. It makes no priority claim.
 \end{document}
