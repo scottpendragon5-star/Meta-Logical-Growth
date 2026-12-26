@@ -128,6 +128,11 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/DagBitSpectrum.lean` | General bit budgets, envelope comparison, interleaved power spectra and a counterexample for square-root sharing. |
 | `MetaGrowth/DagOrder.lean` | Order embeddings of inclusion modulo finite differences, its product with two reference formats, and every countable partial order. |
 | `MetaGrowth/DagAntichain.lean` | Incomparable envelopes, executable sharing rules for an infinite antichain, and an antichain indexed by all binary sequences. |
+| `MetaGrowth/DagSmooth.lean` | Smoothing sharing caps, the sharp inverse-scale bound and preservation of all growth degrees. |
+| `MetaGrowth/DagEffective.lean` | Uniformly computable unit-step caps realizing computable partial orders. |
+| `MetaGrowth/DagSigma.lean`, `DagComplete.lean` | The comparison upper bound and a many-one complete family using bounded program evaluation. |
+| `MetaGrowth/DagLattice.lean`, `DagBoolean.lean` | The bounded distributive lattice of realized degrees, its endpoints and its internal Boolean sublattice. |
+| `MetaGrowth/DagClassification.lean` | Completeness of equality of degrees on the same family. Imports all six effective and algebraic modules. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -150,7 +155,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagAntichain` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagClassification` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -189,6 +194,20 @@ product with the two-element chain. [The formalization](paper3/UPPER.md#incompar
 also gives a countable antichain with computable caps, an antichain
 indexed by all binary sequences with unrestricted caps, and a simultaneous
 realization of every countable partial order in all three formats.
+[Section 12](paper3/dag.pdf#page=12) proves that the entire spectrum
+persists when caps increase by at most one per record. The optimal
+uniform multiplier for the inverse scales under this
+[smoothing operation](paper3/UPPER.md#smoothing-sharing-caps) is the golden ratio.
+
+[Sections 13 and 14](paper3/dag.pdf#page=13) show that every computably
+presented partial order embeds via uniformly computable unit-step caps.
+On one such family, comparison and equality of degrees are both
+$\Sigma^0_2$-complete under computable many-one reductions in each format.
+The [formal statements](paper3/UPPER.md#effective-orders-and-comparison)
+specify the index model. In each format the full degree lattice is
+bounded and distributive. Its only complemented elements are its endpoints,
+yet it contains a copy of the Boolean lattice $\mathcal P(\mathbb N)/\mathrm{Fin}$
+strictly between them.
 
 The following arguments are on paper only:
 

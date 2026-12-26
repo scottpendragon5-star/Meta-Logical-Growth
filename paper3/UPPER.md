@@ -551,6 +551,114 @@ open MetaGrowth.Hardy.PA.Dag.Inclusion
 The executable functions compute the sharing bounds. The growth
 envelopes themselves are defined nonconstructively.
 
+## Smoothing sharing caps
+
+[DagSmooth](../lean/MetaGrowth/DagSmooth.lean) proves Theorem 11 of the
+[addendum](dag.pdf#page=12) in `MetaGrowth.Hardy.PA.Dag.Smoothing`.
+For a nondecreasing cap $f$ with $f(1)\ge 1$, define
+
+$$
+g(0)=0,\qquad g(d+1)=\min\{f(d+1),g(d)+1\}.
+$$
+
+Theorems `rule`, `unit_increment` and `greatest` show that $g$ is the
+largest cap below $f$ starting at zero with successive differences
+in $\{0,1\}$. It satisfies $1\le g(d)\le d$ for $d\ge1$.
+Applying the operation twice gives the same function (`idempotent`).
+
+* For a target $n$, put $r=w_m(n+1)$, with $r=1$ for structural cost.
+  If $nr\le d$, then $S_{m,f}(n)\le d$ implies $S_{m,g}(n)\le d+k$
+  for every cap $f$ exactly when $n^2r\le(d+k)(k+2)$ (`sharp_transfer`).
+  The worst case is the cap that first changes from 1 to the record
+  count at $d$. The uniform test over all targets and formats is
+  $d^2\le(d+k)(k+2)$ (`uniform_iff`).
+* For integers $p\ge0$ and $q>0$, the bound
+  $qS_{m,g}(n)\le(q+p)S_{m,f}(n)$ holds universally exactly when
+  $q^2\le(q+p)p$ (`golden_iff`). This gives the sharp multiplier
+  $(1+\sqrt5)/2$ via its rational cut. This constant applies to the
+  inverse scales. The minimum proof costs involve additional constants.
+* `degree_preserved` and `spectrum_eq` prove that every growth degree
+  survives in each format. For the smoothed staircase caps, `comparison`
+  recovers the full mixed-format order. Both antichains and the
+  simultaneous realization of every countable partial order follow.
+
+For example, after importing `MetaGrowth.DagSmooth`, the switch at 16
+gives relative inverse scale 25 for target 16 after smoothing.
+
+```lean
+open MetaGrowth.Hardy.PA.Dag
+open Smoothing
+#guard 24 * smooth (General.switchAt 16) 24 < 16*16
+#guard 25 * smooth (General.switchAt 16) 25 ≥ 16*16
+#guard cap (Inclusion.column 0) 16 = 3
+#guard cap (Inclusion.column 1) 16 = 2
+```
+
+## Effective orders and comparison
+
+[Section 13](dag.pdf#page=13) uses Mathlib's `Computable` and `Computable₂`.
+The new declarations live under `MetaGrowth.Hardy.PA.Dag.Effective`.
+
+* [DagEffective](../lean/MetaGrowth/DagEffective.lean) proves `universality`
+  and `orderEmbedding`. For a `Primcodable` type with a partial order and a
+  computable Boolean order test, decode the first coordinate of a pair
+  and test membership in a principal lower set. Invalid encodings give
+  false. A bounded forward fold computes the original staircase maximum
+  (`fold_eq`). Both its evaluation and smoothing are uniformly computable.
+  The same caps work simultaneously for all three formats.
+* [DagSigma](../lean/MetaGrowth/DagSigma.lean) defines `SigmaTwo` using
+  an existential natural followed by a universal natural and a total
+  computable Boolean test. `Complete` adds computable many-one hardness
+  for every such predicate on the naturals. For two uniformly computable
+  cap families and fixed formats, `comparison_sigma` proves the upper bound.
+  The test guesses a scale multiplier and checks feasibility transfer
+  for each pair of threshold and scale. No envelope evaluation is needed.
+* [DagComplete](../lean/MetaGrowth/DagComplete.lean) uses indices of type
+  `Nat.Partrec.Code`. At stage $t$, test bounded evaluation of the current
+  input. Emit 1 and increment the input on success. Otherwise emit 0 and
+  try the same input again. The resulting code has finite support exactly
+  when some input diverges (`finite_changes`). Specializing a search for
+  counterexamples to a computable matrix reduces every $\Sigma^0_2$
+  predicate to this condition (`reduce_missing`). The smoothed staircase
+  evaluator is total and computable jointly in the machine and record
+  count (`family_comp`). Both `fixed_target` and `comparison_complete`
+  prove completeness for every choice of a single format.
+* [DagClassification](../lean/MetaGrowth/DagClassification.lean) proves
+  `equality_sigma` and `equality_complete`. The same family witnesses
+  completeness of equality of affine growth degrees. Equality can be
+  tested by comparing the join to the meet. For hardness, the empty
+  support is always almost included in the support under test.
+
+The two-sided index problem uses pairs of machine codes. Every input
+generates valid caps, including codes for partial programs. Arbitrary
+programs proposed as direct evaluators would require separate conditions
+on their domains. No claim about the complexity of validating such
+programs is needed here.
+
+## Algebra of growth degrees
+
+[Section 14](dag.pdf#page=14) fixes a format $m$. In the namespace
+`MetaGrowth.Hardy.PA.Dag.Algebra`, `Level m` is the subtype of degrees
+realized by admissible caps. Representatives need not be computable.
+
+* [DagLattice](../lean/MetaGrowth/DagLattice.lean) constructs a
+  `DistribLattice` and a `BoundedOrder`. Theorems `project_join` and
+  `project_meet` identify join and meet with pointwise cap maximum and
+  minimum. The computable degrees are closed under both operations
+  (`effective_closed`). The bottom is precisely bounded sharing.
+  The top test is $\exists C\ge 1\,\forall n,\ n\le C f(C n r_n)$ with
+  $r_n=w_m(n+1)$, including the width inside the argument of the cap.
+  By `meet_bottom`, two non-bottom degrees have non-bottom meet.
+  Theorem `complemented_iff` classifies all complemented elements.
+* [DagBoolean](../lean/MetaGrowth/DagBoolean.lean) makes `ModFin` a
+  `BooleanAlgebra`. The shared even stages ensure that between two
+  shared thresholds there is at most one optional jump. This gives
+  pointwise preservation of intersection as well as union. The resulting
+  `latticeEmbedding` is an injective `LatticeHom` (`faithful`).
+  Its own least and greatest elements are strictly internal (`interior`).
+  Complements in the image are therefore relative to those two elements.
+  The full lattice is not complemented (`not_complemented`).
+
 ## Reproduction
 
 From `lean/` with the pinned toolchain and Mathlib dependencies available,
@@ -560,7 +668,9 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagAntichain
+lake build MetaGrowth.DagClassification
+lake env leanchecker --fresh MetaGrowth.DagClassification
+lake env leanchecker --fresh MetaGrowth.DagSmooth
 lake env leanchecker --fresh MetaGrowth.DagAntichain
 lake env leanchecker --fresh MetaGrowth.DagBitSpectrum
 lake env leanchecker --fresh MetaGrowth.DagBits
@@ -572,6 +682,7 @@ lake env lean MetaGrowth/Audit.lean
 The audit includes the five PA proofs, their assembly, the minimum
 budget theorems, the graph equivalence, the general comparison criterion,
 the growth spectra, unique parsing, exact bit lengths, the square-root
-counterexample, the order embeddings and the antichain results.
+counterexample, the order embeddings, the antichains, smoothing, effective
+universality, both completeness results and the lattice classification.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

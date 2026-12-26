@@ -29,7 +29,10 @@ records, the optimal cost is within constant factors of the least
 $t\ge n$ with $t f(t)\ge n^2$. This gives a strict spectrum of growth
 rates for power caps. Relative and absolute references give two strictly
 interleaved bit spectra. General caps realize inclusion modulo finite
-sets and admit an infinite antichain of computable rules.
+sets and admit an infinite antichain of computable rules. All growth
+degrees persist when the cap increases by at most one per record.
+They form a bounded distributive lattice in each format. A uniformly
+computable family makes comparison and equivalence $\Sigma^0_2$-complete.
 \end{abstract}
 \maketitle
 
@@ -729,6 +732,199 @@ the additive shift, since both envelopes are nondecreasing and unbounded.
 the comparison. \texttt{DagOrder.lean} constructs the order embeddings.
 \texttt{DagAntichain.lean} proves both antichain results and the late
 crossings. The column caps are executable Lean functions.
+
+\newpage
+\section{Smoothing the sharing cap}
+Let $f$ be nondecreasing with $f(1)\ge1$. Set
+\[
+ g(0)=0,\qquad g(d+1)=\min\{f(d+1),g(d)+1\}.
+\]
+Write $G_{S,f}=G_f$, $S_{S,f}=D_f=S_{R,f}$ and $w_S=1$ for structural
+cost. All three formats use the tests $nr\le d$ and $n^2r\le d f(d)$
+with $r=w_m(n+1)$. In the quantifier below, $g$ depends on $f$ as above.
+
+\begin{theorem}[Smoothing]\label{thm:smooth}
+The function $g$ is the greatest minorant of $f$ starting at zero with
+increments in $\{0,1\}$. It satisfies $g(1)=1$. In every format
+$G_{m,g}\approx_{\rm Lin}G_{m,f}$. More precisely, for $nr\le d$ and $k\ge0$,
+\[
+ \bigl[\forall f,\ S_{m,f}(n)\le d\ \Longrightarrow\
+ S_{m,g}(n)\le d+k\bigr]\quad\Longleftrightarrow\quad
+ n^2r\le(d+k)(k+2).
+\]
+The optimal uniform multiplier for the inverse scales is
+$\varphi=(1+\sqrt5)/2$.
+\end{theorem}
+\begin{proof}
+Induction gives $g\le f$ and maximality, since any such minorant $u$
+satisfies $u(d+1)\le\min\{f(d+1),u(d)+1\}$. Monotonicity follows
+from $g(d)\le f(d+1)$. In particular $g(1)=1$ and $g(d)\le d$.
+
+For $d\ge2$ we have $g(d-1)\ge1$. Induction on $k$ now gives
+$g(d+k)\ge\min\{f(d),k+2\}$. If $S_{m,f}(n)\le d$, the two bounds
+$n^2r\le d f(d)$ and $n^2r\le(d+k)(k+2)$ therefore give
+$n^2r\le(d+k)g(d+k)$. For $d\le1$ this follows from $n^2r\le d^2$
+and $g(d)=d$. Conversely, take $f(t)=1$ for $t<d$ and $f(t)=t$
+thereafter. Then $d$ passes both tests, while $g(d+k)\le k+2$.
+This proves necessity.
+
+Since $n^2r\le d^2$ with equality for $m=R$ and $n=d$, the exact
+test uniform in $m,n$ is
+\[
+ d^2\le(d+k)(k+2).
+\]
+Taking $k=d$ gives $S_{m,f}\le S_{m,g}\le2S_{m,f}$, the first bound
+by $g\le f$. Theorems~\ref{thm:general} and~\ref{thm:bits} give
+the envelope equivalence.
+
+For integers $p\ge0$, $q>0$, the multiplier $1+p/q$ works precisely
+when $q^2\le(q+p)p$. Indeed, under this condition take $k=\lfloor pd/q\rfloor$.
+For $d\ge1$,
+\[
+ d^2\le (d+pd/q)(pd/q)\le(d+k+1)(k+1)\le(d+k)(k+2).
+\]
+Conversely set $d=qx$, $k=px$ for every positive integer $x$. The
+uniform test implies $q^2\le(q+p)p+2(q+p)/x$. This gives the claimed
+rational cut and hence the sharp constant by density.
+\end{proof}
+
+\tagline{Consequences.}
+The embeddings and antichains of Sections~10--11 survive with unit
+increments allowed and all larger jumps forbidden. At $d=16$ the switch
+in the proof changes the relative scale for $n=16$ from $16$ to $25$,
+since $24\cdot10<256\le25\cdot11$. The sharp multiplier concerns
+inverse scales. The minimum proof costs have separate comparison constants.
+
+\tagline{Lean 4.}
+\texttt{DagSmooth.lean} proves the exact tests, the rational cut
+(\texttt{golden\_iff}) and equality of the growth spectra.
+
+\newpage
+\section{Effective orders and the complexity of comparison}
+Use Mathlib's notion of computability by partial recursive functions.
+A uniformly computable family of caps has a total computable evaluator
+$(x,d)\mapsto f_x(d)$, and every $f_x$ is nondecreasing with $f_x(1)\ge1$.
+A unit-step cap starts at zero and has increments in $\{0,1\}$.
+
+\begin{theorem}[Effective universality]\label{thm:effective}
+For a partial order on a \texttt{Primcodable} type with computable order
+test, a single uniformly computable family of unit-step caps realizes
+the order in each of the three formats.
+\end{theorem}
+\begin{proof}
+For $x$ repeat the set of encodings of its predecessors, including $x$
+itself, as in Section~11. Given a pair index, decode its first coordinate.
+An invalid code contributes zero. For a valid code of $y$, use the test
+$y\le x$. Inclusion reflects order by testing the code of $x$.
+To evaluate the staircase at $d$, fold the maximum of enabled thresholds
+at most $d$ over $j<d$, starting at 1. This suffices since $T_j\ge j+2$.
+The fold and the recursion of Theorem~\ref{thm:smooth} are computable
+uniformly in $x,d$. Theorems~\ref{thm:order} and~\ref{thm:smooth}
+give the result.
+\end{proof}
+
+A predicate is $\Sigma^0_2$ if it has the form $\exists i\,\forall t\,
+B(x,i,t)$ with a total computable Boolean test $B$. Completeness uses
+computable many-one reductions from every such predicate on $\N$.
+
+\begin{theorem}[Comparison and equivalence]\label{thm:complete}
+For any two uniformly computable cap families, affine comparison in
+fixed, possibly different, formats is $\Sigma^0_2$. There is one uniformly
+computable family of unit-step caps for which both comparison and equality
+of degrees on pairs of indices are $\Sigma^0_2$-complete in each format.
+Comparison remains complete with a fixed right operand.
+\end{theorem}
+\begin{proof}
+Write $P_{m,f}(n,d)$ for the two scale tests in Section~12.
+The comparison criterion of Theorems~\ref{thm:general} and~\ref{thm:bits}
+gives the computable test
+\[
+ \exists C\,\forall n,d\quad
+ P_{m,f_x}(n,d)\ \Longrightarrow\ P_{u,g_x}(n,Cd).
+\]
+Indeed apply the implication at the least feasible $d$ for necessity
+of the scale bound, and use monotonicity for the converse.
+Pair $n,d$ into one universal variable. Equality uses both comparisons,
+or the single lattice test in Section~14.
+
+For hardness, compile a partial program $e_x$ that on input $i$ searches
+for a $t$ falsifying $B(x,i,t)$. Specialization is computable by the
+$s$-$m$-$n$ theorem. Thus the predicate holds exactly when some input
+diverges. For any program $e$, start with $i_0=0$. At stage $t$, output
+a bit $b_e(t)=1$ if bounded evaluation of $e(i_t)$ succeeds within
+bound $t$, and zero otherwise. Set $i_{t+1}=i_t+b_e(t)$.
+
+A divergent input bounds this counter, so only finitely many bits are
+one. Conversely, eventual constancy leaves an input on which every
+sufficiently late test fails. By completeness and monotonicity of bounded
+evaluation that input diverges. Apply the smoothed staircase to $b_e$.
+Comparison with the all-zero code is precisely finiteness of the support.
+The reverse comparison always holds, so the same reduction gives equality.
+A nowhere-defined program supplies the zero code inside the family.
+\end{proof}
+
+\tagline{Scope.}
+The caps are total even for divergent programs. The theorem does not
+include a separate test of totality for arbitrary proposed cap programs.
+
+\newpage
+\section{The lattice of growth degrees}
+Fix a format $m$ and write $[f]$ for the affine degree of $G_{m,f}$.
+Let $\mathcal L_m$ consist of all such degrees for admissible caps.
+
+\begin{theorem}[Algebraic classification]\label{thm:lattice}
+$\mathcal L_m$ is a bounded distributive lattice, with
+\[
+ [f]\vee[g]=[\max(f,g)],\qquad [f]\wedge[g]=[\min(f,g)].
+\]
+Computable representatives are closed under both operations.
+The only complemented elements are the two endpoints. Writing
+$r_n=w_m(n+1)$, these have the following exact tests.
+\begin{align*}
+ [f]=\bot &\iff \exists K\,\forall d,\quad f(d)\le K,\\
+ [f]=\top &\iff \exists C\ge1\,\forall n,\quad n\le C f(Cnr_n).
+\end{align*}
+Nevertheless the embedding of $\mathcal P(\N)/\mathrm{Fin}$ from
+Section~10 preserves both lattice operations. Its entire image lies
+strictly between $\bot$ and $\top$.
+\end{theorem}
+\begin{proof}
+At a proposed scale $d$, feasibility for $\max(f,g)$ is the disjunction
+of the two tests, and feasibility for $\min(f,g)$ is their conjunction.
+Use the larger of two comparison constants in Section~13 to obtain the
+least upper bound and greatest lower bound properties. This also shows
+that the operations are independent of representatives. Distributivity
+and computability follow pointwise. In particular equality of two degrees
+is equivalent to $[\max(f,g)]\le[\min(f,g)]$.
+
+The bottom is represented by 1 and the top by $d\mapsto d$, since
+$n^2r_n\le d^2$ whenever $nr_n\le d$. The latter cap attains the linear
+floor $nr_n$, giving the stated top test by cancellation for $n>0$.
+Bounded caps give the bottom by rescaling. Conversely let $C$ witness
+comparison to 1. If $f(i)>C$, put $t=i+1$, $n=(C+1)t$ and $d=tnr_n$.
+Then $n^2r_n=(C+1)d\le df(d)$, yet $Cd$ fails for the constant cap 1.
+This proves the bottom test. Two unbounded nondecreasing caps have
+unbounded minimum. Thus a meet equal to $\bot$ forces an operand to be
+$\bot$, and a complementary pair must be the endpoints.
+
+For the staircase family, union gives the pointwise maximum.
+Intersection gives the minimum because at most one optional threshold
+can lie above the last common even threshold and at most $d$.
+Hence finite differences give exactly the kernel of this lattice map
+by Theorem~\ref{thm:order}. Complements in the image are relative to
+$[f_\varnothing]$ and $[f_{\N}]$.
+
+Common jumps make every staircase unbounded. To exclude the global top,
+fix $C\ge1$, choose $t=T_i>3C$ and put $n=t^2$. The logarithm bound
+of Section~9 gives $r_n\le3t$. Hence $Cnr_n<t^4=T_{i+1}$ and
+$C f_X(Cnr_n)\le Ct<n$, contradicting the top test.
+\end{proof}
+
+\tagline{Lean 4.}
+\texttt{DagEffective}, \texttt{DagSigma} and \texttt{DagComplete} formalize
+the computability and reduction arguments. \texttt{DagLattice} and
+\texttt{DagBoolean} construct the lattices and the injective lattice
+homomorphism. \texttt{DagClassification} proves completeness for equality.
 
 \tagline{Status and source.}
 AI-assisted research draft, without independent peer review. The reference

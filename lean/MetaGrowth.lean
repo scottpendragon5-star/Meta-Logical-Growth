@@ -21,3 +21,5 @@ import MetaGrowth.DagSpectrum
 import MetaGrowth.DagBits
 import MetaGrowth.DagBitSpectrum
 import MetaGrowth.DagAntichain
+import MetaGrowth.DagSmooth
+import MetaGrowth.DagClassification
