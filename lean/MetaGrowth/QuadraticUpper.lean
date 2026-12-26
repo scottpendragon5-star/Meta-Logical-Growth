@@ -9,6 +9,7 @@ import MetaGrowth.HistoryComplete
 The arithmetic history checker is concrete and verified. The growing
 proof is assembled in PAEmbed's calculus given four PA scripts.
 UpperCover reduces these script requirements to two arithmetic proofs.
+UpperRouteCover supplies coverage, leaving base progressiveness.
 See explicit_family for the unconditional result.
 -/
 namespace MetaGrowth.Hardy.PA.Upper

@@ -1,10 +1,11 @@
 # Paper III, Theorem 6.5 — tree proof upper bound
 
-**Status.** The matching upper bound is conditional on two fixed proofs
-in PA. The statement `Upper.explicit_family` is unconditional. All names
-below are relative to `MetaGrowth.Hardy.PA`. The statement for four
-templates is in [QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean).
-The reduction to two proofs is in [UpperCover](../lean/MetaGrowth/UpperCover.lean).
+**Status.** Arithmetic coverage is proved in PA for the route comparisons.
+The matching upper bound still requires base progressiveness. The statement
+`Upper.explicit_family` is unconditional. Names below are relative to
+`MetaGrowth.Hardy.PA`. The four-template result is in
+[QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean), and the reduction
+to base progressiveness is in [UpperRouteCover](../lean/MetaGrowth/UpperRouteCover.lean).
 
 ## What has been proved
 
@@ -93,7 +94,7 @@ ordinary PA proofs. Neither proof has a growth bound as a hypothesis.
 | `peak` | [UpperPeak](../lean/MetaGrowth/UpperPeak.lean) uses progressiveness at ordinal zero and one, then equality substitution at $0+0$. | None for the guarded system |
 | `fall` | [UpperJumpOut](../lean/MetaGrowth/UpperJumpOut.lean) and [UpperFall](../lean/MetaGrowth/UpperFall.lean) instantiate a jump at base ordinal zero and transfer the result from code $2i$ to code $2(i+1)$. | None for the guarded system |
 | `initial` | [UpperInitial](../lean/MetaGrowth/UpperInitial.lean) derives both polarities and transports unpolarized progressiveness. | A PA proof of `baseProgress` |
-| `rise` | [UpperRise](../lean/MetaGrowth/UpperRise.lean) and [UpperSegments](../lean/MetaGrowth/UpperSegments.lean) derive the compact step from an ordinary jump and prove the latter by induction on a stage number. | A PA proof of `Segments.coverage` |
+| `rise` | [UpperRise](../lean/MetaGrowth/UpperRise.lean) and [UpperSegments](../lean/MetaGrowth/UpperSegments.lean) derive the compact step from an ordinary jump and prove the latter by induction on a stage number. | Discharged by `Routes.coverage_pa` for the route guards |
 
 The local deduction rules in [HilbertDeduction](../lean/MetaGrowth/HilbertDeduction.lean)
 discharge assumptions with A1 and A2. Generalization shifts the local context
@@ -116,9 +117,8 @@ induction directly, so it needs no such derivation as an input.
 ### Guard conventions
 
 The formula family for the current reduction is `Upper.system d t r`.
-The raw guards $d,t,r$ must eventually implement the notation domain,
-the lower comparison and the comparison with $b+\omega^a$. The wrapper
-makes three properties available by definition.
+The raw guards $d,t,r$ determine the notation domain and two comparison
+relations. The wrapper makes three properties available by definition.
 
 - The domain includes code 1 and every even number.
 - Code 1 has no predecessors. The predecessor test at code 0 is equality
@@ -127,49 +127,85 @@ makes three properties available by definition.
   notation below code $2(i+1)$. All other cases rely on $r$.
 
 These conventions explain why `peak` and `fall` require no arithmetic
-hypotheses. They do not establish progressiveness or coverage for
-arbitrary raw guards. In particular, the history checker accepts
-noncanonical codes. A domain of canonical notations would avoid treating
-two different codes of one ordinal as equal in the base case below.
+hypotheses. The new construction specializes the raw guards. It does
+not assert that arbitrary guards satisfy coverage.
 
-### The two open arithmetic obligations
+### Arithmetic coverage in PA
 
-Choose the same $d,t,r$ for both proofs and a formula $C(z,i,s)$ for
-membership in a stage of a sequence of initial segments. Write $D,L,R$
-for the wrapped guards. The target hypotheses of `Upper.minimum_of_cover`
-are exactly
+[UpperRoutes](../lean/MetaGrowth/UpperRoutes.lean) defines a table of
+proposed predecessor edges. A record for $y$ below $n$ must supply a plan
+for every decomposition of $n$ into head exponent $a$ and tail $b$.
+A plan either identifies $y$ with a domain element $b$, or supplies a
+finite route from the cut at $b$ to the point $y$.
+
+A cut at $c$ stands for the whole set $L(-,c)$. The initial cuts must
+be at $b$, with no initial points. A cut added at the next stage must
+decompose into a smaller exponent $e$ and a preceding cut $c$.
+A new point can mark the endpoint of a preceding cut in the domain,
+again with a smaller exponent. Each exponent comparison is checked
+against the same table with the two bottom cases handled separately.
+The formula checking a table contains no recursive call to itself.
+
+[UpperRouteSteps](../lean/MetaGrowth/UpperRouteSteps.lean) proves in PA
+that a cited edge yields a predecessor comparison by reusing the table.
+This establishes `Segments.start` and `Segments.advance`. The proof in
+[UpperRouteCover](../lean/MetaGrowth/UpperRouteCover.lean) also treats
+the extra tower disjunct and the exceptional code 0. Its conclusion is
 
 ```lean
-PAProves (baseProgress (system d t r))
-PAProves (Segments.coverage (system d t r) w)
+Routes.coverage_pa (t : Routes.Tables) :
+  PAProves (Segments.coverage (Routes.lang t) (Routes.stages t))
 ```
 
-Here $w$ is the syntax of $C$. The predicate `PAProves` requires an actual
-nonempty `Proof PAax` ending with the indicated formula.
+This implication holds independently of which entries the table
+formulas recognize. Its proof does not assume that a table exists
+for any particular fundamental step. These guards need only support
+the PA derivations. No equivalence with the full ordinal order, or
+with the full comparison against $b+\omega^a$, is claimed.
 
-1. **Base progressiveness.** Let $A(a)$ assert that for every input the
-   concrete history checker has an output and a history beneath a common
-   bound. Derive $D(a)\to((\forall z\,(L(z,a)\to A(z)))\to A(a))$
-   universally in PA. This requires internal arithmetic for constructing
-   and extending certificates. The external existence proof above does
-   not discharge this obligation.
-2. **Coverage.** For $D(a)$ and $R(y,b,a)$, show that $L(y,b)$, or
-   $D(b)$ and $b=y$, or $y$ occurs in a stage of a suitable sequence.
-   A suitable sequence starts inside $L(-,b)$. Each member $z$ of stage
-   $i+1$ either belongs to stage $i$ or satisfies $R(z,c,e)$ for some
-   $L(e,a)$ with $L(-,c)$ included in stage $i$. The Lean formula uses
-   the classical contrapositive with free parameters $y,b,a$ at indices
-   0, 1, 2. `Segments.coverage_independent` verifies independence of the
-   predicate argument.
+[UpperRecords](../lean/MetaGrowth/UpperRecords.lean) instantiates all
+five table formulas as `Routes.records`. A cutoff bounds the indices
+queried by each divisibility table. `exact_table` verifies in the
+standard model that any finite set of relevant records can be encoded.
+The formulas allow multiple codes for the same Cantor expression.
+The output matrix stays unchanged.
 
-The induction formula in `Segments.induction_line` asserts that every
-member of stage $i$ satisfies the previous predicate. With the two
-arithmetic inputs, `Upper.upper_of_cover` yields the quadratic upper
-bound and `Upper.minimum_of_cover` yields the two-sided estimate.
+### Remaining PA proof of base progressiveness
 
-The three unused guards in `History.concrete` are placeholders solely for
-projecting the output matrix. They are absent from that matrix. No claim
-is made that those placeholders satisfy the arithmetic obligations.
+Write $l$ for `Routes.lang Routes.records`. The only hypothesis of
+`Routes.minimum_of_base Routes.records` is
+
+```lean
+PAProves (baseProgress (Routes.lang Routes.records))
+```
+
+Here $A(a)$ says that every input has an output and a history below
+a common bound. The target is the universal closure of
+$D(a)\to((\forall z\,(L(z,a)\to A(z)))\to A(a))$.
+[UpperBaseCases](../lean/MetaGrowth/UpperBaseCases.lean) derives this
+formula from the following five fields of `Routes.Base.Closure l`.
+Each field requires an actual PA proof of the indicated formula.
+
+| Field | Arithmetic formula | Open construction |
+|---|---|---|
+| `classify` | `splitCases` | Give the empty case, a zero head with a lower tail, or a certified step to a lower code for every input. |
+| `zero` | `leafRun` | Build the evaluation certificate for code 1, the empty expression. |
+| `extendRun` | `addCopy` | From totality at the tail and a run on $i$ copies, construct a run on $i+1$ copies. |
+| `successorRun` | `finishCopies` | Package the run on $x+1$ copies into the successor computation at input $x$. |
+| `limitRun` | `liftStep` | Combine a certified fundamental step and the run at its target into the required root computation. |
+
+`Base.iter_induction` uses the PA induction axiom on the number of copies.
+`Base.progress_pa` combines all three cases. `Base.minimum` and
+`Base.upper` still depend on the five proofs.
+
+[UpperRouteModel](../lean/MetaGrowth/UpperRouteModel.lean) proves that
+every checked step at a denoting input admits a lower edge in the
+standard model. This includes the repeated-copy and nested-step cases.
+[UpperClassify](../lean/MetaGrowth/UpperClassify.lean) proves
+`Standard.splitCases_sat` for the precise classification formula by
+packing a single fundamental step, without invoking Hardy totality.
+This checks compatibility with the history checker. It leaves the
+internal derivation of `classify` open.
 
 ## Reproduction
 
@@ -177,7 +213,7 @@ From `lean/` with the pinned toolchain and Mathlib dependencies available,
 run the following commands.
 
 ```sh
-lake build MetaGrowth.UpperCover
+lake build MetaGrowth.UpperClassify
 lake build MetaGrowth
 lake env lean MetaGrowth/Audit.lean
 ```

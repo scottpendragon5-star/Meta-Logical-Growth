@@ -13,15 +13,13 @@ private theorem index_bound {b k a x y z : ℕ} (hk : k ≤ 2) (ha : a ≤ b)
     index k a x y z ≤ index 2 b b b b :=
   Nat.succ_le_succ (key_mono hk (key_mono ha (key_mono hx (key_mono hy hz))))
 
-theorem complete {a : ℕ} {α : CE} (ha : Den a α) (x : ℕ) :
-    ∃ w, check a x (F α x) w := by
-  let c := consCode a 1
-  have hnode : node c a 1 := cons_node _ _
-  have dc : Den c (opow α) := .cell hnode ha .nil
-  rw [F_eq_H]
-  let y := H (opow α) x
-  obtain ⟨s,n,hroot,hs⟩ := build_eval dc x
-  let b := n+c+x+y+1
+/-- Pack any finite certificate, allowing the caller to choose a
+strict lower bound on the box size for external operands. -/
+theorem pack_fact {f : Fact} (h : Can f) (m : ℕ) :
+    ∃ b d w, m < b ∧ b < w ∧ d < w ∧ recorded d w f ∧
+      copies b d w ∧ steps b d w ∧ runs b d w := by
+  obtain ⟨s,n,hroot,hs⟩ := h
+  let b := n+m+1
   obtain ⟨d,w,hb,hd,hr,he⟩ := encode s (index 2 b b b b) b
   have good (f : Fact) (hi : f.idx ≤ index 2 b b b b) (h : recorded d w f) :
       justified b d w f := hs b (by unfold b; omega) d w hr f (he f hi h)
@@ -34,8 +32,18 @@ theorem complete {a : ℕ} {α : CE} (ha : Den a α) (x : ℕ) :
   have hrun : runs b d w := by
     intro u h1 i h2 v h3 r
     exact good (.eval u i v) (index_bound (by decide) h1.le h2.le h3.le (Nat.zero_le _)) r
-  exact ⟨w,b,hb,d,hd,c,by unfold b; omega,by unfold b; omega,
-    by change y < b; unfold b; omega,hnode,hr _ hroot,hc,hstep,hrun⟩
+  exact ⟨b,d,w,by unfold b; omega,hb,hd,hr _ hroot,hc,hstep,hrun⟩
+
+theorem complete {a : ℕ} {α : CE} (ha : Den a α) (x : ℕ) :
+    ∃ w, check a x (F α x) w := by
+  let c := consCode a 1
+  have hnode : node c a 1 := cons_node _ _
+  have dc : Den c (opow α) := .cell hnode ha .nil
+  rw [F_eq_H]
+  let y := H (opow α) x
+  obtain ⟨b,d,w,hm,hb,hd,hr,hc,hstep,hrun⟩ := pack_fact (build_eval dc x) (c+x+y)
+  exact ⟨w,b,hb,d,hd,c,by omega,by omega,
+    by change y < b; omega,hnode,hr,hc,hstep,hrun⟩
 
 theorem graph_iff (i x y : ℕ) : (∃ w, check (i+i) x y w) ↔ y = F (tower i) x := by
   constructor

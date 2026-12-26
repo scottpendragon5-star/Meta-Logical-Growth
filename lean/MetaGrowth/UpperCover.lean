@@ -1,11 +1,12 @@
 import MetaGrowth.UpperSegments
 
 /-!
-# The remaining arithmetic obligations for the quadratic upper bound
+# The two arithmetic inputs to the quadratic upper bound
 
 There are two fixed PA formulas to derive. The second uses free
 variables as parameters. Neither contains an extra predicate
-symbol, a proof parameter, or a size hypothesis.
+symbol, a proof parameter, or a size hypothesis. UpperRouteCover
+supplies the second proof for certificate-based guards.
 -/
 namespace MetaGrowth.Hardy.PA.Upper
 open Build Compact Fm Peak
