@@ -501,6 +501,56 @@ with $C K_A(n)<K_R(n)w_A(n+1)$ for every prescribed $C$. Both
 prices minimize actual stream lengths. The cap in the earlier fixed-$b$
 theorem stays constant while the table size varies.
 
+## Incomparable envelopes
+
+Theorems 9 and 10 of the [addendum](dag.pdf#page=10) use the namespace
+`MetaGrowth.Hardy.PA.Dag.Inclusion`. A `Code` is a function from natural
+numbers to booleans. In the following statements it denotes a set $X$.
+
+* [DagStaircase](../lean/MetaGrowth/DagStaircase.lean) starts with $T_0=2$
+  and sets $T_{i+1}=T_i^4$. Every even stage is enabled. Stage $2i+1$
+  is enabled exactly when $i\in X$. The cap `limit` is the greatest
+  enabled threshold at most $d$, or 1 if none exists. At an enabled
+  threshold $n$, `exact_jump` gives the exact inverse scale $n w_m(n+1)$.
+  This equality concerns the scale, while the minimum budget is bounded
+  on both sides by constant multiples. At a missed odd stage, even the
+  other reference format cannot compensate for the loss of sharing
+  (`missed_jump`).
+* [DagInclusion](../lean/MetaGrowth/DagInclusion.lean) proves `comparison`.
+  One envelope is affinely dominated by another exactly when the first
+  set is included in the second except for finitely many elements and
+  the format rank does not decrease. Fixed width has rank 0. Relative
+  and structural cost have rank 1. This rank test is for these specific
+  caps, which all jump together infinitely often.
+* [DagOrder](../lean/MetaGrowth/DagOrder.lean) uses Mathlib's
+  `Antisymmetrization` for both quotients. `modFinEmbedding` and
+  `productEmbedding` are order embeddings into growth degrees.
+  Repeating each bit on an infinite column converts ordinary inclusion
+  to almost inclusion (`repeat_iff`). Applying this to principal lower
+  sets proves `countable_universality` and `countableEmbedding`.
+* [DagAntichain](../lean/MetaGrowth/DagAntichain.lean) gives executable
+  caps `columnCap i`. The codes are the disjoint columns with first
+  coordinate $i$ under `Nat.unpair`. The theorem `infinite_antichain`
+  allows different formats for different indices. For columns 0 and 1,
+  `pair_crossings` gives failures of either proposed affine comparison
+  at arbitrarily large budgets. Repeating graphs of binary sequences
+  yields `continuum_degrees`, an injective family of incomparable
+  quotient elements. This family permits arbitrary membership oracles.
+
+For example, after importing `MetaGrowth.DagAntichain` the following
+checks show which cap is larger at two odd stages.
+
+```lean
+open MetaGrowth.Hardy.PA.Dag.Inclusion
+#guard columnCap 0 16 = 16
+#guard columnCap 1 16 = 2
+#guard columnCap 0 (2^1024) = 2^256
+#guard columnCap 1 (2^1024) = 2^1024
+```
+
+The executable functions compute the sharing bounds. The growth
+envelopes themselves are defined nonconstructively.
+
 ## Reproduction
 
 From `lean/` with the pinned toolchain and Mathlib dependencies available,
@@ -510,7 +560,8 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagBitSpectrum
+lake build MetaGrowth.DagAntichain
+lake env leanchecker --fresh MetaGrowth.DagAntichain
 lake env leanchecker --fresh MetaGrowth.DagBitSpectrum
 lake env leanchecker --fresh MetaGrowth.DagBits
 lake env leanchecker --fresh MetaGrowth.DagSpectrum
@@ -520,6 +571,7 @@ lake env lean MetaGrowth/Audit.lean
 
 The audit includes the five PA proofs, their assembly, the minimum
 budget theorems, the graph equivalence, the general comparison criterion,
-the growth spectra, unique parsing, exact bit lengths and the square-root counterexample.
+the growth spectra, unique parsing, exact bit lengths, the square-root
+counterexample, the order embeddings and the antichain results.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

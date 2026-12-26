@@ -28,7 +28,8 @@ For any positive nondecreasing sharing cap $f(d)$ on graphs of $d$
 records, the optimal cost is within constant factors of the least
 $t\ge n$ with $t f(t)\ge n^2$. This gives a strict spectrum of growth
 rates for power caps. Relative and absolute references give two strictly
-interleaved bit spectra. We specify the results checked in Lean.
+interleaved bit spectra. General caps realize inclusion modulo finite
+sets and admit an infinite antichain of computable rules.
 \end{abstract}
 \maketitle
 
@@ -473,12 +474,6 @@ For the power rules of Section~6, \texttt{DagEnvelope.lean} gives
 $T_\alpha(n)\le D_{b_\alpha}(n)\le2T_\alpha(n)$, extending the budget
 estimate to every $n\ge1$.
 
-\tagline{Status and source.}
-AI-assisted research draft, without independent peer review. The reference
-throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving
-Translation under Reflection}, Paper~III of this repository, in particular
-Theorem~6.5 and Appendices A--C. This note addresses the graph case of
-Question~9.3. It makes no priority claim.
 \newpage
 \section{General bit budgets}
 Use the two codes of Section~4 with implicit premises. All $d$ slots
@@ -615,4 +610,130 @@ Theorem~\ref{thm:bits}. \texttt{BitPower.lean} and \texttt{BitSpectrum.lean}
 prove the integer tests and strict comparisons of Theorem~\ref{thm:bit-spectrum}
 using the rational bounds of Section~6. \texttt{DagBitSpectrum.lean}
 verifies the unbounded factor for minimum stream lengths.
+\newpage
+\section{An exact order embedding}
+Write $X\subseteq^*Y$ when $X\setminus Y$ is finite. Identify subsets
+of $\N$ that differ at only finitely many places, obtaining
+$\mathcal P(\N)/\mathrm{Fin}$. Identify growth envelopes under
+$\approx_{\rm Lin}$, and order their classes by $\le_{\rm Lin}$.
+We use $A$ for fixed absolute fields, $R$ for relative fields and $S$
+for structural cost. Give them ranks $\rho(A)=0$ and
+$\rho(R)=\rho(S)=1$.
+
+\tagline{Construction.}
+Take $T_0=2$, $T_{i+1}=T_i^4$. For $X\subseteq\N$, use the stages
+\[
+ I_X=\{2i:i\in\N\}\cup\{2i+1:i\in X\},\qquad
+ f_X(d)=\max\bigl(\{1\}\cup\{T_j:j\in I_X,\ T_j\le d\}\bigr).
+\]
+The cap is positive and nondecreasing, with $f_X(d)\le d$ for $d\ge1$.
+Given a membership test for $X$, it is computed by stopping at the first
+threshold above $d$. Let $E_{m,X}$ denote the envelope with this cap
+in format $m$.
+
+\begin{theorem}[Order embedding]\label{thm:order}
+For all subsets $X,Y$ and all three formats,
+\[
+ E_{m,X}\le_{\rm Lin}E_{u,Y}
+ \quad\Longleftrightarrow\quad X\subseteq^*Y\ \text{ and }\ \rho(m)\le\rho(u).
+\]
+Thus each format realizes $\mathcal P(\N)/\mathrm{Fin}$. Together
+the two bit formats realize its product with the chain $0<1$.
+\end{theorem}
+
+\begin{proof}
+Structural cost and relative cost give equivalent envelopes by
+Theorems~\ref{thm:general} and~\ref{thm:bits}, since $w_R=1$. Work
+with the two bit modes and write $D_{m,X}=S_{m,f_X}$.
+If $X\subseteq^*Y$, then $f_X(d)\le K f_Y(d)$ for a fixed $K\ge1$.
+Indeed every jump specific to $X$ lies below a fixed threshold.
+If also $\rho(m)\le\rho(u)$, then $w_u\le w_m$.
+For $d=D_{m,X}(n)$ the two scale inequalities for $(u,Y)$ hold
+at $Kd$. Theorem~\ref{thm:bits} gives domination.
+
+Conversely suppose $D_{u,Y}(n)\le C D_{m,X}(n)$ for every $n\ge1$.
+At every active stage $j\in I_X$, setting $n=T_j$ gives
+$D_{m,X}(n)=n w_m(n+1)$. Indeed the linear constraint is attained,
+and $f_X(n)=n$ suffices for the product constraint. At common even
+stages this rules out $(m,u)=(R,A)$ because $w_A(n+1)$ is unbounded.
+
+Suppose $i\in X\setminus Y$. Put $t=T_{2i}$, $n=t^4$ and
+$w=w_m(n+1)$. If $3C<t$, then $w\le3t^2$ by the logarithm
+estimate in Section~9. Hence $Cwt<n$. The candidate $d=Cnw$
+lies below $n^2$, thus below the next threshold $n^4$.
+Since $Y$ skipped the jump at $n$, we have $f_Y(d)\le t$. Therefore
+\[
+ d f_Y(d)\le Cnwt<n^2\le n^2 w_u(n+1),
+\]
+contradicting the assumed scale bound. Only finitely many such $i$
+are possible. Mutual domination now gives precisely equality of the
+two quotient coordinates.
+\end{proof}
+
+\newpage
+\section{Incomparable envelopes and antichains}
+Fix a computable bijection $\langle i,j\rangle$ from $\N^2$ to $\N$
+with $\langle i,j\rangle\ge\max(i,j)$. We use Lean's \texttt{Nat.pair}.
+For $U\subseteq\N$ put $R(U)=\{\langle i,j\rangle:i\in U,\ j\in\N\}$.
+Then
+\[
+ R(U)\subseteq^* R(V)\quad\Longleftrightarrow\quad U\subseteq V.
+\]
+One missing element gives infinitely many missing pairs.
+
+\begin{theorem}[Antichains and countable orders]\label{thm:antichain}
+There is a uniformly computable sequence of caps whose envelopes
+are pairwise incomparable, even if the formats differ between indices.
+With arbitrary caps there is an antichain indexed by all binary sequences.
+Every countable partial order embeds in the growth degrees of each format.
+\end{theorem}
+\begin{proof}
+Take $X_i=R(\{i\})$. These are disjoint infinite columns. For $i\ne j$,
+neither almost inclusion holds, so Theorem~\ref{thm:order} rules out
+both directions of domination. Membership in $X_i$ checks the first
+coordinate of the inverse pairing function against $i$.
+
+For a binary sequence $a$ let $U_a=\{\langle i,a(i)\rangle:i\in\N\}$.
+Inclusion of two such graphs implies equality of the sequences.
+The caps for $R(U_a)$ therefore give the stated antichain. This
+construction uses the bits of $a$ and makes no computability claim
+for arbitrary sequences.
+
+For a countable partially ordered set $P$ choose an injection
+$\ell:P\to\N$. Assign to $x$ the set $U_x=\{\ell(y):y\le x\}$.
+Then $U_x\subseteq U_z$ exactly when $x\le z$, as witnessed by
+$\ell(x)$ for the reverse implication. Apply the same construction
+to $R(U_x)$. The caps work simultaneously in all three formats.
+\end{proof}
+
+\tagline{An explicit pair.}
+For $X_0,X_1$, the following are the exponents of two in the cap
+at $d=2^e$. The common jumps and the two different choices are visible.
+\begin{center}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+$e$ & 1 & 4 & 16 & 64 & 256 & 1024\\
+\midrule
+$\log_2 f_{X_0}(2^e)$ & 1 & 4 & 16 & 64 & 256 & 256\\
+$\log_2 f_{X_1}(2^e)$ & 1 & 1 & 16 & 16 & 256 & 1024\\
+\bottomrule
+\end{tabular}
+\end{center}
+Writing $F=E_{m,X_0}$ and $H=E_{u,X_1}$, for every $c,d,N$ there
+are $L,M\ge N$ with $F(L)>H(cL+d)$ and $H(M)>F(cM+d)$.
+Otherwise an eventual bound would extend to all inputs by increasing
+the additive shift, since both envelopes are nondecreasing and unbounded.
+
+\tagline{Lean 4.}
+\texttt{DagStaircase.lean} and \texttt{DagInclusion.lean} verify
+the comparison. \texttt{DagOrder.lean} constructs the order embeddings.
+\texttt{DagAntichain.lean} proves both antichain results and the late
+crossings. The column caps are executable Lean functions.
+
+\tagline{Status and source.}
+AI-assisted research draft, without independent peer review. The reference
+throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving
+Translation under Reflection}, Paper~III of this repository, in particular
+Theorem~6.5 and Appendices A--C. This note addresses the graph case of
+Question~9.3. It makes no priority claim.
 \end{document}

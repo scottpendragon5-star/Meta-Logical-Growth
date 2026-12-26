@@ -126,6 +126,8 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/DagSpectrum.lean` | Size-dependent sharing, affine growth comparison, strict separation and an infinite chain. |
 | `MetaGrowth/DagBits.lean` | Minimum bit lengths for signed relative and fixed-width absolute references, including a prefix code for physical tables. |
 | `MetaGrowth/DagBitSpectrum.lean` | General bit budgets, envelope comparison, interleaved power spectra and a counterexample for square-root sharing. |
+| `MetaGrowth/DagOrder.lean` | Order embeddings of inclusion modulo finite differences, its product with two reference formats, and every countable partial order. |
+| `MetaGrowth/DagAntichain.lean` | Incomparable envelopes, executable sharing rules for an infinite antichain, and an antichain indexed by all binary sequences. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -148,7 +150,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagBitSpectrum` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagAntichain` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -179,6 +181,14 @@ gives a different prediction. For $b(d)=\lfloor d^{1/2}\rfloor$, the
 fixed-width minimum is $\Theta(n^{4/3}(\log(n+2))^{2/3})$. Spare zero
 records increase the cap while adding no reference fields. The bit
 spectra strictly interleave for every pair of separated power exponents.
+
+[Sections 10 and 11](paper3/dag.pdf#page=10) exhibit sharing caps whose
+growth degrees realize $\mathcal P(\mathbb N)/\mathrm{Fin}$ under
+inclusion modulo finite sets. With both bit formats they realize its
+product with the two-element chain. [The formalization](paper3/UPPER.md#incomparable-envelopes)
+also gives a countable antichain with computable caps, an antichain
+indexed by all binary sequences with unrestricted caps, and a simultaneous
+realization of every countable partial order in all three formats.
 
 The following arguments are on paper only:
 
