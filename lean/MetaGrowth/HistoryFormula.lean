@@ -11,7 +11,7 @@ well-founded descent, so rows need no time stamps or proof pointers.
 namespace MetaGrowth.Hardy.PA.History
 open Fm Compact
 
-private def someBelow (t : Tm) (a : Fm) := neg (ball t (neg a))
+def someBelow (t : Tm) (a : Fm) := neg (ball t (neg a))
 
 private theorem sat_someBelow (t : Tm) (a : Fm) (ρ : ℕ → ℕ) :
     sat (someBelow t a) ρ ↔ ∃ i < t.eval ρ, sat a (scons i ρ) := by

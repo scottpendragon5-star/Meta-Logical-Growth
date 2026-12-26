@@ -102,11 +102,15 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/PAEmbed.lean` | Embedding with separate bounds for proof size and cut rank (`embed_of_rank`), and the witness bound of Paper III, Proposition 6.3 (`PA_upper`). |
 | `MetaGrowth/Trimming.lean` | Paper III, Appendix C. Trimming, substitution and rank estimates on the syntax used in `PAEmbed.lean`. |
 | `MetaGrowth/Quadratic.lean` | Paper III, Theorem 6.5, lower bound. `quadratic_lower` combines proof trimming, embedding, cut elimination and ordinal comparison to bound a witness. |
-| `MetaGrowth/QuadraticUpper.lean` | Paper III, Theorem 6.5, [upper-bound work in progress](paper3/UPPER.md). An explicit sentence family with a verified witness threshold and an unconditional quadratic lower bound. |
+| `MetaGrowth/QuadraticUpper.lean` | Paper III, Theorem 6.5, [weighted tree proof](paper3/UPPER.md). An explicit sentence family with a verified witness threshold and an unconditional quadratic lower bound. |
 | `MetaGrowth/UpperCover.lean` | The four Hilbert templates reduced to two fixed arithmetic proofs. The peak and descent are verified. |
 | `MetaGrowth/UpperRouteCover.lean` | PA derivation of arithmetic coverage for certificate-based comparisons, including the tower case. |
-| `MetaGrowth/UpperBaseCases.lean` | Derivation of base progressiveness from five open local PA proofs, including a PA induction on the copy count. |
+| `MetaGrowth/UpperBaseCases.lean` | Derivation of base progressiveness from five fixed local PA proofs, including a PA induction on the copy count. |
 | `MetaGrowth/UpperClassify.lean` | Standard-model verification of the case split and the lower edges needed for fundamental steps. |
+| `MetaGrowth/PAModel.lean` | Completeness for the Hilbert system of PAEmbed, with equality and bounded quantifiers. |
+| `MetaGrowth/PAEncode.lean` | Exact divisibility tables for definable predicates on bounded intervals in countable PA models. |
+| `MetaGrowth/PAClassify.lean` | The last of the five PA proofs, using induction on copy count and numerical notation codes. |
+| `MetaGrowth/QuadraticBudget.lean` | Paper III, Theorem 6.5 for weighted trees. `Upper.quadratic_budget` proves the two-sided estimate with no proof hypotheses. |
 | `MetaGrowth/Polar.lean` | Paper III, Lemma A.2. Semantic checks of the two polarity identities and the selector block. |
 | `MetaGrowth/Dag.lean` | Paper III addendum. Lower bounds for decoded DAGs, including bounded sharing, and the syntax of the shared Gentzen jumps. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
@@ -131,14 +135,14 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.Dag MetaGrowth.UpperClassify` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.Dag MetaGrowth.QuadraticBudget` in `lean/`.
 
-For the tree-format upper bound, `Upper.explicit_family` verifies the size,
-truth, witness threshold and lower bound of a concrete family of sentences.
-`Upper.Routes.minimum_of_base` derives a two-sided estimate for the minimum
-weighted cost given a PA proof of base progressiveness for the same guards.
-The [formalization notes](paper3/UPPER.md) describe the route certificates
-and the five local PA proofs still needed in the base argument.
+For the weighted tree format, `Upper.quadratic_family` supplies proofs of
+the explicit sentences at cost at most $An^2$ for $n\ge1$.
+`Upper.quadratic_budget` proves that for $n\ge32$ the minimum $k$ over
+all qualifying descriptions satisfies $n^2<128k$ and $k\le An^2$ for a
+fixed $A$. The [formalization notes](paper3/UPPER.md) describe the
+cost measure, the route certificates and the five arithmetic proofs.
 
 For the DAG addendum, Lean verifies the witness and lower bounds for decoded
 tables and the substitution and size lemmas for the iterated jump formulas.
@@ -150,7 +154,7 @@ The following arguments are on paper only:
 - The construction of the machine systems and the forbidding arguments of Paper I.
 - The arithmetization, and the relativized Busy Beaver lemmas.
 - The set theory of Paper II.
-- In Paper III, the transfer to the paper's symbol counts and other proof systems, and the base progressiveness argument still needed for the quadratic upper bound.
+- In Paper III, the transfer from weighted tree costs to the paper's symbol counts and other proof systems.
 - Paper IV.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in

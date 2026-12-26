@@ -5,8 +5,8 @@ import MetaGrowth.UpperJumpOut
 
 At b = 0 (ordinal code 1) and a = ω_i (code i+i), the jump's upper
 comparison includes all notations below ω_(i+1). This case of the
-comparison is exposed by one extra disjunct. The raw right predicate
-will still have to implement the general comparison in the ascent.
+comparison is exposed by one extra disjunct. UpperRoutes supplies the
+raw right predicate for the ascent.
 -/
 namespace MetaGrowth.Hardy.PA.Upper
 open Build Fm Compact

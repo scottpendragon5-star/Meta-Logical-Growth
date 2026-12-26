@@ -1,11 +1,20 @@
-# Paper III, Theorem 6.5 — tree proof upper bound
+# Paper III, Theorem 6.5 — quadratic budget for weighted tree proofs
 
-**Status.** Arithmetic coverage is proved in PA for the route comparisons.
-The matching upper bound still requires base progressiveness. The statement
-`Upper.explicit_family` is unconditional. Names below are relative to
-`MetaGrowth.Hardy.PA`. The four-template result is in
-[QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean), and the reduction
-to base progressiveness is in [UpperRouteCover](../lean/MetaGrowth/UpperRouteCover.lean).
+[QuadraticBudget](../lean/MetaGrowth/QuadraticBudget.lean) proves both
+bounds with no hypotheses about the existence of PA proofs. For every
+$n\ge32$, the least cost $k$ among all qualifying descriptions exists
+and satisfies $n^2<128k$ and $k\le An^2$ for a fixed constant $A$.
+
+```lean
+theorem quadratic_budget :
+    ∃ A : ℕ, ∀ n : ℕ, 32 ≤ n → ∃ k, IsLeast (costs n) k ∧
+      n*n < 128*k ∧ k ≤ A*n*n
+```
+
+Names below are relative to `MetaGrowth.Hardy.PA`. The cost set is
+`Upper.costs` in [QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean).
+The result concerns the specified weighted tree calculus. Transfer to a
+particular bit encoding and upper bounds for DAGs are separate questions.
 
 ## What has been proved
 
@@ -23,7 +32,7 @@ $n^2 < 128\,\mathrm{len}(p)$. The lower bound uses the existing
 `Quadratic.quadratic_lower`. **Standard-model truth alone supplies no
 short derivation in PA.**
 
-Given the four scripts, `Upper.quadratic_upper_of_scripts` yields an
+`Upper.verified_scripts` supplies all four scripts. `Upper.quadratic_family` yields an
 ordered PA proof ending in that exact sentence at cost at most $An^2$
 for every $n\ge1$. The theorem `Upper.minimum_of_scripts` takes the
 minimum over all qualifying descriptions, including other formulas.
@@ -58,12 +67,11 @@ The existing theorem `F_eq_H` identifies this with $F_\alpha(x)$.
 | [HistoryBuild](../lean/MetaGrowth/HistoryBuild.lean) | `build_eval` constructs the finite supporting records. |
 | [HistoryComplete](../lean/MetaGrowth/HistoryComplete.lean) | `graph_iff` proves that an accepted history exists exactly for the correct value on every tower input. |
 
-The proof of existence in Lean uses transfinite induction in the
-metatheory. The remaining PA argument must work by progressiveness of
-the totality formula. In particular, the external induction cannot be
-inserted as a PA axiom.
+The standard-model proof of existence uses transfinite induction in the
+metatheory. The internal argument establishes progressiveness of the
+totality formula using only the induction schema of PA.
 
-## Proof assembly and remaining work
+## Proof assembly
 
 [HilbertBuild](../lean/MetaGrowth/HilbertBuild.lean) compiles finite scripts
 to actual `Proof PAax` extensions, preserving old lines. [HilbertLinear](../lean/MetaGrowth/HilbertLinear.lean)
@@ -89,11 +97,11 @@ fields of `Upper.Templates`. The theorem `Upper.four_scripts` in
 [UpperCover](../lean/MetaGrowth/UpperCover.lean) constructs them from two
 ordinary PA proofs. Neither proof has a growth bound as a hypothesis.
 
-| Field | Checked derivation | Remaining input |
+| Field | Checked derivation | Arithmetic input |
 |---|---|---|
 | `peak` | [UpperPeak](../lean/MetaGrowth/UpperPeak.lean) uses progressiveness at ordinal zero and one, then equality substitution at $0+0$. | None for the guarded system |
 | `fall` | [UpperJumpOut](../lean/MetaGrowth/UpperJumpOut.lean) and [UpperFall](../lean/MetaGrowth/UpperFall.lean) instantiate a jump at base ordinal zero and transfer the result from code $2i$ to code $2(i+1)$. | None for the guarded system |
-| `initial` | [UpperInitial](../lean/MetaGrowth/UpperInitial.lean) derives both polarities and transports unpolarized progressiveness. | A PA proof of `baseProgress` |
+| `initial` | [UpperInitial](../lean/MetaGrowth/UpperInitial.lean) derives both polarities and transports unpolarized progressiveness. | Discharged by `Upper.base_progress_pa` |
 | `rise` | [UpperRise](../lean/MetaGrowth/UpperRise.lean) and [UpperSegments](../lean/MetaGrowth/UpperSegments.lean) derive the compact step from an ordinary jump and prove the latter by induction on a stage number. | Discharged by `Routes.coverage_pa` for the route guards |
 
 The local deduction rules in [HilbertDeduction](../lean/MetaGrowth/HilbertDeduction.lean)
@@ -170,42 +178,74 @@ standard model that any finite set of relevant records can be encoded.
 The formulas allow multiple codes for the same Cantor expression.
 The output matrix stays unchanged.
 
-### Remaining PA proof of base progressiveness
+### Base progressiveness in PA
 
-Write $l$ for `Routes.lang Routes.records`. The only hypothesis of
-`Routes.minimum_of_base Routes.records` is
-
-```lean
-PAProves (baseProgress (Routes.lang Routes.records))
-```
-
-Here $A(a)$ says that every input has an output and a history below
-a common bound. The target is the universal closure of
+Write $l$ for `Routes.lang Routes.records`. The formula $A(a)$ says
+that every input has an output and a history below a common bound.
+`Upper.base_progress_pa` proves the universal closure of
 $D(a)\to((\forall z\,(L(z,a)\to A(z)))\to A(a))$.
-[UpperBaseCases](../lean/MetaGrowth/UpperBaseCases.lean) derives this
-formula from the following five fields of `Routes.Base.Closure l`.
-Each field requires an actual PA proof of the indicated formula.
+[UpperBaseCases](../lean/MetaGrowth/UpperBaseCases.lean) combines
+the following five fields of `Routes.Base.Closure l`. Every field
+requires a nonempty `Proof PAax` whose final line is the specified
+formula. `Upper.base_closure` supplies all five.
 
-| Field | Arithmetic formula | Open construction |
+| Field | PA formula | Proof in the `Henkin` namespace |
 |---|---|---|
-| `classify` | `splitCases` | Give the empty case, a zero head with a lower tail, or a certified step to a lower code for every input. |
-| `zero` | `leafRun` | Build the evaluation certificate for code 1, the empty expression. |
-| `extendRun` | `addCopy` | From totality at the tail and a run on $i$ copies, construct a run on $i+1$ copies. |
-| `successorRun` | `finishCopies` | Package the run on $x+1$ copies into the successor computation at input $x$. |
-| `limitRun` | `liftStep` | Combine a certified fundamental step and the run at its target into the required root computation. |
+| `classify` | `splitCases` | [classify_pa](../lean/MetaGrowth/PAClassify.lean) constructs the lower edges for the successor and limit cases. |
+| `zero` | `leafRun` | [leaf_pa](../lean/MetaGrowth/PAZero.lean) builds the two evaluation rows for the empty notation. |
+| `extendRun` | `addCopy` | [extend_pa](../lean/MetaGrowth/PAExtend.lean) appends another run to the run on $i$ copies. |
+| `successorRun` | `finishCopies` | [finish_pa](../lean/MetaGrowth/PAFinish.lean) packages the run on $x+1$ copies into the successor computation. |
+| `limitRun` | `liftStep` | [lift_pa](../lean/MetaGrowth/PAFinish.lean) combines a fundamental step and the run at its target. |
 
-`Base.iter_induction` uses the PA induction axiom on the number of copies.
-`Base.progress_pa` combines all three cases. `Base.minimum` and
-`Base.upper` still depend on the five proofs.
+#### Why the model arguments give PA proofs
 
-[UpperRouteModel](../lean/MetaGrowth/UpperRouteModel.lean) proves that
-every checked step at a denoting input admits a lower edge in the
-standard model. This includes the repeated-copy and nested-step cases.
-[UpperClassify](../lean/MetaGrowth/UpperClassify.lean) proves
-`Standard.splitCases_sat` for the precise classification formula by
-packing a single fundamental step, without invoking Hardy totality.
-This checks compatibility with the history checker. It leaves the
-internal derivation of `classify` open.
+[PAHenkin](../lean/MetaGrowth/PAHenkin.lean) starts with a formula that
+has no PA proof. It constructs a complete consistent theory containing
+its negation, choosing a witness for each failed universal formula.
+[PAModel](../lean/MetaGrowth/PAModel.lean) quotients terms by equality
+in that theory. The truth lemma treats open formulas, substitution,
+and the two bounded quantifier axioms. The resulting countable model
+satisfies the original PA axiom list and refutes the formula.
+Thus `Henkin.complete_countable` returns `PAProves` for a formula valid
+in every countable PA model under every assignment.
+
+[PAOrder](../lean/MetaGrowth/PAOrder.lean) obtains discrete ordered
+semiring laws from the 17 basic axioms. [PADefinable](../lean/MetaGrowth/PADefinable.lean)
+uses countability to name parameters and requires a first-order formula
+for every induction predicate. The induction proofs apply to nonstandard
+elements too. [UpperClassify](../lean/MetaGrowth/UpperClassify.lean)
+provides a separate check on standard natural numbers.
+
+#### History construction in the models
+
+[PAEncode](../lean/MetaGrowth/PAEncode.lean) encodes any definable
+predicate on a bounded interval of positive indices. A common multiple
+$d$ makes the divisibility tests by $di+1$ independent on that interval.
+Induction constructs the table and proves the exact membership test.
+[PAHistory](../lean/MetaGrowth/PAHistory.lean) interprets the original
+bounded checker in these models. [PACert](../lean/MetaGrowth/PACert.lean)
+and [PAUnpack](../lean/MetaGrowth/PAUnpack.lean) prove that certificates
+can be merged, extended, packed and recovered. Recovery restricts the
+table to checked rows before changing its bound.
+
+For `extendRun`, [PAAppend](../lean/MetaGrowth/PAAppend.lean) builds
+a table that appends the final computation's notation to the old
+notation codes. [PAImage](../lean/MetaGrowth/PAImage.lean) transports
+the copy, step and evaluation rows. When an old evaluation terminates
+at $y$, the appended run starts at $y$. The proof also updates the
+copy count and keeps the original rows needed by nested steps.
+
+For `classify`, [PAEntries](../lean/MetaGrowth/PAEntries.lean) and
+[PAGuards](../lean/MetaGrowth/PAGuards.lean) implement the domain and
+comparison tables. [PAPath](../lean/MetaGrowth/PAPath.lean) extends
+predecessor certificates by a single cut or endpoint. Two definable
+inductions in [PAClassify](../lean/MetaGrowth/PAClassify.lean) suffice.
+One constructs the requested copies. The other recurses on strictly
+smaller numerical head codes after treating the empty head separately.
+
+The completeness argument proves existence of fixed Hilbert proofs
+nonconstructively. Their costs enter the constant $A$. The result does
+not compute $A$ or output a concrete proof listing for each $n$.
 
 ## Reproduction
 
@@ -213,10 +253,12 @@ From `lean/` with the pinned toolchain and Mathlib dependencies available,
 run the following commands.
 
 ```sh
-lake build MetaGrowth.UpperClassify
+lake build MetaGrowth.QuadraticBudget
+lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth
 lake env lean MetaGrowth/Audit.lean
 ```
 
-The axiom audit checks dependencies. Explicit hypotheses such as
-`PAProves` remain visible in theorem types even with a clean audit.
+The audit includes the five PA proofs, their assembly and the two-sided
+estimate. Its axiom lists are independent of any explicit hypotheses in
+intermediate theorem statements.

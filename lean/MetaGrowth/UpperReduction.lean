@@ -6,8 +6,8 @@ import MetaGrowth.QuadraticUpper
 # Reduction to two fixed arithmetic proofs
 
 No proof-generating function, growth bound or proof schema is required
-as input to minimum_of_arithmetic. The ordinary PA proof and the single
-PA(P) derivation in its hypotheses are still open obligations.
+as input to minimum_of_arithmetic. The final argument in QuadraticBudget
+uses the coverage route of UpperCover instead of a PA(P) input.
 -/
 namespace MetaGrowth.Hardy.PA.Upper
 open Build Compact
