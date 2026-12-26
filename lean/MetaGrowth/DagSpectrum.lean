@@ -81,13 +81,6 @@ theorem power_gap (h : Gap a b) (c d : ℕ) :
   exact Nat.mul_lt_mul_of_pos_right (show c+d+1 < t by unfold t; omega)
     (Nat.one_le_pow _ _ ht)
 
-theorem Compare.trans {f g h : ℕ → ℕ} (x : Compare f g) (y : Compare g h) :
-    Compare f h := by
-  obtain ⟨c,d,hc⟩ := x
-  obtain ⟨u,v,hu⟩ := y
-  refine ⟨u*c,u*d+v,fun i => (hc i).trans ((hu _).trans ?_)⟩
-  exact le_of_eq (congrArg h (by ring))
-
 theorem strict_spectrum (h : Gap a b) :
     Compare (G a) (G b) ∧ ¬ Compare (G b) (G a) := by
   refine ⟨⟨1,0,fun L => by simpa using envelope_order h L⟩,?_⟩

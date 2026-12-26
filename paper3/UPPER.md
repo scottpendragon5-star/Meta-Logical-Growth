@@ -315,6 +315,41 @@ For $n\ge32$ and $b\ge1$, writing $f=n+\lfloor n^2/b\rfloor$, the
 least cost $k$ satisfies $f\le260k$ and $k\le Af$. One constant $A$
 works for all $n,b$. This includes caps larger than the number of lines.
 
+## General sharing functions
+
+[DagGeneral](../lean/MetaGrowth/DagGeneral.lean) proves Theorem 6 of the
+[addendum](dag.pdf#page=7). The names below are in
+`MetaGrowth.Hardy.PA.Dag.General`. A `Rule f` requires monotonicity of
+$f:\mathbb N\to\mathbb N$ and $f(1)\ge1$. Each vertex may serve up to
+$f(d)$ lines, where $d$ counts all vertices and line records. The price
+also includes binary variable labels. The mathematical comparison
+requires no computability hypothesis on $f$.
+
+Define $D_f(n)=\min\{t\ge n:n^2\le t f(t)\}$ and
+$H_f(L)=\min\{L,\lfloor\sqrt{L f(L)}\rfloor\}$. In Lean these are
+`scale` and `height`. The theorem `inverse` gives the exact equivalence
+$D_f(n)\le L\iff n\le H_f(L)$.
+
+- `general_budget` proves that the minimum structural price $k$ exists
+  and $D_f(n)\le256k$, $k\le A D_f(n)$ for every $n\ge1$. The constant
+  $A$ is independent of the function and the index.
+- `general_family` uses the bounded-sharing construction at index $32n$
+  with $t=D_f(n)$ and $b=\lfloor n^2/t\rfloor$. The inequalities
+  $bt\le n^2\le2bt$ control the cost. The finite-cap lower bound forces
+  the resulting record count above $t$, so $b\le f(t)\le f(d)$ even
+  when $f$ jumps at $t$. The constructed sentence is
+  $\exists z\,\delta_{32n}(z)$. It qualifies because every witness
+  exceeds the higher threshold. The proof adds no padding to meet the cap.
+- [DagThreshold](../lean/MetaGrowth/DagThreshold.lean) defines the least
+  positive strict bound on least witnesses. The theorem `general_growth`
+  gives $G_f\approx_{\mathrm{Lin}}F_{\varepsilon_0}\circ H_f$.
+- `compare_scale` proves an exact criterion. We have
+  $G_f\le_{\mathrm{Lin}}G_g$ precisely when there are natural constants
+  $c,e$ with $D_g(n)\le cD_f(n)+e$ for every $n$. The affine map acts on
+  the required budget at the same target index.
+- `switch_scale` treats a cap that jumps from $1$ to $d$ at $d=T$.
+  Then $D_f(n)=\min\{n^2,\max\{n,T\}\}$.
+
 ## The growth spectrum
 
 Fix $0\le\alpha\le1$. A table with $d$ vertices and line records
@@ -343,9 +378,12 @@ construction first caps sharing at the rate evaluated at
 $D=\lfloor(T-1)/256\rfloor$. The bounded-use lower bound forces the
 resulting graph to have more than $D$ records, so its own cap suffices.
 
-[DagEnvelope](../lean/MetaGrowth/DagEnvelope.lean) defines $G_\alpha(L)$
-as the least positive strict upper bound on the least witnesses of
-all descriptions costing at most $L$. The theorem `crossing` proves the
+[DagEnvelope](../lean/MetaGrowth/DagEnvelope.lean) also derives the power
+budget from the general theorem. The lemma `power_scale` gives
+$T\le D_{b_\alpha}(n)\le2T$ for $b_\alpha(d)=\lfloor d^\alpha\rfloor$.
+Consequently `spectrum_budget_all` extends the estimate to every $n\ge1$.
+The envelope specializes the definition in DagThreshold. The theorem
+`crossing` proves the
 threshold equivalence, and `growth_spectrum` proves both affine comparisons
 with $F_{\varepsilon_0}(\lfloor L^{(1+\alpha)/2}\rfloor)$.
 
@@ -365,6 +403,7 @@ run the following commands.
 ```sh
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
+lake build MetaGrowth.DagGeneral
 lake build MetaGrowth.DagSpectrum
 lake env leanchecker --fresh MetaGrowth.DagSpectrum
 lake build MetaGrowth
@@ -372,6 +411,7 @@ lake env lean MetaGrowth/Audit.lean
 ```
 
 The audit includes the five PA proofs, their assembly, the minimum
-budget theorems, the graph equivalence and the growth spectrum.
+budget theorems, the graph equivalence, the general comparison criterion
+and the growth spectrum.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

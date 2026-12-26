@@ -24,9 +24,11 @@ and formulas reduces the budget for a least witness at least $\Fe(n)$ from
 quadratic to linear. Sharing confined to individual lines leaves the budget
 quadratic. More generally, if each syntax vertex is used by at most $b$
 proof lines, the optimal cost is $\Theta(n+n^2/b)$, uniformly in $b$.
-A cap of $\lfloor d^\alpha\rfloor$ on graphs of $d$ records gives
-a strict spectrum of growth rates. We give two bit encodings and
-specify the parts checked in Lean.
+For any positive nondecreasing sharing cap $f(d)$ on graphs of $d$
+records, the optimal cost is within constant factors of the least
+$t\ge n$ with $t f(t)\ge n^2$. This gives a strict spectrum of growth
+rates for power caps. We give two bit encodings and specify the parts
+checked in Lean.
 \end{abstract}
 \maketitle
 
@@ -396,6 +398,75 @@ such $p/q$. \texttt{DagScale.lean}, \texttt{DagEnvelope.lean} and
 separation for rates with a rational gap. The interpretation by real
 infima is external. The rational case and the infinite chain
 $\alpha_i=i/(i+1)$ use only natural-number inequalities.
+
+\newpage
+\section{The general sharing function theorem}
+Let $f:\N\to\N$ be nondecreasing with $f(1)\ge1$. A graph of $d$
+records permits each syntax vertex to serve at most $f(d)$ proof lines.
+Write $K_f(n)$ for the least structural cost reaching $\Fe(n)$ and $G_f$
+for the envelope. Binary variable labels contribute to the cost but
+do not enter $d$. Define
+\[
+ D_f(n)=\min\{t\ge n:n^2\le t f(t)\},\qquad
+ H_f(L)=\min\{L,\lfloor\sqrt{L f(L)}\rfloor\}.
+\]
+In particular $n\le D_f(n)\le n^2$, and $D_f(n)\le L$ exactly when
+$n\le H_f(L)$. No regularity beyond monotonicity is required.
+
+\begin{theorem}[General sharing function]\label{thm:general}
+For a single constant $A$, every such $f$ and every $n\ge1$ satisfy
+\[
+ D_f(n)\le256K_f(n),\qquad K_f(n)\le A D_f(n).
+\]
+Further, $G_f\approx_{\rm Lin}\Fe\circ H_f$. For any two such rules,
+\[
+ G_f\le_{\rm Lin}G_g
+ \quad\Longleftrightarrow\quad
+ \exists c,e\in\N\ \forall n\in\N,\quad D_g(n)\le cD_f(n)+e .
+\]
+\end{theorem}
+
+\begin{proof}
+Consider a qualifying graph with $d\ge1$ records. For $n\ge32$ the
+bounds of Theorem~\ref{thm:main} give $n\le256d$ and
+$n^2<256d f(d)\le256d f(256d)$. For $n<32$ the unrestricted estimate
+$n<2d+4$ from Section~2 gives $n^2\le32n\le256d$.
+Thus $D_f(n)\le256d$ in both cases.
+
+For the upper bound put $t=D_f(n)$ and $b=\lfloor n^2/t\rfloor$.
+Then $1\le b\le f(t)$ and $bt\le n^2\le2bt$. The challenge is that a
+construction with fewer than $t$ records could face a much smaller cap.
+Apply the finite-$b$ construction at index $32n$. Its own record count
+$d$ satisfies
+\[
+ 1024bt\le(32n)^2<256bd .
+\]
+Hence $d>t$, so $b\le f(d)$ without any padding. All witnesses reach
+$\Fe(n)$ by monotonicity. The structural cost is at most
+$C(32n+1024n^2/b)\le2080Ct$, with $C$ independent of $f$.
+
+For $L\ge0$ the inverse relation and the budget bounds yield
+\[
+ \Fe(H_f(L))<G_f(A(L+1)),\qquad G_f(L)\le\Fe(H_f(1024L+1)).
+\]
+For the first inequality take index $H_f(L+1)\ge1$. For the second,
+$H_f(4x)\ge2H_f(x)$, so $H_f(1024L+1)>H_f(256L)$. Reaching that
+larger index at cost $L$ would contradict the lower bound.
+Strict increase of $\Fe$ now reduces comparison to
+$H_f(L)\le H_g(cL+e)$. Substituting $L=D_f(n)$ proves necessity.
+Conversely substitute $n=H_f(L)$ into the inverse-scale inequality.
+\end{proof}
+
+\tagline{Example.}
+If $f(d)=1$ below $T$ and $f(d)=d$ thereafter, then
+$D_f(n)=\min\{n^2,\max\{n,T\}\}$. The middle range has a constant
+inverse scale even as the target grows.
+
+\tagline{Lean 4.}
+\texttt{DagGeneral.lean} proves the theorem and the example.
+For the power rules of Section~6, \texttt{DagEnvelope.lean} gives
+$T_\alpha(n)\le D_{b_\alpha}(n)\le2T_\alpha(n)$, extending the budget
+estimate to every $n\ge1$.
 
 \tagline{Status and source.}
 AI-assisted research draft, without independent peer review. The reference

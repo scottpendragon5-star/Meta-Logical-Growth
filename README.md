@@ -54,8 +54,11 @@ The [Paper III addendum](paper3/dag.pdf) ([source](paper3/dag.tex)) studies
 Question 9.3 for DAGs sharing raw terms and formulas. If each syntax vertex
 can serve at most $b$ proof lines, it derives a structural budget of
 $\Theta(n+n^2/b)$, from quadratic for within-line sharing to linear for global
-sharing. A cap of $\lfloor d^\alpha\rfloor$ determined by the number of graph
-records gives a [strict growth spectrum](paper3/UPPER.md#the-growth-spectrum)
+sharing. For a positive nondecreasing cap $f(d)$ on a graph of $d$ records,
+the [general sharing function theorem](paper3/UPPER.md#general-sharing-functions)
+gives a minimum budget within constant factors of the least $t\ge n$ with
+$t f(t)\ge n^2$. Power caps $\lfloor d^\alpha\rfloor$ give a
+[strict growth spectrum](paper3/UPPER.md#the-growth-spectrum)
 with $G_\alpha(L)\approx_{\mathrm{Lin}}F_{\varepsilon_0}(\lfloor L^{(1+\alpha)/2}\rfloor)$.
 The addendum also compares signed relative references and fixed-width addresses.
 
@@ -119,6 +122,7 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/DagBudget.lean` | Unrestricted structural DAGs. Explicit operand and line addresses, a linear minimum budget and separation from the weighted tree minimum. |
 | `MetaGrowth/DagBounded.lean` | Uniform two-sided minimum budget for every finite positive sharing cap. |
 | `MetaGrowth/DagWiring.lean` | Equivalence with one concrete choice of operand addresses and marked line roots. |
+| `MetaGrowth/DagGeneral.lean` | General sharing functions. Uniform budget bounds, envelope calibration, comparison criterion and a discontinuous cap. |
 | `MetaGrowth/DagSpectrum.lean` | Size-dependent sharing, affine growth comparison, strict separation and an infinite chain. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
@@ -157,8 +161,9 @@ $n\ge 1$. The graph stores an address for each operand and proof line.
 Structural cost counts vertices, line records and binary variable labels.
 `Dag.tree_separation` rules out every affine bound on the tree minimum
 in terms of this graph minimum. See the [proof notes](paper3/UPPER.md#unrestricted-sharing).
-Lean also verifies the bounded-use theorem and the growth spectrum using
-integer powers and rational upper bounds. All rational rates are covered.
+Lean also verifies the bounded-use theorem and the general sharing function
+theorem. The power spectrum follows for all positive indices using integer
+powers and rational upper bounds. All rational rates are covered.
 The interpretation by real infima and the bit costs of serialized references
 remain paper arguments.
 

@@ -1,4 +1,5 @@
 import MetaGrowth.DagScale
+import MetaGrowth.DagGeneral
 
 /-!
 # Growth at a fixed sharing rate
@@ -10,62 +11,66 @@ budget. Existence follows from the uniform DAG witness theorem.
 namespace MetaGrowth.Hardy.PA.Dag.Spectrum
 open Build Fm
 
-theorem fe_strict : StrictMono Fe0 := by
-  intro i j e
-  rw [Fe0,Fe0,F_eq_H,F_eq_H]
-  exact (H_strictMono _ e).trans_le
-    (H_reach (reach_tower_le j (show i+2 ≤ j+2 by omega)))
+/-- Power caps use the same envelope and threshold convention as the
+general theorem. -/
+abbrev Limits (a : Rate) := General.Limits (cap a)
 
-theorem fe_pos {n : ℕ} (h : 1 ≤ n) : 1 ≤ Fe0 n := by
-  rw [Fe0,F_eq_H]
-  exact h.trans (H_ge _ _)
+theorem finite (a : Rate) (L : ℕ) : ∃ v, Limits a L v := General.finite _ _
 
-def Limits (a : Rate) (L v : ℕ) :=
-  1 ≤ v ∧ ∀ (δ : Fm) (p : Book) (s : List Node), Eligible δ p →
-    Shared s p (cap a (cost s p)) → structural s p ≤ L →
-    ∃ z < v, sat δ (scons z (fun _ => 0))
+noncomputable abbrev G (a : Rate) := General.G (cap a)
 
-theorem finite (a : Rate) (L : ℕ) : ∃ v, Limits a L v := by
-  refine ⟨Fe0 (2*L+4),fe_pos (by omega),?_⟩
-  rintro δ p s ⟨hb,_,hp,hl⟩ hs e
-  have := cost_le s p
-  exact witness_bound hs.1 δ hb hp hl _ (by omega)
+theorem limits_iff {a : Rate} {L v : ℕ} : G a L ≤ v ↔ Limits a L v :=
+  General.limits_iff
 
-noncomputable def G (a : Rate) (L : ℕ) : ℕ := by
-  classical
-  exact Nat.find (finite a L)
+theorem monotone (a : Rate) : Monotone (G a) := General.monotone _
 
-theorem limits_iff {a : Rate} {L v : ℕ} : G a L ≤ v ↔ Limits a L v := by
-  classical
-  refine ⟨fun h => ?_,Nat.find_min' (finite a L)⟩
-  have f : Limits a L (G a L) := Nat.find_spec (finite a L)
-  refine ⟨f.1.trans h,fun δ p s e m c => ?_⟩
-  obtain ⟨z,hz,r⟩ := f.2 δ p s e m c
-  exact ⟨z,hz.trans_le h,r⟩
-
-theorem monotone (a : Rate) : Monotone (G a) := by
-  intro L M h
-  have f : Limits a M (G a M) := limits_iff.mp le_rfl
-  exact limits_iff.mpr ⟨f.1,fun δ p s e m c => f.2 δ p s e m (c.trans h)⟩
-
-/-- Exact inverse relationship, including the strict threshold convention. -/
 theorem crossing {a : Rate} {L n : ℕ} (hn : 1 ≤ n) :
-    Fe0 n < G a L ↔ ∃ k ∈ priced (cap a) n, k ≤ L := by
+    Fe0 n < G a L ↔ ∃ k ∈ priced (cap a) n, k ≤ L :=
+  General.crossing hn
+
+theorem power_rule (a : Rate) : General.Rule (cap a) :=
+  ⟨cap_mono a,cap_pos a le_rfl⟩
+
+/-- The floor in the cap can increase the inverse scale by at most
+a factor two, even when the unfloored power is just below an integer. -/
+theorem power_scale (a : Rate) {n : ℕ} (hn : 1 ≤ n) :
+    target a n ≤ General.scale (power_rule a) n ∧
+    General.scale (power_rule a) n ≤ 2*target a n := by
+  let t := target a n
+  have fit : Fits a t n := target_fits a n
+  have nt : n ≤ t := fits_size fit
   constructor
-  · intro h
-    by_contra bad
-    apply (Nat.not_le_of_lt h)
-    refine limits_iff.mpr ⟨fe_pos hn,fun δ p s e m c => ?_⟩
-    by_contra! hs
-    apply bad
-    refine ⟨_,⟨δ,p,s,e,m,rfl,?_⟩,c⟩
-    intro z hz
-    exact le_of_not_gt fun lt => hs z lt hz
-  · rintro ⟨k,⟨δ,p,s,e,m,rfl,hr⟩,c⟩
-    apply lt_of_not_ge
-    intro h
-    obtain ⟨z,hz,r⟩ := (limits_iff.mp h).2 δ p s e m c
-    exact (Nat.not_le_of_lt hz) (hr z r)
+  · have e := (General.scale_least (power_rule a) n).1
+    exact target_le.mpr (fits_of_product le_rfl e.2)
+  · have bad : ¬ Allows a t (cap a t + 1) := (cap_exists a t).choose_spec.2.1
+    unfold Allows at bad
+    push Not at bad
+    obtain ⟨p,q,r,hp⟩ := bad
+    have hq := (a.valid r).1
+    have h1 : n*n ≤ t*(cap a t+1) := by
+      apply (Nat.pow_le_pow_iff_left (by omega : q ≠ 0)).mp
+      refine (fit p q r).trans ?_
+      rw [pow_add,mul_pow]
+      exact Nat.mul_le_mul_left _ hp.le
+    apply (General.scale_le (power_rule a)).mpr
+    refine ⟨by change n ≤ 2*t; omega,h1.trans ?_⟩
+    change t*(cap a t+1) ≤ 2*t*cap a (2*t)
+    rw [show 2*t*cap a (2*t) = t*(2*cap a (2*t)) by ring]
+    have := cap_pos a (hn.trans nt)
+    have := cap_mono a (show t ≤ 2*t by omega)
+    exact Nat.mul_le_mul_left _ (by omega)
+
+/-- The general rule gives the power spectrum budget for every positive
+index. The original direct proof in DagScale starts at 512. -/
+theorem spectrum_budget_all :
+    ∃ A : ℕ, ∀ (a : Rate) (n : ℕ), 1 ≤ n →
+      ∃ k, IsLeast (priced (cap a) n) k ∧ target a n ≤ 256*k ∧ k ≤ A*target a n := by
+  obtain ⟨A,hA⟩ := General.general_budget
+  refine ⟨A*2,fun a n hn => ?_⟩
+  obtain ⟨k,hk,l,u⟩ := hA (power_rule a) n hn
+  obtain ⟨e,f⟩ := power_scale a hn
+  rw [Nat.mul_assoc]
+  exact ⟨k,hk,e.trans l,u.trans (Nat.mul_le_mul_left A f)⟩
 
 theorem height_double (a : Rate) (L : ℕ) :
     2 * height a L ≤ height a (4*L) := by
@@ -75,10 +80,6 @@ theorem height_double (a : Rate) (L : ℕ) :
   rw [show 2*height a L*(2*height a L) = 4*(height a L*height a L) by ring,
     mul_pow 4,mul_pow 4 L]
   exact Nat.mul_le_mul (Nat.pow_le_pow_right (by decide : 0 < 4) (by omega)) e
-
-/-- The calibration uses integer floor and the same affine preorder
-as the natural-valued case of MetaGrowth.LinLe. -/
-def Compare (f g : ℕ → ℕ) := ∃ c d : ℕ, ∀ L : ℕ, f L ≤ g (c*L+d)
 
 noncomputable def calibrated (a : Rate) (L : ℕ) := Fe0 (height a L)
 
