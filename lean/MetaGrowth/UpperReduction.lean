@@ -90,7 +90,7 @@ def PAProves (a : Fm) : Prop := ∃ p : Proof PAax, 0 < p.L ∧ p.line (p.L-1) =
 
 /-- A fixed ordered proof gives a constant script. Duplicating its
 subderivations here affects the constant only. -/
-theorem fixed_script {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop}
+theorem fixed_script {X : Type} [Dag.Sharing X] {w : X → ℕ} {Γ : X → Fm → Prop}
     {a : Fm} (hw : ∀ x, 1 ≤ w x) (h : PAProves a) : Script w Γ (fun _ => a) := by
   obtain ⟨p,hp,hl⟩ := h
   have f (i : ℕ) (hi : i < p.L) : Script w Γ (fun _ => p.line i) := by

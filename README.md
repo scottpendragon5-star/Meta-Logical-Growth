@@ -54,7 +54,10 @@ The [Paper III addendum](paper3/dag.pdf) ([source](paper3/dag.tex)) studies
 Question 9.3 for DAGs sharing raw terms and formulas. If each syntax vertex
 can serve at most $b$ proof lines, it derives a structural budget of
 $\Theta(n+n^2/b)$, from quadratic for within-line sharing to linear for global
-sharing. It also compares signed relative references and fixed-width addresses.
+sharing. A cap of $\lfloor d^\alpha\rfloor$ determined by the number of graph
+records gives a [strict growth spectrum](paper3/UPPER.md#the-growth-spectrum)
+with $G_\alpha(L)\approx_{\mathrm{Lin}}F_{\varepsilon_0}(\lfloor L^{(1+\alpha)/2}\rfloor)$.
+The addendum also compares signed relative references and fixed-width addresses.
 
 **Paper IV** compares two observables of an oracle, the execution envelope
 $\mathrm{BB}^X$ and the semantic envelope of arithmetic with a predicate for $X$. It asks
@@ -113,6 +116,10 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/QuadraticBudget.lean` | Paper III, Theorem 6.5 for weighted trees. `Upper.quadratic_budget` proves the two-sided estimate with no proof hypotheses. |
 | `MetaGrowth/Polar.lean` | Paper III, Lemma A.2. Semantic checks of the two polarity identities and the selector block. |
 | `MetaGrowth/Dag.lean` | Paper III addendum. Lower bounds for decoded DAGs, including bounded sharing, and the syntax of the shared Gentzen jumps. |
+| `MetaGrowth/DagBudget.lean` | Unrestricted structural DAGs. Explicit operand and line addresses, a linear minimum budget and separation from the weighted tree minimum. |
+| `MetaGrowth/DagBounded.lean` | Uniform two-sided minimum budget for every finite positive sharing cap. |
+| `MetaGrowth/DagWiring.lean` | Equivalence with one concrete choice of operand addresses and marked line roots. |
+| `MetaGrowth/DagSpectrum.lean` | Size-dependent sharing, affine growth comparison, strict separation and an infinite chain. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -135,7 +142,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.Dag MetaGrowth.QuadraticBudget` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagSpectrum` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -144,10 +151,16 @@ all qualifying descriptions satisfies $n^2<128k$ and $k\le An^2$ for a
 fixed $A$. The [formalization notes](paper3/UPPER.md) describe the
 cost measure, the route certificates and the five arithmetic proofs.
 
-For the DAG addendum, Lean verifies the witness and lower bounds for decoded
-tables and the substitution and size lemmas for the iterated jump formulas.
-The complete upper construction, the correspondence with serialized graphs
-and the bit estimates are paper arguments.
+For the [DAG addendum](paper3/dag.pdf), `Dag.linear_budget` proves that
+the minimum structural cost $k$ satisfies $n<2k+4$ and $k\le An$ for
+$n\ge 1$. The graph stores an address for each operand and proof line.
+Structural cost counts vertices, line records and binary variable labels.
+`Dag.tree_separation` rules out every affine bound on the tree minimum
+in terms of this graph minimum. See the [proof notes](paper3/UPPER.md#unrestricted-sharing).
+Lean also verifies the bounded-use theorem and the growth spectrum using
+integer powers and rational upper bounds. All rational rates are covered.
+The interpretation by real infima and the bit costs of serialized references
+remain paper arguments.
 
 The following arguments are on paper only:
 

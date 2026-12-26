@@ -137,7 +137,7 @@ theorem explicit_family :
       (∀ z, sat (History.delta n) (scons z (fun _ => 0)) → Fe0 n < z) ∧
       (32 ≤ n → ∀ p : Book, 0 < p.L → p.line (p.L-1) = exs (History.delta n) →
         n*n < 128*p.len) := by
-  refine ⟨conclusion_linear History.concrete,fun n =>
+  refine ⟨(conclusion_linear History.concrete).1,fun n =>
     ⟨output_bounded _ n,output_scope _ n,(History.witnesses n).1,
       (History.witnesses n).2,?_⟩⟩
   intro hn p hp hl

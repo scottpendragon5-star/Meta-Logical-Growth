@@ -15,3 +15,5 @@ import MetaGrowth.QuadraticUpper
 import MetaGrowth.UpperCover
 import MetaGrowth.UpperClassify
 import MetaGrowth.QuadraticBudget
+import MetaGrowth.DagBudget
+import MetaGrowth.DagSpectrum

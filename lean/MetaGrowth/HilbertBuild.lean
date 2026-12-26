@@ -1,4 +1,4 @@
-import MetaGrowth.PAEmbed
+import MetaGrowth.DagCache
 
 /-!
 # Finite Hilbert templates for Paper III
@@ -94,8 +94,13 @@ theorem finish {p : Book} {a : Fm} (h : Seen p a) :
 
 variable {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop} {a b : X → Fm}
 
-/-- A uniform bound on a single line, including the line break. -/
-def Linear (w : X → ℕ) (a : X → Fm) := ∃ c : ℕ, ∀ x, wt (a x) + 1 ≤ c * w x
+/-- The tree estimate includes the line break. For repeated templates
+also keep the cost of the syntax outside a shared table, uniformly
+under every fixed substitution (including shifts below binders). -/
+def Linear [Dag.Sharing X] (w : X → ℕ) (a : X → Fm) :=
+  (∃ c : ℕ, ∀ x, wt (a x) + 1 ≤ c * w x) ∧ Dag.LocalCost a
+
+variable [Dag.Sharing X]
 
 /-- A fixed proof tree with open references. The logical and PA axiom
 checks are pointwise, including all de Bruijn substitutions. -/
@@ -117,7 +122,7 @@ private theorem emit (hl : Linear w a)
       ∃ q : Book, Keeps p q ∧ Ready q (a x) ∧ cost q ≤ cost p + c * w x) :
     Realize w Γ a := by
   obtain ⟨c,hc⟩ := h
-  obtain ⟨d,hd⟩ := hl
+  obtain ⟨d,hd⟩ := hl.1
   refine ⟨c+d, fun x p hp => ?_⟩
   obtain ⟨q,hq,hr,he⟩ := hc x p hp
   refine ⟨push q _ hr, fun _ h => push_keeps _ _ _ (hq h), push_seen _ _ _, ?_⟩

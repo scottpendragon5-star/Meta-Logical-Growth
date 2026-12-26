@@ -80,6 +80,24 @@ of a numeral and an arbitrary two-slot predicate. -/
 def down (_l : Language) (p : Pred2) (i : ℕ) :=
   all (imp (eq (.var 0) (address i)) (posAt p (.var 0)))
 
+/-- A jump parameter costs a bounded number of new vertices after any
+fixed substitution. The descending template also has a stored numeral. -/
+instance : Dag.Sharing Pred2 := ⟨fun R => Dag.Stable R Subtype.val⟩
+
+def projected (R : Dag.Domain (Pred2 × ℕ)) : Dag.Domain Pred2 :=
+  fun p s => ∃ i, R (p,i) s
+
+instance : Dag.Sharing (Pred2 × ℕ) := ⟨fun R =>
+  Dag.Stable (projected R) Subtype.val ∧ Dag.BT R (fun x => num x.2)⟩
+
+theorem pair_local {a : Pred2 → Fm} (h : Dag.LocalCost a) :
+    Dag.LocalCost (fun x : Pred2 × ℕ => a x.1) := by
+  intro R hr σ
+  obtain ⟨c,hc⟩ := h (projected R) hr.1 σ
+  exact ⟨c, fun x s r => hc x.1 s ⟨x.2,r⟩⟩
+
+theorem pred_local : Dag.LocalCost (fun p : Pred2 => p.val) := fun _ h => h
+
 def price (p : Pred2) := wt p.val + 1
 def pairPrice (x : Pred2 × ℕ) := price x.1 + x.2
 def origin (l : Language) : Pred2 := ⟨start (syntaxData l),start_slots _⟩

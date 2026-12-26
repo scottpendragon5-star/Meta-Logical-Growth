@@ -71,6 +71,7 @@ theorem address_weight (i : ℕ) : tw (address i) = 4*i+3 := by
 
 theorem total_linear (l : Language) : Linear budget (fun n => total l (n+1)) := by
   let a := (syntaxData l).base
+  refine ⟨?_,fun _ h => False.elim h⟩
   refine ⟨factor a * 7 + 1, fun n => ?_⟩
   change wt (total l (n+1)) + 1 ≤ _
   rw [← plug_total]
@@ -86,6 +87,7 @@ theorem total_linear (l : Language) : Linear budget (fun n => total l (n+1)) := 
 
 theorem conclusion_linear (l : Language) :
     Linear budget (fun n => exs (output l n)) := by
+  refine ⟨?_,fun _ h => False.elim h⟩
   refine ⟨factor l.trace * 7 + 20, fun n => ?_⟩
   have h := wt_sub l.trace (by omega : 1 ≤ 7*(n+1))
     (tcons (address (n+1)) (tcons (num n) (tcons (.var 1) (tcons (.var 0) (fun _ => .zero)))))
@@ -103,6 +105,7 @@ theorem pack (l : Language) : Script budget
   let Γ := fun (n : ℕ) (a : Fm) => a = down l (origin l) (n+1)
   let E := fun n => eq (address (n+1)) (address (n+1))
   have e : Linear budget E := by
+    refine ⟨?_,fun _ h => False.elim h⟩
     refine ⟨16,fun n => ?_⟩
     simp only [E,wt,address_weight,budget]; omega
   have t := total_linear l
@@ -110,6 +113,7 @@ theorem pack (l : Language) : Script budget
   have f := (b.arr t.not).arr (t.not.arr b).not
   have d : Linear budget (fun n => down l (origin l) (n+1)) := by
     have he : Linear budget (fun n => eq (.var 0) (address (n+1))) := by
+      refine ⟨?_,fun _ h => False.elim h⟩
       refine ⟨10,fun n => ?_⟩
       simp only [budget,wt,tw,address_weight]; omega
     exact (he.arr (Linear.const pos_budget (posAt (origin l) (.var 0)))).forallF

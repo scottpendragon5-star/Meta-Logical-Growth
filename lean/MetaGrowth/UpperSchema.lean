@@ -129,6 +129,7 @@ theorem safe_weight (a : Fm) {k : ℕ} (hk : 1 ≤ k) (σ : ℕ → Tm) (h : Saf
     have := ih _ (h.under hk); have := tm t h; simp only [subst,wt,Nat.mul_add]; omega
 
 theorem atom_linear (t : Tm) : Linear price (fun p => posAt p t) := by
+  refine ⟨?_,at_local t .zero .zero⟩
   let k := tw t + 1
   have hk : 1 ≤ k := Nat.succ_pos _
   let σ := tcons t (tcons .zero (tcons .zero (fun _ => .zero)))
@@ -154,7 +155,8 @@ theorem linear (a : Formula) : Linear price (fun p => realize p a) := by
   | imp a b ha hb => exact ha.arr hb
   | all a ih => exact ih.forallF
   | ball t a ih =>
-    obtain ⟨k,hk⟩ := ih
+    refine ⟨?_,fun R h σ => Dag.BF.ball (.const _) (ih.2 R h (lift σ))⟩
+    obtain ⟨k,hk⟩ := ih.1
     refine ⟨k + (tw t + 2),fun p => ?_⟩
     have h1 : wt (realize p a) + 1 ≤ k * price p := hk p
     have h := Nat.le_mul_of_pos_right (tw t + 2) (Rise.hw p)

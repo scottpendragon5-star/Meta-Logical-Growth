@@ -24,7 +24,9 @@ and formulas reduces the budget for a least witness at least $\Fe(n)$ from
 quadratic to linear. Sharing confined to individual lines leaves the budget
 quadratic. More generally, if each syntax vertex is used by at most $b$
 proof lines, the optimal cost is $\Theta(n+n^2/b)$, uniformly in $b$.
-We give two bit encodings and specify the parts checked in Lean.
+A cap of $\lfloor d^\alpha\rfloor$ on graphs of $d$ records gives
+a strict spectrum of growth rates. We give two bit encodings and
+specify the parts checked in Lean.
 \end{abstract}
 \maketitle
 
@@ -302,21 +304,98 @@ $\ge n$ & $\Theta(n)$ & $\Theta(n\log n)$\\
 \end{center}
 
 \tagline{Lean 4.}
-In \texttt{MetaGrowth/Dag.lean}, a graph is represented after decoding
-by a reverse topological list of unfolded labels. Every operand must occur
-later in that list. A line can select a valid subtable containing its root.
-The subtable of reachable vertices provides such a selection for every
-actual graph. Duplicate labels are allowed.
-The theorems \texttt{linear\_lower} and \texttt{bounded\_use\_lower} prove
-the two numerical bounds of Theorem~\ref{thm:main} for this representation.
-The checks include the total-depth estimate and counting selected vertices.
-The lemmas \texttt{shared\_tail}, \texttt{tower\_table} and
-\texttt{unfolded\_tower} establish substitution stability, the seven-vertex
-construction with guards already present, and exponential unfolded size.
+In \texttt{MetaGrowth/Dag.lean}, the theorems \texttt{linear\_lower} and
+\texttt{bounded\_use\_lower} prove the two numerical lower bounds for
+decoded tables. Each operand occurs later in the table. For bounded use,
+each line selects a valid subtable containing its root.
+The lemmas \texttt{shared\_tail} and \texttt{tower\_table} verify the shared
+syntax of the ordinary jump above.
 
-The full upper-bound proof generator, the transfer from concrete serializations
-and the bit estimates are paper arguments. As in Paper~III, the identification
-of formal Cantor expressions with the ordinal notation system is external.
+For unrestricted sharing, \texttt{DagBudget.lean} proves both bounds.
+The formal upper construction uses the compact jump of Paper~III. Its
+inner predicate lies under ten binders, so substitution leaves that
+vertex unchanged. All intermediate Hilbert lines share one table of
+iterates and numerals. The theorem \texttt{graph\_iff} supplies explicit
+operand and line addresses at unchanged structural cost, including binary
+variable labels. The theorem \texttt{linear\_budget} gives
+$n<2k+4$ and $k\le An$ for the minimum $k$ and all $n\ge1$.
+
+For finite $b$, \texttt{DagBatch.lean} gives each block of at most $b$
+lines a complete table. In \texttt{DagWiring.lean}, every marked parent
+forces both of its actual operands, when present, to be marked on that
+line. This fixes a single wiring even with duplicate labels.
+The theorem \texttt{bounded\_budget} in \texttt{DagBounded.lean} proves
+\[
+ n+\lfloor n^2/b\rfloor\le 260k,\qquad
+ k\le A(n+\lfloor n^2/b\rfloor)
+\]
+for the minimum structural cost $k$, uniformly for $b\ge1$ and $n\ge32$.
+The bit estimates remain paper arguments. As in Paper~III, the
+interpretation of formal Cantor expressions is external.
+
+\newpage
+\section{A spectrum with a fixed rule for each exponent}
+For $0\le\alpha\le1$, set $b_\alpha(d)=\lfloor d^\alpha\rfloor$ for
+$d\ge1$. Here $d$ counts vertices and proof lines, before charging
+variable labels. The cap is determined by the graph itself. Let $K_\alpha$
+and $G_\alpha$ denote the minimum budget and growth envelope for this rule.
+Write
+\[
+ T_\alpha(n)=\lceil n^{2/(1+\alpha)}\rceil,\qquad
+ h_\alpha(L)=\lfloor L^{(1+\alpha)/2}\rfloor .
+\]
+
+\begin{theorem}
+Uniformly for $n\ge512$ and $0\le\alpha\le1$,
+$T_\alpha(n)\le256K_\alpha(n)$ and $K_\alpha(n)\le A T_\alpha(n)$
+for a constant $A$. Furthermore,
+\[
+ G_\alpha\approx_{\rm Lin}\Fe\circ h_\alpha,\qquad
+ G_\alpha\prec_{\rm Lin}G_\beta\quad(0\le\alpha<\beta\le1).
+\]
+Here $\prec_{\rm Lin}$ denotes domination under an affine change of
+argument with no such domination in the reverse direction.
+\end{theorem}
+
+\begin{proof}
+For the lower bound, Theorem~\ref{thm:main} gives
+$n^2<256d\,b_\alpha(d)\le(256d)^{1+\alpha}$.
+For the upper bound put $T=T_\alpha(n)$,
+$D=\lfloor(T-1)/256\rfloor$ and $b=b_\alpha(D)$.
+Use the finite-$b$ construction. Its record count $d$ must exceed $D$.
+Indeed, $d\le D$ would imply
+\[
+ n^2<256bd\le (T-1)^{1+\alpha}<n^2.
+\]
+Thus the construction satisfies its own sharing rule. Since
+$1\le D$, $T\le512D$ and $D^\alpha< b+1\le2b$, we have
+$n^2\le T^{1+\alpha}\le1024Tb$. The cost is $O(n+n^2/b)=O(T)$.
+
+For the envelope, $\Fe(n)<G_\alpha(L)$ exactly when a qualifying
+description costs at most $L$. Use $T_\alpha(n)\le L$ if and only if
+$n\le h_\alpha(L)$. Taking $n=\max(512,h_\alpha(L))$ gives
+$\Fe(h_\alpha(L))<G_\alpha(A(L+512^2))$. Conversely,
+$G_\alpha(L)\le\Fe(h_\alpha(1024L+1024))$, since this last index is
+at least 32 and strictly exceeds $h_\alpha(256L)$.
+
+Larger exponents permit all previous graphs. For strictness choose
+$\alpha\le p/q<r/s\le\beta$ with positive denominators. For any
+$c,e\in\N$, take $t=c+e+2$ and $L=t^{2qs}$. Then
+\[
+ h_\alpha(cL+e)\le(c+e+1)t^{s(q+p)}
+ <t^{q(s+r)}\le h_\beta(L).
+\]
+Strict increase of $\Fe$ rules out reverse domination.
+\end{proof}
+
+\tagline{Formalization.}
+Lean represents a rate by rational upper bounds in $[0,1]$ including 1.
+The test $n^2\le d^{1+\alpha}$ uses $(n^2)^q\le d^{q+p}$ for every
+such $p/q$. \texttt{DagScale.lean}, \texttt{DagEnvelope.lean} and
+\texttt{DagSpectrum.lean} prove the bounds, calibration and strict
+separation for rates with a rational gap. The interpretation by real
+infima is external. The rational case and the infinite chain
+$\alpha_i=i/(i+1)$ use only natural-number inequalities.
 
 \tagline{Status and source.}
 AI-assisted research draft, without independent peer review. The reference

@@ -31,12 +31,13 @@ theorem inst_shift_comm (a : Fm) (t : Tm) :
   funext i; cases i <;> rfl
 
 namespace Build
-variable {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
+variable {X : Type} [Dag.Sharing X] {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
   {a b c : Form w}
 
 def Form.replace (a : Form w) (σ : ℕ → Tm) (h : light σ) : Form w :=
   ⟨fun x => (a.val x).subst σ,by
-    obtain ⟨k,hk⟩ := a.cost
+    refine ⟨?_,a.cost.2.sub σ⟩
+    obtain ⟨k,hk⟩ := a.cost.1
     exact ⟨k,fun x => (Nat.succ_le_succ (light_weight _ h)).trans (hk x)⟩⟩
 
 theorem zero_drop : light (tcons .zero Tm.var) := by

@@ -41,6 +41,7 @@ def fixed (u : Fm) : Form price :=
 
 def pos (t : Tm) (ht : tw t = 1) (hs : t.size = 1) : Form price :=
   ⟨fun p => posAt p t, by
+    refine ⟨?_,at_local t .zero .zero⟩
     refine ⟨1,fun p => ?_⟩
     rw [Nat.one_mul]
     apply Nat.succ_le_succ
@@ -54,7 +55,7 @@ def Z := pos .zero rfl rfl
 def O := pos .one rfl rfl
 def N : Form price :=
   ⟨fun p => negAt p (.var 0),
-    ⟨1,fun p => by rw [Nat.one_mul]; exact Nat.succ_le_succ (neg_cost p)⟩⟩
+    ⟨⟨1,fun p => by rw [Nat.one_mul]; exact Nat.succ_le_succ (neg_cost p)⟩,at_local _ _ _⟩⟩
 
 def pol := ((V.not.arr N).both (N.arr V.not)).univ
 def dom (l : Language) (t : Tm) := fixed (plug l.domain t .zero .zero)

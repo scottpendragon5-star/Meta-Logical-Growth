@@ -32,19 +32,32 @@ def ctx (l : Language) (x : X) (a : Fm) :=
   a = state l x.1 ∨ a = down l (next l x.1) x.2
 
 def inputEq : F := ⟨fun x => eq (.var 0) (address x.2),by
+  refine ⟨?_,by
+    intro R h σ
+    simp only [subst,address_sub]
+    exact (Dag.BT.const _).equal (addr_local h)⟩
   refine ⟨6,fun x => ?_⟩
   simp only [wt,tw,address_weight,pairPrice,price]; omega⟩
 
 def outEq : F := ⟨fun x => eq (.var 0) (address (x.2+1)),by
+  refine ⟨?_,by
+    intro R h σ
+    simp only [subst,address_sub]
+    exact (Dag.BT.const _).equal (addr_succ_local h)⟩
   refine ⟨10,fun x => ?_⟩
   simp only [wt,tw,address_weight,pairPrice,price]; omega⟩
 
 def diagonal : F := ⟨fun x => eq (address x.2) (address x.2),by
+  refine ⟨?_,by
+    intro R h σ
+    simp only [subst,address_sub]
+    exact (addr_local h).equal (addr_local h)⟩
   refine ⟨8,fun x => ?_⟩
   simp only [wt,address_weight,pairPrice,price]; omega⟩
 
 def nextV (l : Language) : F :=
   pred ⟨fun p => posAt (next l p) (.var 0),by
+    refine ⟨?_,next_at_local l (.var 0) .zero .zero⟩
     let g := syntaxData l
     let d := wt (accept g) + wt (usePrev g) + 124
     refine ⟨d,fun p => (Nat.succ_le_succ (pos_cost (next l p))).trans ?_⟩
@@ -91,6 +104,10 @@ theorem domain_out (l : Language) (h : ND Γ Δ outEq) :
   exact ((he.inl (b := rest)).inr (a := E (.var 0) .zero)).inr (a := E (.var 0) .one)
 
 def matchIndex : F := ⟨fun x => eq (address x.2) (twice (.var 0)),by
+  refine ⟨?_,by
+    intro R h σ
+    simp only [subst,address_sub]
+    exact (addr_local h).equal (.const _)⟩
   refine ⟨8,fun x => ?_⟩
   simp only [wt,twice,tw,address_weight,pairPrice,price]; omega⟩
 

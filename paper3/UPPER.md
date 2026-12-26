@@ -14,7 +14,8 @@ theorem quadratic_budget :
 Names below are relative to `MetaGrowth.Hardy.PA`. The cost set is
 `Upper.costs` in [QuadraticUpper](../lean/MetaGrowth/QuadraticUpper.lean).
 The result concerns the specified weighted tree calculus. Transfer to a
-particular bit encoding and upper bounds for DAGs are separate questions.
+particular bit encoding is a separate question. The [DAG theorem](#unrestricted-sharing)
+uses the same PA proof templates with a different cost measure.
 
 ## What has been proved
 
@@ -247,6 +248,115 @@ The completeness argument proves existence of fixed Hilbert proofs
 nonconstructively. Their costs enter the constant $A$. The result does
 not compute $A$ or output a concrete proof listing for each $n$.
 
+## Unrestricted sharing
+
+[DagBudget](../lean/MetaGrowth/DagBudget.lean) proves a linear structural
+budget with no proof hypotheses. For every $n\ge 1$ there is a least
+graph cost $k$ among all bounded existential descriptions reaching
+$F_{\varepsilon_0}(n)$, with $n<2k+4$ and $k\le An$. In particular,
+`Dag.tree_separation` proves that for every pair of natural numbers
+$c,d$, the minimum tree cost eventually exceeds $ck+d$. Both minima
+allow the matrix and the proof to vary independently.
+
+The graph proof reuses the compact jumps of the tree construction. It
+gives a second route to the unrestricted case of the [addendum](dag.pdf),
+whose Section 3 uses the ordinary Gentzen jump.
+
+1. [DagCache](../lean/MetaGrowth/DagCache.lean) charges constructors
+   until an exact term or formula is found in an existing table.
+   Each repeated Hilbert template has a uniform bound on this residual
+   cost under every fixed substitution. `Build.Linear` retains the tree
+   bound as its first component.
+2. [DagSteps](../lean/MetaGrowth/DagSteps.lean) and
+   [DagSeed](../lean/MetaGrowth/DagSeed.lean) put all raw iterates and
+   numerals through level $n+1$ in one table of linear size. The only
+   free slots of the previous predicate are 0 and 2. Both lie under the
+   ten new binders of the next step, so substitution preserves the
+   entire previous predicate literally. No edge carries a substitution.
+3. [DagCompile](../lean/MetaGrowth/DagCompile.lean) bounds the cost of
+   adding all intermediate lines of each ascent, peak and descent step
+   by a constant. Initialization and packing occur once and use their
+   tree bounds. [DagStore](../lean/MetaGrowth/DagStore.lean) constructs
+   a valid table covering every emitted line, with each operand later
+   than its parent.
+4. [DagPointers](../lean/MetaGrowth/DagPointers.lean) proves equivalence
+   at exactly the same cost between the decoded table and a list of
+   constructor records with numerical operand addresses and one root
+   address per proof line. Each record costs one unit, including each
+   repeated line. A variable vertex costs an additional
+   $1+\lfloor\log_2(\max(1,v))\rfloor$ for index $v$.
+   The output matrix is recovered from the last line.
+5. `Dag.linear_upper` gives a proof of the same explicit sentence
+   $\exists z\,\delta_n(z)$ with graph cost at most $An$. For $n\ge32$
+   the very same proof has unfolded length greater than $n^2/128$.
+   [Dag](../lean/MetaGrowth/Dag.lean) supplies the lower bound for
+   arbitrary qualifying descriptions.
+
+The existence proof inherits the nonconstructive fixed PA proofs of
+the tree theorem. It does not extract an executable proof generator.
+The cost of representing addresses in bits remains outside the formalization.
+
+## Bounded sharing
+
+[DagBatch](../lean/MetaGrowth/DagBatch.lean) duplicates the original
+table once per batch of at most $b$ lines. The proof line list is unchanged.
+A vertex may occur many times within a single line. It is charged once
+for that line, independently of how often a premise is cited.
+
+[DagWiring](../lean/MetaGrowth/DagWiring.lean) proves `priced_iff` for
+an arbitrary cap function. Each line marks its root, and a marked vertex
+forces its actual children to be marked on that line. The graph and
+decoded-table formulations have exactly the same possible costs.
+A common child address is required across all lines using a parent,
+including when distinct vertices have equal unfoldings.
+
+[DagBounded](../lean/MetaGrowth/DagBounded.lean) proves `bounded_budget`.
+For $n\ge32$ and $b\ge1$, writing $f=n+\lfloor n^2/b\rfloor$, the
+least cost $k$ satisfies $f\le260k$ and $k\le Af$. One constant $A$
+works for all $n,b$. This includes caps larger than the number of lines.
+
+## The growth spectrum
+
+Fix $0\le\alpha\le1$. A table with $d$ vertices and line records
+combined permits at most $\lfloor d^\alpha\rfloor$ lines per vertex.
+The cost minimized still includes the binary variable labels.
+
+[DagPowers](../lean/MetaGrowth/DagPowers.lean) represents a rate by
+a family of rational upper bounds $p/q$ in $[0,1]$ including 1.
+Reading $\alpha$ as their infimum, the formal integer tests are
+
+| Comparison | Required for every upper bound |
+|---|---|
+| $b\le\lfloor d^\alpha\rfloor$ | $b^q\le d^p$ |
+| $\lceil n^{2/(1+\alpha)}\rceil\le d$ | $(n^2)^q\le d^{q+p}$ |
+| $n\le\lfloor d^{(1+\alpha)/2}\rfloor$ | $(n^2)^q\le d^{q+p}$ |
+
+The real-infimum interpretation is external. For a rational rate the
+tests reduce in Lean to the single inequality at its own numerator and
+denominator. The general theorems assume no computability of an arbitrary
+family of upper bounds.
+
+[DagScale](../lean/MetaGrowth/DagScale.lean) proves `spectrum_budget`.
+For $n\ge512$, set $T=\lceil n^{2/(1+\alpha)}\rceil$. The minimum
+$k$ satisfies $T\le256k$ and $k\le AT$ uniformly in the rate. The
+construction first caps sharing at the rate evaluated at
+$D=\lfloor(T-1)/256\rfloor$. The bounded-use lower bound forces the
+resulting graph to have more than $D$ records, so its own cap suffices.
+
+[DagEnvelope](../lean/MetaGrowth/DagEnvelope.lean) defines $G_\alpha(L)$
+as the least positive strict upper bound on the least witnesses of
+all descriptions costing at most $L$. The theorem `crossing` proves the
+threshold equivalence, and `growth_spectrum` proves both affine comparisons
+with $F_{\varepsilon_0}(\lfloor L^{(1+\alpha)/2}\rfloor)$.
+
+[DagSpectrum](../lean/MetaGrowth/DagSpectrum.lean) proves strict separation
+when the first rate has a rational upper bound strictly below a rational
+lower bound of the second. This includes every pair of distinct rational
+rates in increasing order. The theorem `infinite_chain` takes
+$\alpha_i=i/(i+1)$. The two endpoints recover within-line sharing and
+unrestricted sharing. At the upper endpoint `full_costs` proves equality
+of the entire set of qualifying costs with the original graph model.
+
 ## Reproduction
 
 From `lean/` with the pinned toolchain and Mathlib dependencies available,
@@ -255,10 +365,13 @@ run the following commands.
 ```sh
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
+lake build MetaGrowth.DagSpectrum
+lake env leanchecker --fresh MetaGrowth.DagSpectrum
 lake build MetaGrowth
 lake env lean MetaGrowth/Audit.lean
 ```
 
-The audit includes the five PA proofs, their assembly and the two-sided
-estimate. Its axiom lists are independent of any explicit hypotheses in
-intermediate theorem statements.
+The audit includes the five PA proofs, their assembly, the minimum
+budget theorems, the graph equivalence and the growth spectrum.
+Its axiom lists are independent of any explicit hypotheses in intermediate
+theorem statements.

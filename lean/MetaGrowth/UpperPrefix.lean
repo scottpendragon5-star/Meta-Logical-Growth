@@ -42,6 +42,7 @@ theorem outer_eq (s : Bool) {a b : F} (h : IffPA Γ a b.skip) :
   | true => exact pick_all hw truth (fun _ _ => rfl) b
 
 def bit : F := ⟨fun p => plug p.val (.var 0) .zero (.var 1),by
+  refine ⟨?_,at_local (.var 0) .zero (.var 1)⟩
   refine ⟨1,fun p => ?_⟩
   rw [Nat.one_mul]
   apply Nat.succ_le_succ
@@ -72,6 +73,12 @@ def quantified (l : Language) (s : Bool) :=
 
 def atSign (l : Language) (s : Bool) : F :=
   ⟨fun p => if s then posAt (next l p) (.var 0) else negAt (next l p) (.var 0), by
+    have localBound : Dag.LocalCost (fun p => if s then posAt (next l p) (.var 0)
+        else negAt (next l p) (.var 0)) := by
+      cases s
+      · exact next_at_local l (.var 0) .zero .one
+      · exact next_at_local l (.var 0) .zero .zero
+    refine ⟨?_,localBound⟩
     let g := syntaxData l
     let d := wt (accept g) + wt (usePrev g) + 124
     have e (p : Pred2) : wt (next l p).val + 1 ≤ d * price p := by

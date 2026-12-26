@@ -5,19 +5,21 @@ A dummy variable can be inserted below a binder without a dependency
 on the depth of the predicate substituted into the formula. -/
 namespace MetaGrowth.Hardy.PA.Build
 open Fm Quadratic
-variable {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
+variable {X : Type} [Dag.Sharing X] {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
   {a b c d : Form w}
 
 def inc : ℕ → Tm := fun i => .var (i+1)
 def Form.skip (a : Form w) : Form w :=
   ⟨fun x => (a.val x).subst (lift inc),by
-    obtain ⟨k,h⟩ := a.univ.up.cost
+    refine ⟨?_,a.cost.2.sub (lift inc)⟩
+    obtain ⟨k,h⟩ := a.univ.up.cost.1
     refine ⟨k,fun x => ?_⟩
     exact (Nat.le_succ _).trans (h x)⟩
 
 def Form.skip2 (a : Form w) : Form w :=
   ⟨fun x => (a.val x).subst (lift (lift inc)),by
-    obtain ⟨k,h⟩ := a.univ.skip.cost
+    refine ⟨?_,a.cost.2.sub (lift (lift inc))⟩
+    obtain ⟨k,h⟩ := a.univ.skip.cost.1
     exact ⟨k,fun x => (Nat.le_succ _).trans (h x)⟩⟩
 
 theorem ND.reopen (h : ND Γ Δ a.univ.up) : ND Γ Δ a :=

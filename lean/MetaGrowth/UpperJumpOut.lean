@@ -18,12 +18,13 @@ def fixed (a : Fm) : F :=
   ⟨fun _ => a,Linear.const (fun x => by unfold pairPrice price; omega) a⟩
 
 def pred (p : Form price) : F := ⟨fun x => p.val x.1,by
-  obtain ⟨c,h⟩ := p.cost
+  refine ⟨?_,pair_local p.cost.2⟩
+  obtain ⟨c,h⟩ := p.cost.1
   exact ⟨c,fun x => (h x.1).trans (Nat.mul_le_mul_left c (Nat.le_add_right _ _))⟩⟩
 
 def V := pred Peak.V
-def J : F := ⟨fun x => x.1.val,⟨1,fun x => by
-  rw [Nat.one_mul]; exact Nat.le_add_right _ _⟩⟩
+def J : F := ⟨fun x => x.1.val,⟨⟨1,fun x => by
+  rw [Nat.one_mul]; exact Nat.le_add_right _ _⟩,pair_local pred_local⟩⟩
 
 def E (s t : Tm) := fixed (eq s t)
 def yes := E .zero .zero
@@ -32,6 +33,7 @@ def pickF (t a : F) := ((t.arr pickEq).both a).someF.univ
 
 def limitAt (l : Language) (y b : Tm) : F :=
   ⟨fun x => plug l.right y b (address x.2),by
+    refine ⟨?_,limit_local l.right y b⟩
     let d := tw y + tw b + 4
     refine ⟨factor l.right * d + 1,fun x => ?_⟩
     have hp : x.2+1 ≤ pairPrice x := by unfold pairPrice price; omega

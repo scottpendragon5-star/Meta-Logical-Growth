@@ -11,7 +11,7 @@ Only closed derivations (no local assumptions) are exported as Scripts.
 namespace MetaGrowth.Hardy.PA.Build
 open Fm Compact
 
-variable {X : Type} {w : X → ℕ}
+variable {X : Type} [Dag.Sharing X] {w : X → ℕ}
 
 structure Form (w : X → ℕ) where
   val : X → Fm
@@ -60,7 +60,8 @@ theorem shift_weight (a : Fm) : wt a.shift ≤ 2 * wt a := by
   exact bound a _ (fun i => ⟨i+1,le_rfl,rfl⟩)
 
 def up (a : Form w) : Form w := ⟨fun x => (a.val x).shift,by
-  obtain ⟨c,h⟩ := a.cost
+  refine ⟨?_,a.cost.2.sub (fun i => .var (i+1))⟩
+  obtain ⟨c,h⟩ := a.cost.1
   refine ⟨2*c,fun x => ?_⟩
   rw [Nat.mul_assoc]
   have := h x

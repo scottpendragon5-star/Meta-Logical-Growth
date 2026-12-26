@@ -50,26 +50,29 @@ theorem wt_sub (a : Fm) {B : ℕ} (hb : 1 ≤ B) (σ : ℕ → Tm) (h : ∀ i, t
     have := tw_sub t hb σ h
     simp only [subst,wt,factor,Nat.add_mul,Nat.mul_assoc]; omega
 
-variable {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop} {a b c : X → Fm}
+variable {X : Type} [Dag.Sharing X] {w : X → ℕ} {Γ : X → Fm → Prop} {a b c : X → Fm}
 
 theorem Linear.const (hw : ∀ x, 1 ≤ w x) (p : Fm) : Linear w (fun _ => p) :=
-  ⟨wt p + 1, fun x => Nat.le_mul_of_pos_right _ (hw x)⟩
+  ⟨⟨wt p + 1, fun x => Nat.le_mul_of_pos_right _ (hw x)⟩, fun _ _ _ => .const _⟩
 
 theorem Linear.arr (ha : Linear w a) (hb : Linear w b) :
     Linear w (fun x => imp (a x) (b x)) := by
-  obtain ⟨d,hd⟩ := ha
-  obtain ⟨e,he⟩ := hb
+  refine ⟨?_,fun R h σ => (ha.2 R h σ).arr (hb.2 R h σ)⟩
+  obtain ⟨d,hd⟩ := ha.1
+  obtain ⟨e,he⟩ := hb.1
   refine ⟨d+e,fun x => ?_⟩
   rw [wt,Nat.add_mul]
   have := hd x; have := he x; omega
 
 theorem Linear.not (ha : Linear w a) : Linear w (fun x => neg (a x)) := by
-  obtain ⟨d,hd⟩ := ha
+  refine ⟨?_,fun R h σ => (ha.2 R h σ).not⟩
+  obtain ⟨d,hd⟩ := ha.1
   refine ⟨d+d,fun x => ?_⟩
   rw [wt,Nat.add_mul]
   have := hd x; omega
 
-theorem Linear.forallF (ha : Linear w a) : Linear w (fun x => all (a x)) := ha.not
+theorem Linear.forallF (ha : Linear w a) : Linear w (fun x => all (a x)) :=
+  ⟨ha.not.1, fun R h σ => (ha.2 R h (lift σ)).univ⟩
 
 theorem Script.k (ha : Linear w a) (hb : Linear w b) :
     Script w Γ (fun x => imp (a x) (imp (b x) (a x))) :=

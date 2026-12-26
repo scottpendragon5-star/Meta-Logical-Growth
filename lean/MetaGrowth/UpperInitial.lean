@@ -6,7 +6,7 @@ namespace MetaGrowth.Hardy.PA
 open Fm Compact Build
 
 namespace Build
-variable {X : Type} {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
+variable {X : Type} [Dag.Sharing X] {w : X → ℕ} {Γ : X → Fm → Prop} {Δ : List (Form w)}
 
 def fixedF (hw : ∀ x, 1 ≤ w x) (a : Fm) : Form w :=
   ⟨fun _ => a,Linear.const hw a⟩

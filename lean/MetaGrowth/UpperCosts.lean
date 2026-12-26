@@ -1,4 +1,4 @@
-import MetaGrowth.UpperPack
+import MetaGrowth.DagSteps
 
 /-!
 # Bounds on the formulas in the four templates
@@ -57,9 +57,9 @@ theorem neg_cost (p : Pred2) : wt (negAt p (.var 0)) ≤ wt p.val := by
 
 theorem state_cost (l : Language) : Linear price (state l) := by
   have p : Linear price (fun a => posAt a (.var 0)) :=
-    ⟨1,fun a => by rw [Nat.one_mul]; exact Nat.succ_le_succ (pos_cost a)⟩
+    ⟨⟨1,fun a => by rw [Nat.one_mul]; exact Nat.succ_le_succ (pos_cost a)⟩,at_local _ _ _⟩
   have n : Linear price (fun a => negAt a (.var 0)) :=
-    ⟨1,fun a => by rw [Nat.one_mul]; exact Nat.succ_le_succ (neg_cost a)⟩
+    ⟨⟨1,fun a => by rw [Nat.one_mul]; exact Nat.succ_le_succ (neg_cost a)⟩,at_local _ _ _⟩
   have fixed := Linear.const (w := price) (fun a => Nat.succ_pos _)
   have hh : Linear price hyp :=
     ((p.not.arr n).arr (n.arr p.not).not).not.forallF
@@ -68,7 +68,19 @@ theorem state_cost (l : Language) : Linear price (state l) := by
   exact (hh.arr hp.not).not
 
 theorem next_cost (l : Language) : Linear price (fun p => state l (next l p)) := by
-  obtain ⟨c,h⟩ := state_cost l
+  have loc : Dag.LocalCost (fun p => state l (next l p)) := by
+    intro R hr σ
+    let S : Dag.Domain Pred2 := fun q s => ∃ p, q = next l p ∧ R p s
+    have good : Dag.Sharing.good S := by
+      intro τ
+      obtain ⟨d,hd⟩ := next_local l R hr τ
+      refine ⟨d,?_⟩
+      rintro q s ⟨p,rfl,hp⟩
+      exact hd p s hp
+    obtain ⟨d,hd⟩ := (state_cost l).2 S good σ
+    exact ⟨d,fun p s r => hd _ s ⟨p,rfl,r⟩⟩
+  refine ⟨?_,loc⟩
+  obtain ⟨c,h⟩ := (state_cost l).1
   let g := syntaxData l
   let d := wt (accept g) + wt (usePrev g) + 124
   refine ⟨c*d,fun p => (h (next l p)).trans ?_⟩
@@ -85,13 +97,21 @@ theorem down_cost (l : Language) :
     Linear pairPrice (fun x => down l x.1 (x.2+1)) ∧
     Linear price (fun p => down l p 0) := by
   constructor
-  · refine ⟨12,fun x => ?_⟩
-    simp only [down,wt,tw,address_weight,pairPrice,price]
-    have := pos_cost x.1
-    omega
-  · refine ⟨8,fun p => ?_⟩
-    simp only [down,wt,tw,address_weight,price]
-    have := pos_cost p
-    omega
+  · refine ⟨?_,?_⟩
+    · refine ⟨12,fun x => ?_⟩
+      simp only [down,wt,tw,address_weight,pairPrice,price]
+      have := pos_cost x.1
+      omega
+    · intro R h σ
+      simp only [down,subst,address_sub]
+      exact (((Dag.BT.const _).equal (addr_succ_local h)).arr
+        (pair_local (at_local (.var 0) .zero .zero) R h (lift σ))).univ
+  · refine ⟨?_,?_⟩
+    · refine ⟨8,fun p => ?_⟩
+      simp only [down,wt,tw,address_weight,price]
+      have := pos_cost p
+      omega
+    · intro R h σ
+      exact ((Dag.BF.const _).arr (at_local (.var 0) .zero .zero R h (lift σ))).univ
 
 end MetaGrowth.Hardy.PA.Upper

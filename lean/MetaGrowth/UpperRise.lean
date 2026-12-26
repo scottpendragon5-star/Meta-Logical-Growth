@@ -78,7 +78,7 @@ progressiveness of the previous positive predicate. -/
 def GentzenProof (l : Language) :=
   Script price (fun p a => a = prog l p) (progression l (jump l)).val
 
-theorem liftScript {X : Type} {w : X → ℕ} {G H : X → Fm → Prop} {a : X → Fm}
+theorem liftScript {X : Type} [Dag.Sharing X] {w : X → ℕ} {G H : X → Fm → Prop} {a : X → Fm}
     (s : Script w G a)
     (f : ∀ b : X → Fm, (∀ x, G x (b x)) → Script w H b) : Script w H a := by
   induction s with
