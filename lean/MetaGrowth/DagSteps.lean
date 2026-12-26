@@ -57,35 +57,11 @@ requires adding the constructor occurrences in the guard itself. -/
 theorem fixed_sub_local {S : Dag.Domain Pairs} (h : Sharing.good S) (f : Fm)
     (σ : Pairs → ℕ → Tm) (hs : ∀ i, (∃ t, ∀ x, σ x i = t) ∨ (∀ x, σ x i = address x.2)) :
     BF S (fun x => f.subst (σ x)) := by
-  have term (t : Tm) (τ : Pairs → ℕ → Tm)
-      (ht : ∀ i, (∃ t, ∀ x, τ x i = t) ∨ (∀ x, τ x i = address x.2)) :
-      BT S (fun x => t.subst (τ x)) := by
-    induction t with
-    | zero => exact BT.const .zero
-    | one => exact BT.const .one
-    | var i =>
-      rcases ht i with ⟨t,he⟩|he
-      · simp only [Tm.subst,he]; exact BT.const _
-      · simp only [Tm.subst,he]; exact addr_local h
-    | add _ _ a b => exact a.plus b
-    | mul _ _ a b => exact a.times b
-  induction f generalizing σ with
-  | eq t u => exact (term t σ hs).equal (term u σ hs)
-  | lt t u => exact (term t σ hs).less (term u σ hs)
-  | neg _ a => exact (a σ hs).not
-  | imp _ _ a b => exact (a σ hs).arr (b σ hs)
-  | all _ a | ball _ _ a =>
-    have hl : ∀ i, (∃ t, ∀ x, lift (σ x) i = t) ∨ (∀ x, lift (σ x) i = address x.2) := by
-      intro i
-      cases i with
-      | zero => exact .inl ⟨_,fun _ => rfl⟩
-      | succ i =>
-        rcases hs i with ⟨t,he⟩|he
-        · exact .inl ⟨t.shift,fun x => by rw [lift,he]⟩
-        · exact .inr (fun x => by rw [lift,he,Tm.shift,address_sub])
-    first
-    | exact (a (fun x => lift (σ x)) hl).univ
-    | exact BF.ball (term _ σ hs) (a (fun x => lift (σ x)) hl)
+  apply subst_local
+  intro i τ
+  rcases hs i with ⟨t,he⟩|he
+  · simp only [he]; exact BT.const _
+  · simp only [he,address_sub]; exact addr_local h
 
 theorem limit_local (r : Fm) (y b : Tm) :
     LocalCost (fun x : Pairs => plug r y b (address x.2)) := by

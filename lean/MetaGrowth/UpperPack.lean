@@ -69,9 +69,59 @@ theorem pos_budget (n : ℕ) : 1 ≤ budget n := Nat.succ_pos _
 theorem address_weight (i : ℕ) : tw (address i) = 4*i+3 := by
   simp only [address,tw,num_weight]; omega
 
+open Dag
+
+/-- The final template also has bounded residual cost given the numeral. -/
+instance : Sharing ℕ := ⟨fun R => BT R num⟩
+
+theorem subst_local {X : Type} {S : Dag.Domain X} (f : Fm)
+    (σ : X → ℕ → Tm) (hs : ∀ i τ, BT S (fun x => (σ x i).subst τ)) :
+    BF S (fun x => f.subst (σ x)) := by
+  have term (t : Tm) (τ : X → ℕ → Tm)
+      (ht : ∀ i ρ, BT S (fun x => (τ x i).subst ρ)) :
+      BT S (fun x => t.subst (τ x)) := by
+    induction t with
+    | zero => exact BT.const .zero
+    | one => exact BT.const .one
+    | var i =>
+      have e := ht i Tm.var
+      simpa only [Tm.subst,show ∀ u : Tm, u.subst Tm.var = u by
+        intro u; induction u <;> simp_all only [Tm.subst]] using e
+    | add _ _ a b => exact a.plus b
+    | mul _ _ a b => exact a.times b
+  induction f generalizing σ with
+  | eq t u => exact (term t σ hs).equal (term u σ hs)
+  | lt t u => exact (term t σ hs).less (term u σ hs)
+  | neg _ a => exact (a σ hs).not
+  | imp _ _ a b => exact (a σ hs).arr (b σ hs)
+  | all _ a | ball _ _ a =>
+    have hl : ∀ i τ, BT S (fun x => (lift (σ x) i).subst τ) := by
+      intro i τ
+      cases i with
+      | zero => exact BT.const _
+      | succ i =>
+        simp only [lift,Tm.shift,tc]
+        exact hs i _
+    first
+    | exact (a (fun x => lift (σ x)) hl).univ
+    | exact BF.ball (term _ σ hs) (a (fun x => lift (σ x)) hl)
+
+theorem last_addr {S : Dag.Domain ℕ} (h : Sharing.good S) :
+    BT S (fun n => address (n+1)) := by
+  have a := BT.plus (show BT S num from h) (.const .one)
+  exact a.plus a
+
 theorem total_linear (l : Language) : Linear budget (fun n => total l (n+1)) := by
   let a := (syntaxData l).base
-  refine ⟨?_,fun _ h => False.elim h⟩
+  refine ⟨?_,?_⟩
+  case refine_2 =>
+    intro S h σ
+    simp only [← plug_total,plug_sub,address_sub,Tm.subst]
+    apply subst_local
+    intro i τ
+    match i with
+    | 0 => simp only [tcons,address_sub]; exact last_addr h
+    | 1 | 2 | _+3 => exact BT.const _
   refine ⟨factor a * 7 + 1, fun n => ?_⟩
   change wt (total l (n+1)) + 1 ≤ _
   rw [← plug_total]
@@ -87,7 +137,26 @@ theorem total_linear (l : Language) : Linear budget (fun n => total l (n+1)) := 
 
 theorem conclusion_linear (l : Language) :
     Linear budget (fun n => exs (output l n)) := by
-  refine ⟨?_,fun _ h => False.elim h⟩
+  refine ⟨?_,?_⟩
+  case refine_2 =>
+    intro S h σ
+    simp only [exs,output,matrix,below,subst,trace_sub,address_sub,num_sub]
+    apply BF.not
+    apply BF.univ
+    apply BF.not
+    apply BF.not
+    apply BF.ball (.const _)
+    apply BF.not
+    apply BF.not
+    apply BF.ball (.const _)
+    apply BF.not
+    unfold traceAt
+    apply subst_local
+    intro i τ
+    match i with
+    | 0 => simp only [tcons,address_sub]; exact last_addr h
+    | 1 => simp only [tcons,num_sub]; exact h
+    | 2 | 3 | _+4 => exact BT.const _
   refine ⟨factor l.trace * 7 + 20, fun n => ?_⟩
   have h := wt_sub l.trace (by omega : 1 ≤ 7*(n+1))
     (tcons (address (n+1)) (tcons (num n) (tcons (.var 1) (tcons (.var 0) (fun _ => .zero)))))
@@ -105,7 +174,11 @@ theorem pack (l : Language) : Script budget
   let Γ := fun (n : ℕ) (a : Fm) => a = down l (origin l) (n+1)
   let E := fun n => eq (address (n+1)) (address (n+1))
   have e : Linear budget E := by
-    refine ⟨?_,fun _ h => False.elim h⟩
+    refine ⟨?_,?_⟩
+    case refine_2 =>
+      intro S h σ
+      simp only [E,subst,address_sub]
+      exact (last_addr h).equal (last_addr h)
     refine ⟨16,fun n => ?_⟩
     simp only [E,wt,address_weight,budget]; omega
   have t := total_linear l
@@ -113,7 +186,11 @@ theorem pack (l : Language) : Script budget
   have f := (b.arr t.not).arr (t.not.arr b).not
   have d : Linear budget (fun n => down l (origin l) (n+1)) := by
     have he : Linear budget (fun n => eq (.var 0) (address (n+1))) := by
-      refine ⟨?_,fun _ h => False.elim h⟩
+      refine ⟨?_,?_⟩
+      case refine_2 =>
+        intro S h σ
+        simp only [subst,address_sub]
+        exact (BT.const _).equal (last_addr h)
       refine ⟨10,fun n => ?_⟩
       simp only [budget,wt,tw,address_weight]; omega
     exact (he.arr (Linear.const pos_budget (posAt (origin l) (.var 0)))).forallF

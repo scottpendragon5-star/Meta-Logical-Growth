@@ -124,6 +124,7 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/DagWiring.lean` | Equivalence with one concrete choice of operand addresses and marked line roots. |
 | `MetaGrowth/DagGeneral.lean` | General sharing functions. Uniform budget bounds, envelope calibration, comparison criterion and a discontinuous cap. |
 | `MetaGrowth/DagSpectrum.lean` | Size-dependent sharing, affine growth comparison, strict separation and an infinite chain. |
+| `MetaGrowth/DagBits.lean` | Minimum bit lengths for signed relative and fixed-width absolute references, including a prefix code for physical tables. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -146,7 +147,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagSpectrum` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagSpectrum MetaGrowth.DagBits` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -164,8 +165,12 @@ in terms of this graph minimum. See the [proof notes](paper3/UPPER.md#unrestrict
 Lean also verifies the bounded-use theorem and the general sharing function
 theorem. The power spectrum follows for all positive indices using integer
 powers and rational upper bounds. All rational rates are covered.
-The interpretation by real infima and the bit costs of serialized references
-remain paper arguments.
+The interpretation by real infima remains a paper argument.
+
+For the [bit budgets](paper3/UPPER.md#bit-budgets), `Dag.Bits.stream_budget` minimizes
+the length of an actual bit string. With $f=n+\lfloor n^2/b\rfloor$, signed
+relative references give $\Theta(f)$ and absolute references of fixed width
+give $\Theta(f\log(n+2))$. Both estimates are uniform in $b\ge1$.
 
 The following arguments are on paper only:
 

@@ -61,9 +61,8 @@ def Stable (R : Domain X) (a : X → Fm) :=
 class Sharing (X : Type) where
   good : Domain X → Prop
 
--- Initialization and final packing run only once. Use the tree estimate there.
+-- The fixed initialization needs only a tree estimate.
 instance : Sharing Unit := ⟨fun _ => False⟩
-instance : Sharing ℕ := ⟨fun _ => False⟩
 
 def LocalCost [Sharing X] (a : X → Fm) :=
   ∀ R : Domain X, Sharing.good R → Stable R a

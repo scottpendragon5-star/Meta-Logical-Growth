@@ -16,7 +16,7 @@
 \newcommand{\dpF}{\mathrm{dp}}
 \newcommand{\tagline}[1]{\smallskip\noindent\textbf{#1}\enspace}
 \title[Sharing in PA proofs]{Sharing in PA proofs and the cost of large witnesses}
-\date{25 December 2026}
+\date{26 December 2026}
 \begin{document}
 \begin{abstract}
 For the Hilbert system of Paper~III, a global directed acyclic graph of terms
@@ -332,8 +332,13 @@ The theorem \texttt{bounded\_budget} in \texttt{DagBounded.lean} proves
  k\le A(n+\lfloor n^2/b\rfloor)
 \]
 for the minimum structural cost $k$, uniformly for $b\ge1$ and $n\ge32$.
-The bit estimates remain paper arguments. As in Paper~III, the
-interpretation of formal Cantor expressions is external.
+For implicit premises, \texttt{DagBits.lean} proves Corollary~3.
+The theorem \texttt{stream\_budget} minimizes actual bit lengths.
+Writing $f=n+\lfloor n^2/b\rfloor$, it gives $fR\le2860k$ and $k\le AfR$,
+where $R=1$ or $\lceil\log_2(n+2)\rceil$. Each group of $b$ lines gets
+a copy of the compact construction. Only successors cross copies.
+\texttt{BitCodec.lean} verifies unique parsing. The interpretation of
+formal Cantor expressions remains external.
 
 \newpage
 \section{A spectrum with a fixed rule for each exponent}

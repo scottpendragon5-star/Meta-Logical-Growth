@@ -294,7 +294,7 @@ whose Section 3 uses the ordinary Gentzen jump.
 
 The existence proof inherits the nonconstructive fixed PA proofs of
 the tree theorem. It does not extract an executable proof generator.
-The cost of representing addresses in bits remains outside the formalization.
+See [Bit budgets](#bit-budgets) for the separate cost of addresses.
 
 ## Bounded sharing
 
@@ -314,6 +314,60 @@ including when distinct vertices have equal unfoldings.
 For $n\ge32$ and $b\ge1$, writing $f=n+\lfloor n^2/b\rfloor$, the
 least cost $k$ satisfies $f\le260k$ and $k\le Af$. One constant $A$
 works for all $n,b$. This includes caps larger than the number of lines.
+
+## Bit budgets
+
+[DagBits](../lean/MetaGrowth/DagBits.lean) proves Corollary 3 of the
+[addendum](dag.pdf#page=4) for tables with implicit Hilbert premises.
+In `MetaGrowth.Hardy.PA.Dag.Bits`, let $f=n+\lfloor n^2/b\rfloor$.
+The theorem `stream_budget` gives a minimum length $k$ with
+$$
+ fR \le 2860k,\qquad k\le A fR
+$$
+for every $n\ge32$ and $b\ge1$, using one $A$ for both formats.
+Here $R=1$ for signed relative fields and
+$R=\lfloor\log_2(n+1)\rfloor+1$ for absolute fields.
+`unrestricted_budget` gives the corresponding estimates with $f=n$.
+The actual absolute field width is computed from the record count $d$.
+
+* [BitTable](../lean/MetaGrowth/BitTable.lean) separates proof order,
+  physical order and the order of dependencies. A certificate assigns a
+  raw term or formula to each syntax vertex and marks it for every proof
+  line using it. Each mark propagates through the same actual edges.
+  Sorting the targets of all operand and root fields suffices for the
+  structural lower bound. Unused records cannot dilute the field count.
+* [BitSchedule](../lean/MetaGrowth/BitSchedule.lean) fits each Hilbert
+  script into a constant number of lines, using equality reflexivity for
+  spare lines and truncating at the required conclusion. The ascent and
+  return visits occupy adjacent physical layers at consecutive steps.
+  [BitLayers](../lean/MetaGrowth/BitLayers.lean) stores fragments up to
+  exact cache hits. Predicate tails and numerals run in opposite directions.
+* [BitLayout](../lean/MetaGrowth/BitLayout.lean) allocates disjoint slots
+  for all vertices and lines. Each group of $b$ consecutive lines uses
+  its own syntax copy. Within a copy, field displacements are at most
+  $4W$ for a fixed layer parameter $W$. Only successor fields can cross
+  copies. [BitCost](../lean/MetaGrowth/BitCost.lean) sums the extra
+  distances by telescoping $\lfloor(j+1)/b\rfloor-\lfloor j/b\rfloor$.
+  Every spare slot pays for a zero record.
+* [BitCodec](../lean/MetaGrowth/BitCodec.lean) encodes $d$, the first line
+  and variable indices with a unary digit count followed by binary digits.
+  Each tag takes four bits. Relative fields add a sign to the unsigned
+  displacement. Absolute fields reserve zero for the terminator.
+  `Codec.unique` proves unique parsing through the end of a table, even
+  with an arbitrary suffix. [BitStream](../lean/MetaGrowth/BitStream.lean)
+  proves that physical records exist and that their serialized length
+  equals the cost formula. `lengths` identifies the two sets of budgets.
+
+For example, store zero at slot 0, the equation $0=0$ at slot 1 with both
+operands at slot 0, and a single proof line at slot 2. The two header fields
+cost 10 bits and the three tags cost 12. The four references, including
+the terminator, take another 16 bits in relative mode or 8 in fixed mode.
+The resulting lengths are 38 and 30 bits.
+
+The format is fixed before reading a stream. Marks and unfoldings belong
+to the validity proof. The bit stream contains no such certificates.
+Validity uses the existing PA proof relation. The development does not
+provide an executable PA verifier.
 
 ## General sharing functions
 
@@ -404,14 +458,15 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagSpectrum
+lake build MetaGrowth.DagSpectrum MetaGrowth.DagBits
+lake env leanchecker --fresh MetaGrowth.DagBits
 lake env leanchecker --fresh MetaGrowth.DagSpectrum
 lake build MetaGrowth
 lake env lean MetaGrowth/Audit.lean
 ```
 
 The audit includes the five PA proofs, their assembly, the minimum
-budget theorems, the graph equivalence, the general comparison criterion
-and the growth spectrum.
+budget theorems, the graph equivalence, the general comparison criterion,
+the growth spectrum, unique parsing and exact bit lengths.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

@@ -29,40 +29,53 @@ def Bound (w b : X → ℕ) (R : Domain X) :=
   ∀ f : X → Fm, Linear w f →
     ∃ c : ℕ, ∀ x s, R x s → fcst s (f x) + 1 ≤ c * b x
 
+/-- The compiler appends lines without changing earlier indices. -/
+structure Extends (p q : Book) : Prop where
+  len : p.L ≤ q.L
+  old : ∀ i < p.L, q.line i = p.line i
+
+theorem Extends.refl (p : Book) : Extends p p := ⟨le_rfl,fun _ _ => rfl⟩
+
+theorem Extends.trans {p q r : Book} (a : Extends p q) (b : Extends q r) : Extends p r :=
+  ⟨a.len.trans b.len,fun i hi => (b.old i (hi.trans_le a.len)).trans (a.old i hi)⟩
+
+theorem extends_push (p : Book) (a : Fm) (h : Build.Ready p a) :
+    Extends p (push p a h) := ⟨Nat.le_succ _,fun _ e => ite_eq_left e⟩
+
 def Run (b : X → ℕ) (R : Domain X) (Γ : X → Fm → Prop) (a : X → Fm) :=
   ∃ c : ℕ, ∀ x s, R x s → ∀ p : Book, (∀ ⦃u⦄, Γ x u → Seen p u) →
-    ∃ q : Book, Keeps p q ∧ Seen q (a x) ∧ charge s q ≤ charge s p + c * b x
+    ∃ q : Book, Keeps p q ∧ Seen q (a x) ∧ charge s q ≤ charge s p + c * b x ∧ Extends p q
 
 private theorem emit (u : Bound w b R) (hl : Linear w a)
     (h : ∃ c : ℕ, ∀ x s, R x s → ∀ p : Book, (∀ ⦃z⦄, Γ x z → Seen p z) →
-      ∃ q : Book, Keeps p q ∧ Build.Ready q (a x) ∧ charge s q ≤ charge s p + c * b x) :
+      ∃ q : Book, Keeps p q ∧ Build.Ready q (a x) ∧ charge s q ≤ charge s p + c * b x ∧ Extends p q) :
     Run b R Γ a := by
   obtain ⟨c,hc⟩ := h
   obtain ⟨d,hd⟩ := u _ hl
   refine ⟨c+d, fun x s r p hp => ?_⟩
-  obtain ⟨q,hq,hr,he⟩ := hc x s r p hp
-  refine ⟨push q _ hr, fun _ h => push_keeps _ _ _ (hq h), push_seen _ _ _, ?_⟩
+  obtain ⟨q,hq,hr,he,ex⟩ := hc x s r p hp
+  refine ⟨push q _ hr, fun _ h => push_keeps _ _ _ (hq h), push_seen _ _ _, ?_,ex.trans (extends_push _ _ _)⟩
   rw [charge_push,Nat.add_mul]
   have := hd x s r
   omega
 
 theorem run (u : Bound w b R) (t : Script w Γ a) : Run b R Γ a := by
   induction t with
-  | ref h => exact ⟨0,fun x _ _ p hp => ⟨p,fun _ h => h,hp (h x),by simp⟩⟩
-  | pa hl h => exact emit u hl ⟨0,fun x _ _ p _ => ⟨p,fun _ h => h,.pa (h x),by simp⟩⟩
-  | logic hl h => exact emit u hl ⟨0,fun x _ _ p _ => ⟨p,fun _ h => h,.logic (h x),by simp⟩⟩
+  | ref h => exact ⟨0,fun x _ _ p hp => ⟨p,fun _ h => h,hp (h x),by simp,.refl _⟩⟩
+  | pa hl h => exact emit u hl ⟨0,fun x _ _ p _ => ⟨p,fun _ h => h,.pa (h x),by simp,.refl _⟩⟩
+  | logic hl h => exact emit u hl ⟨0,fun x _ _ p _ => ⟨p,fun _ h => h,.logic (h x),by simp,.refl _⟩⟩
   | gen _ hl ih =>
     obtain ⟨c,hc⟩ := ih
     refine emit u hl ⟨c,fun x s r p hp => ?_⟩
-    obtain ⟨q,hq,ha,he⟩ := hc x s r p hp
-    exact ⟨q,hq,.gen ha,he⟩
+    obtain ⟨q,hq,ha,he,ex⟩ := hc x s r p hp
+    exact ⟨q,hq,.gen ha,he,ex⟩
   | mp _ _ hl ih₁ ih₂ =>
     obtain ⟨c,hc⟩ := ih₁
     obtain ⟨d,hd⟩ := ih₂
     refine emit u hl ⟨c+d,fun x s r p hp => ?_⟩
-    obtain ⟨q,hq,ha,he⟩ := hc x s r p hp
-    obtain ⟨z,hz,hi,hf⟩ := hd x s r q (fun _ h => hq (hp h))
-    refine ⟨z,fun _ h => hz (hq h),.mp (hz ha) hi,?_⟩
+    obtain ⟨q,hq,ha,he,ex⟩ := hc x s r p hp
+    obtain ⟨z,hz,hi,hf,ez⟩ := hd x s r q (fun _ h => hq (hp h))
+    refine ⟨z,fun _ h => hz (hq h),.mp (hz ha) hi,?_,ex.trans ez⟩
     rw [Nat.add_mul]; omega
 
 theorem run_once (t : Script w Γ a) : Run w (fun _ _ => True) Γ a := by
@@ -94,15 +107,15 @@ theorem round_trip {l : Language} (t : Templates l) :
   induction i generalizing k with
   | zero =>
     intro hk p hp
-    obtain ⟨q,hq,hd,he⟩ := peak (predAt l k) s (hs.level k hk) p (fun _ e => e.symm ▸ hp)
+    obtain ⟨q,hq,hd,he,_⟩ := peak (predAt l k) s (hs.level k hk) p (fun _ e => e.symm ▸ hp)
     simp only [Nat.mul_one] at he
     exact ⟨q,hq,hd,by simp; omega⟩
   | succ i ih =>
     intro hk p hp
     have ha := hs.level k (by omega)
-    obtain ⟨q,hq,hsq,he⟩ := up (predAt l k) s ha p (fun _ e => e.symm ▸ hp)
+    obtain ⟨q,hq,hsq,he,_⟩ := up (predAt l k) s ha p (fun _ e => e.symm ▸ hp)
     obtain ⟨r,hr,hd,hf⟩ := ih (k+1) (by omega) q hsq
-    obtain ⟨z,hz,hd',hg⟩ := fall (predAt l k,i) s ⟨ha,(hs.2 i (by omega)).2⟩ r (by
+    obtain ⟨z,hz,hd',hg,_⟩ := fall (predAt l k,i) s ⟨ha,(hs.2 i (by omega)).2⟩ r (by
       intro a h
       rcases h with rfl|rfl
       · exact hr (hq hp)
@@ -121,10 +134,10 @@ theorem build_table {l : Language} (t : Templates l) :
   obtain ⟨b,packing⟩ := run_once (pack l)
   refine ⟨3*d + 2*(a+5*c+2*b),fun n hn => ?_⟩
   obtain ⟨s,hs,es⟩ := bank (n+1)
-  obtain ⟨p,_,hi,hp⟩ := init () s trivial empty (fun _ h => False.elim h)
+  obtain ⟨p,_,hi,hp,_⟩ := init () s trivial empty (fun _ h => False.elim h)
   have ep : charge s p ≤ a := by simpa [charge,empty] using hp
   obtain ⟨q,_,hd,hq⟩ := trip (n+1) s hs 0 (n+1) (by omega) p hi
-  obtain ⟨r,_,hf,hr⟩ := packing n s trivial q (fun _ h => by rw [h]; exact hd)
+  obtain ⟨r,_,hf,hr,_⟩ := packing n s trivial q (fun _ h => by rw [h]; exact hd)
   change charge s r ≤ charge s q + b * (n+1) at hr
   obtain ⟨z,hz,hl,he⟩ := end_at s hf
   obtain ⟨u,hu,eu⟩ := materialize hs.1 z
