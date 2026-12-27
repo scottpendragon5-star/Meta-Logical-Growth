@@ -1,6 +1,6 @@
 # Meta-Logical Growth Theory
 
-This repository contains a series of five working papers on *growth envelopes* and
+This repository contains a series of seven working papers on *growth envelopes* and
 *optimal translation costs* of description systems for natural numbers, together with a
 Lean 4 formalization of parts of the series.
 
@@ -10,7 +10,8 @@ another is the worst-case length needed to redescribe, in the target system, a v
 a description of length $n$ in the source. The papers compare these invariants for machine
 systems with oracles (Paper I), set-theoretic definitions (Paper II), proofs in arithmetic
 (Paper III), operations on oracles (Paper IV), and the Fish 4 function and finite
-Lévy ranks (Paper V).
+Lévy ranks (Paper V), infinite-time programs, iterated queries and Loader's
+proof search (Paper VI), and the semantics of Fish 7 (Paper VII).
 
 ## Status
 
@@ -29,6 +30,8 @@ checked in the original and which only through secondary literature.
 | [`paper3/paper3.pdf`](paper3/paper3.pdf) | Paper III: *Proof-Budget Growth Envelopes and Value-Preserving Translation under Reflection* | 27 |
 | [`paper4/paper4.pdf`](paper4/paper4.pdf) | Paper IV: *Meta-Operations on Oracles and the Observables That See Them* | 20 |
 | [`paper5/paper5.pdf`](paper5/paper5.pdf) | Paper V: *The Fish 4 Function and the Lévy Hierarchy of Definability Envelopes* | 6 |
+| [`paper6/paper6.pdf`](paper6/paper6.pdf) | Paper VI: *Infinite-time programs, iterated grounded queries and proof budgets in Loader's construction* | 12 |
+| [`paper7/paper7.pdf`](paper7/paper7.pdf) | Paper VII: *A Semantics for Fish 7* | 7 |
 
 **Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
 to $X$ and $X'$, max and min approximations, and co-singleton enumerations. It determines all
@@ -109,7 +112,24 @@ amplification hypothesis $64n\le H(k)$ for $n\ge3$ and verify the
 operational rules for grounded queries. They separate the Lean proofs
 from the embedding arguments and include a finite subdivision search.
 
-Paper I is the base of the series. Papers II–V use its definitions.
+**Paper VI** ([source](paper6/paper6.tex), [Japanese summary](paper6/README.md))
+interleaves stratified query envelopes with hyperjump Busy Beavers below the
+infinite-time Busy Beaver. It computes two-way description costs along this
+hierarchy and converts between program bits and ordinary states. For Loader's
+construction it compares stream length with a normalized proof budget allowing
+local sharing. An [independent Python model](paper6/check_loader.py) checks the
+30,418 returns of the initial call on 99. The paper specifies the accumulator
+convention and distinguishes the first call from the full five-call entry.
+
+**Paper VII** ([source](paper7/paper7.tex), [Japanese summary and Lean commands](paper7/README.md))
+gives an explicit typed Fish 7 construction using a single satisfaction
+relation. It proves a lower bound by finite oracle iterations and a
+fixed-input comparison under stated coding assumptions. It also separates
+the construction from literal equality with the identity-seeded ordinal
+recursion. The [higher types](paper7/Fish7.lean) and
+[model-relative semantics](paper7/Semantics.lean) are checked in Lean.
+
+Paper I is the base of the series. Papers II–VII use its definitions.
 
 ### Building the papers
 
@@ -184,7 +204,7 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Standalone files
 
-These five files import only the Lean standard library and are checked on their own:
+These files import only the Lean standard library and are checked on their own:
 
 ```
 lean +leanprover/lean4:v4.35.0 paper2/Q10Kernels.lean
@@ -192,6 +212,7 @@ lean +leanprover/lean4:v4.35.0 paper2/Q10Records.lean
 lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
 lean +leanprover/lean4:v4.35.0 paper5/PaperV.lean
 lean +leanprover/lean4:v4.35.0 paper5/Extensions.lean
+lean +leanprover/lean4:v4.35.0 paper6/PaperVI.lean
 ```
 
 | File | Contents |
@@ -201,6 +222,7 @@ lean +leanprover/lean4:v4.35.0 paper5/Extensions.lean
 | `paper3/Q83Syntax.lean` | Independent check of the syntactic lemmas for the first four layers of each line. The integrated proof in `Quadratic.lean` also preserves the fixed basic axioms. |
 | `paper5/PaperV.lean` | The Fish 4 table, uniqueness, tail inequalities and numerical separation and translation arguments under explicit hypotheses. |
 | `paper5/Extensions.lean` | Agreement of well-founded tables, block sizes, depth preservation, threshold transfer and elementary properties of the outcome rules. |
+| `paper6/PaperVI.lean` | Abstract cost inequalities, the iterated logarithm of the accumulator, a finite recurrence and the initial height given the length and record bounds. |
 
 ### Scope of the formalization
 
@@ -288,6 +310,8 @@ The following arguments are on paper only:
 - In Paper III, the transfer from weighted tree costs to the paper's symbol counts and other proof systems.
 - Paper IV.
 - The real coding, oracle degree arguments, partial satisfaction and formula constructions of Paper V, and the ordinal, embedding, machine and forcing arguments in its addendum.
+- The machine simulations, hyperjump interpretation, proof language and correspondence with Loader's source in Paper VI.
+- The truth-class and reflection arguments, numeral templates, translation from the duel syntax, expression tree and cofinal-sequence example in Paper VII.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in
 `PAEmbed.lean`) have been checked against the papers' conventions only by the authors.

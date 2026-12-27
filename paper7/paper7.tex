@@ -1,0 +1,541 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\B}{\mathcal B}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\Tr}{\mathsf{Tr}}
+\newcommand{\Sat}{\mathsf{Sat}}
+\newcommand{\RR}{\mathsf{RR}}
+\newcommand{\Rayo}{\mathsf{Rayo}}
+\newcommand{\id}{\mathsf{id}}
+\newcommand{\End}{\operatorname{End}}
+\newcommand{\readout}{\operatorname{read}}
+\newcommand{\mix}{\operatorname{mix}}
+\newcommand{\dotminus}{\mathbin{\dot{-}}}
+\newcommand{\val}{\operatorname{val}}
+\newcommand{\go}{10^{100}}
+\newcommand{\entry}{\mathsf{Fish}_7}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER VII \quad / \quad WORKING DRAFT}\\[8pt]
+{\Large\bfseries A semantics for Fish 7}\\[4pt]
+{\large Full truth, higher types and the role of fundamental sequences}
+\end{center}
+\begin{abstract}
+We give a total interpretation of the operator substitution in Fish 7.
+One satisfaction predicate for ordinary first-order set theory with
+set assignments suffices to construct the entire oracle operator.
+We specify the higher product coordinates, prove a uniform lower
+bound by a diagonal of finite oracle iterations, and separate the
+generator from the functions definable at each fixed finite stage.
+The operator construction admits an exact well-founded expression
+tree. Its identification with an identity-seeded ordinal hierarchy
+fails as pointwise equality under the stated coding. We give two
+cofinal-sequence systems that disagree eventually at the proposed
+ordinal. The interpretation includes a fixed-input comparison in
+one common notation.
+\end{abstract}
+
+\section{The question of interpretation}
+
+Fish's Japanese definition \cite[pp.~201--202, 252--254]{Fish}
+takes the higher-type construction of version 6, replaces the
+operator $m(0,2)$ by a relative Rayo operation, and iterates the
+resulting numerical function 63 times at a googol. The subsequent
+discussion compares this construction with the ordinal
+$\zeta_0=\varphi_2(0)$, the first fixed point of the enumeration
+of epsilon numbers. The English account \cite{English} writes an
+equality with a Rayo hierarchy. We examine separately the typed
+definition, the equality of functions, and growth comparisons.
+Only the first is needed to define the entry.
+
+Use $\NN=\{0,1,\ldots\}$, $\B=\NN^\NN$ and $s(x)=x+1$.
+Three choices will be visible throughout:
+\begin{enumerate}
+\item A universe supplies the range of set quantifiers. The oracle
+is always a numerical function and is false as a graph atom on
+nonnumerical arguments.
+\item A fixed finite alphabet and length convention determine the
+finite maximum. A bound is inclusive. Only formulas naming a unique
+object among \emph{all} sets can contribute.
+\item When a numerical equation leaves higher product coordinates
+unspecified, we inherit them from the last base argument. The
+component with no such argument inherits them from the first
+component of the input stream.
+\end{enumerate}
+The last choice makes explicit the inheritance instruction in the
+footnote on page 202 of \cite{Fish}. These choices are part of the
+model. No value independent of spelling or universe is presupposed.
+
+\section{One satisfaction relation}
+
+\paragraph{Syntax.}
+Use the six prefix tags for equality, membership, the binary oracle
+atom, negation, conjunction and existential quantification. A variable
+index $i$ costs $i+1$ symbols, written in unary with a terminator.
+Consequently an atom on $i,j$ costs $i+j+3$, negation adds one,
+conjunction costs the sum plus one, and $\exists v_i$ adds $i+2$.
+Use $v_0$ for the answer. There are finitely many formulas at cost
+at most $b$. The oracle-free grammar with the same costs gives the
+comparison function $\Rayo_*(b)$. This fixes details left open by
+informal symbol counts. In particular the original duel
+\cite{Rayo} also discusses a strict budget.
+
+\paragraph{Set structures.}
+For a nonempty set $U$, binary relation $E$ on it and injection
+$\nu:\NN\to U$, use the external Tarski clauses and
+\[
+ (U,E),a\models_f Q(v_i,v_j)
+ \quad\Longleftrightarrow\quad
+ \exists k\in\NN\ [a_i=\nu(k)\ \land\ a_j=\nu(f(k))].
+\]
+An expression $p$ with no free variables other than possibly $v_0$
+names $m$ when, for every assignment $a$,
+\[
+ (U,E),a\models_f p\quad\Longleftrightarrow\quad a_0=\nu(m).
+\]
+Write $L_f(b)$ for the list of named numbers from formulas of cost
+at most $b$, allowing repetitions and zeros for failures. Define
+\[
+ \Q(f)(b)=\RR(f)(b)=1+\max(\{0\}\cup L_f(b)).
+\]
+Uniqueness follows by evaluating on the constant assignment
+$\nu(m)$. This version requires only ZFC in the metatheory.
+The semantics is external even for structures that have their own
+nonstandard integers. The growth claims below use the standard
+naturals in $V$, or a transitive set model of ZFC.
+
+\begin{theorem}[Uniform operator]\label{truth}
+For the universe $V$ assume a compositional truth class $\Tr$
+for the ordinary first-order language of sets with arbitrary finite
+set assignments, with separation and replacement available with that
+class. Then $\Q:\B\to\B$ exists as a single set function.
+All higher-type operations below can then be performed by ordinary
+set recursion with this one set parameter.
+\end{theorem}
+\begin{proof}
+Translate each oracle atom uniformly into membership of the ordered
+pair in a fresh parameter $z$, interpreted by the graph of $f$.
+Rename bound variables to avoid capture. The input budget is
+measured before this translation. The translation commutes with
+truth by induction on syntax. It can equally be applied to the
+sentence asserting that $p$ defines precisely the supplied set $m$,
+using a second parameter for $m$. Thus the naming test uses
+$\Tr$ only on ordinary formulas with set assignments.
+
+By separation form the subset of $\B\times\NN\times\NN$ consisting
+of triples $(f,b,y)$ for which $y$ is one plus the indicated finite
+maximum. It is total and functional by the preceding uniqueness and
+finiteness argument. Assemble the rows by replacement. In particular
+a function produced by a diagonal, even if not definable without
+parameters, is again a set whose graph is a permissible assignment.
+No truth predicate occurs in the object language.
+\end{proof}
+
+A sufficient background is GBC with elementary transfinite recursion
+of length $\omega$ \cite{ETR}. Recurse on formula depth to define
+satisfaction at all finite assignments. This is a sufficient
+assumption, with no assertion of minimal strength. The truth class
+is not presented as a first-order definition in ZFC.
+
+\begin{corollary}[Set realizations]\label{reflection}
+Under the same class assumptions there are arbitrarily large
+$\delta$ for which external evaluation in $V_\delta$ gives the
+same operator on all of $\B$, and hence the same Fish 7.
+\end{corollary}
+\begin{proof}
+Start above the ranks of all real parameters. Given $\alpha$, for
+each existential formula and tuple from $V_\alpha$ with a witness
+in $V$, find the least rank of a witness using $\Tr$. Replacement
+with $\Tr$ gives a strict common rank bound above $\alpha$. Iterate
+this operation $\omega$ times and take the supremum $\delta$.
+Every finite tuple in $V_\delta$ occurs at some stage. The witness
+criterion for elementarity gives $V_\delta\prec V$. Apply it to
+the translated formulas with graph and number parameters.
+The higher types on both sides are built externally, so equality
+of operators suffices. This is a reflection argument in the stated
+background, not a uniform reflection theorem of bare ZFC.
+\end{proof}
+
+\paragraph{Why monotonicity in the oracle is unsafe.}
+For fixed $b$ large enough to express that $Q(v_0,v_1)$ holds
+for some $v_1$ equal to one, let $f_j$ be the indicator of
+$\{j\}$ and $g$ the constant one function. Then $f_j\le g$ but
+$\Q(f_j)(b)>j$. Taking $j>\Q(g)(b)$ disproves monotonicity.
+Moreover $f_j$ tends pointwise to zero, so the functional is
+discontinuous there. We will only use increase at a fixed coordinate
+from an oracle to its own image.
+
+\section{A fully typed construction}
+
+For a set $A$ put $E_0(A)=A$ and $E_{i+1}(A)=\End(E_i(A))$.
+Define
+\[
+ A_0=\B,\qquad A_{m+1}=\prod_{i\ge0} E_i(A_m).
+\]
+Thus $E_i(A_m)$ corresponds to $M[m,i+1]$ of \cite{Fish}.
+The numerical projection $\readout_m:A_m\to\B$ is identity at zero
+and $\readout_{m+1}(a)=\readout_m(a_0)$. In particular a stream is
+not determined by its numerical projection.
+
+For a family $u:\NN\to E_i(A_m)$ and a default $d\in E_i(A_m)$
+define $\mix_{m,i}(u,d)$ in that same type. At base level set
+\begin{align*}
+ \mix_{0,0}(u,d)(x)&=u(x)(x),\\
+ \mix_{m+1,0}(u,d)_0&=\mix_{m,0}(x\mapsto u(x)_0,d_0),\\
+ \mix_{m+1,0}(u,d)_{j+1}&=d_{j+1}.
+\end{align*}
+At function types use
+\[
+ \mix_{m,i+1}(u,d)(z)=\mix_{m,i}(x\mapsto u(x)(z),z).
+\]
+Here the endomorphism argument provides the new default. Unrolling
+to the last base argument gives exactly the stated inheritance.
+In particular $\readout_m(\mix_{m,0}(u,d))(x)=\readout_m(u(x))(x)$.
+
+For $f\in E_{i+1}(A_m)$ let
+\[
+ P_{m,i}(f)=\mix_{m,i+1}(x\mapsto f^x,f).
+\]
+Here $f^0$ is the identity on $E_i(A_m)$ and $P_{m,i}$ belongs
+to $E_{i+2}(A_m)$. For $a\in A_{m+1}$ put
+\[
+ C_i^0(a)=a_i,\qquad C_i^{d+1}(a)=C_{i+1}^d(a)(a_i),
+ \qquad D_m(a)_i=\mix_{m,i}\big(x\mapsto C_i^{x\dotminus(i+1)}(a),a_i\big),
+\]
+where $\dotminus$ denotes truncated subtraction. In particular
+$C_i^2(a)=(a_{i+2}(a_{i+1}))(a_i)$. This is the type-correct
+left-associated application with top index $\max(x,i+1)$ in the
+one-based convention. Each $D_m$ maps $A_{m+1}$ to itself.
+
+Construct the canonical streams $a^m\in A_{m+1}$ by
+\[
+ a^0_0=s,\qquad a^0_1=\Q,\qquad
+ a^{m+1}_0=a^m,\qquad a^{m+1}_1=D_m,\qquad
+ a^m_{i+2}=P_{m,i}.
+\]
+Finally, with $B=\go$, define
+\[
+ \boxed{F(n)=\readout_n\big(a^n_1(a^n_0)\big)(n),\qquad
+        \entry=F^{63}(B).}
+\]
+The recursive construction of the sets uses only products, function
+sets and replacement. Each chain uses finitely many applications;
+the simultaneous families in a mix are functions on a set.
+Induction first on the row and then on type depth therefore gives
+existence and uniqueness for every total base operator $\Q$.
+This provides a meaning without choosing any ordinal notation.
+
+
+\section{A uniform diagonal bound}
+
+For a fixed operator $\Q$ let $H_0=s$, $H_{i+1}=\Q(H_i)$.
+These finite stages start with successor. They are distinct in
+definition from the identity-seeded rows in Section 6.
+
+\begin{theorem}[Finite diagonal]\label{diag}
+Fix $n\ge3$. If $f(n)\le\Q(f)(n)$ for every $f\in\B$, then
+\[
+ H_n(n)\le F(n).
+\]
+If every such inequality is strict, then $H_k(n)<F(n)$ for
+every $k<n$.
+\end{theorem}
+\begin{proof}
+Work only at coordinate $n$. On $\B$ call all elements good and
+order them by value at $n$. On a stream require goodness of every
+component and compare only the first component. On endomorphisms
+require that every good input $z$ has good output $f(z)$ and
+$z\preceq f(z)$. Compare two endomorphisms on all good inputs.
+The resulting relations are reflexive and transitive by induction.
+No endomorphism is required to preserve the ordering of two inputs.
+
+For every type, if $u(n)$ and $d$ are good, then $\mix(u,d)$ is
+good and $u(n)\preceq\mix(u,d)$. On numbers the two observations
+agree. On products the first coordinate follows by induction and
+the remaining coordinates inherit goodness. At an arrow, apply
+the induction hypothesis to $u(n)(z)$ and $z$. Inflation follows
+from $z\preceq u(n)(z)$ and transitivity.
+
+If $f$ is good then $f^j$ is good for all $j$, and
+$f\preceq f^n$ since $n\ge1$. The mix property makes each $P_{m,i}$
+good. For a good stream, induction on $d$ gives goodness of
+$C_i^d(a)$ and $a_i\preceq C_i^d(a)$, by applying the chain one
+level higher to $a_i$. Thus $D_m$ is good. By the hypothesis on
+$\Q$, all canonical streams are good.
+
+Write $V_m=\readout_m(a^m_1(a^m_0))(n)$. The mix property gives
+\[
+ V_{m+1}\ \ge\ \readout_m(C_0^{n-1}(a^m))(n)
+ \ \ge\ V_m .
+\]
+For the second inequality, $C_1^{n-2}(a^m)$ dominates $a^m_1$
+on the good argument $a^m_0$. At $m=0$ expand once further:
+$C_2^{n-3}(a^0)$ dominates $P_{0,0}$ on $\Q$, and the resulting
+maps compare on $s$. Hence $V_1\ge P_{0,0}(\Q)(s)(n)=H_n(n)$.
+Now $F(n)=V_n$. Under strict inflation, $H_j(n)<H_{j+1}(n)$
+for every $j$, proving the last claim.
+\end{proof}
+
+\begin{lemma}[Numerals with room to spare]\label{numerals}
+In $V$ or a transitive set model of ZFC, for every $n<2^r$
+and every $f$, a formula of length at most
+$10^8(r+1)+8$ names $f(n)$ in the indicated prefix notation.
+In particular this fits in budget $n$ whenever $n\ge\go$.
+\end{lemma}
+\begin{proof}
+Use alternating output indices $1,2$. A formula for zero states
+that its argument has no members. For a bit $d=0,1$ we need a
+fixed relation on output $x$ and previous value $y$ expressing
+$x=2y+d$ whenever $y$ is a finite ordinal. Require that $x$ is
+an ordinal and the disjoint union of two sets $u,v$ each in
+bijection with $y$, and, for $d=1$, one extra singleton disjoint
+from both. A finite ordinal is determined by its cardinality, so
+these clauses suffice.
+
+Here are explicit expansion bounds for the constant templates.
+Use transitivity of $x$ and its elements for the ordinal test
+(in a well-founded universe), and use elementwise tests for union
+and disjointness. For a bijection between $y$ and $u$ existentially
+supply a set $p$. Require for each $a\in y$ exactly one $b\in u$
+with $\langle a,b\rangle\in p$, and conversely for $b\in u$.
+Extraneous pairs are harmless. Each direction uses three occurrences
+of the relation by writing the uniqueness test as existence and
+a universal implication comparing two candidates. For each occurrence
+use
+\[
+ \exists z,r,t\ [z\in p\ \land\
+ r=\{a\}\ \land\ t=\{a,b\}\ \land\ z=\{r,t\}].
+\]
+Expand a pair-set equality by universal membership equivalence.
+With $\lor,\to,\forall$ expanded by negation, conjunction and
+existential quantification, a pair-set test uses at most six
+atoms, a pair relation at most 19, and the twelve pair relations
+of two bijections at most 228. The other tests use fewer than
+200 atoms. Each template can use indices below 100 by local
+reuse, with fewer than 10,000 total atomic, connective and
+quantifier nodes (each displayed test uses fewer than 20 nodes per
+atom including its enclosing clauses). Each node costs at most
+201. This is within $10^7$ symbols per template.
+
+Construct the numeral for $n$ from that for $\lfloor n/2\rfloor$
+by existentially binding the latter and adjoining the bit relation
+once. The free indices alternate, with reuse of bound names in
+disjoint scopes. Induction gives $10^8(r+1)$ symbols, starting
+at zero. Add $\exists v_1(p(v_1)\land Q(v_1,v_0))$ with cost
+eight beyond $p$. For $n\ge B$ put $j=\lfloor n/10^9\rfloor$.
+Then $j\ge100$ and $(j+1)10^9\le2^j$ by induction from 100.
+Thus $n<2^j$ and $10^8(j+1)+8\le n$.
+\end{proof}
+
+\begin{corollary}[A fixed input]\label{entry}
+For the common notation in Section 2,
+\[
+ \boxed{\entry>\Q(s)(\go)\ \ge\ \Rayo_*(\go).}
+\]
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{numerals}, $\Q(f)(n)>f(n)$ uniformly in $f$
+for $n\ge B$. Apply Theorem~\ref{diag} at $k=1$ for the initial
+strict comparison and at $k=0$ for $F(n)>n$ at all subsequent
+inputs. Every ordinary formula is available at identical cost,
+giving the last inequality. This argument does not require
+monotonicity of $F$.
+\end{proof}
+We can also cover a different spelling by spending another oracle
+step. Take $\Rayo_{\rm duel}$ to be the formal entry of \cite{Rayo}
+with the five displayed formula constructors, standard satisfaction
+over the same $V$, and fewer than $B$ symbols. Assume each constructor
+occurrence costs at least one symbol. No particular cost for a
+variable subscript is needed.
+
+\begin{corollary}[Room for the duel notation]\label{duel}
+With this reading of the duel and the Fish coding fixed above,
+\[
+ \Rayo_{\rm duel}\ \le\ H_1(B^3)\ <\ F(B)\ \le\ \entry .
+\]
+\end{corollary}
+\begin{proof}
+Every eligible syntax tree has at most $B$ nodes and at most $2B$
+distinct variable names. Simultaneously rename them injectively
+to indices below $2B$, with the free variable sent to zero.
+Binding, equality and membership are unchanged under the induced
+assignment renaming. The prefix cost is at most $B(4B+3)\le B^3$.
+Every named natural therefore occurs in the maximum for $H_1(B^3)$.
+Taking one plus maxima gives the first inequality.
+Since $B^3=10^{300}<2^{1000}$, Lemma~\ref{numerals} names
+$H_1(B^3)$ in the language with oracle $H_1$ within budget $B$.
+Hence $H_1(B^3)<H_2(B)\le F(B)$, and the rest follows as above.
+\end{proof}
+The comparison is for this implementation of the Fish operator.
+It does not extend to arbitrary succinct macros counted as single
+symbols or arbitrary changes of the Fish encoding.
+
+\section{Definability and the need for a parameter}
+
+\begin{theorem}[Finite languages and an upper language]\label{bounds}
+In the background of Theorem~\ref{truth}, fix $k<\omega$.
+Every total $g:\NN\to\NN$ first-order definable over $(V,\in,H_k)$
+without additional parameters satisfies $g<^*F$. In particular
+$F$ has no such definition. In the language of ordinary sets
+with the single set parameter $\Q$, $F$ has a uniform definition.
+If $R_{\Q}$ is the corresponding naming envelope, then
+\[
+ F(n)<R_{\Q}(c+d\log_2(n+2))
+\]
+with rounding understood. Also $F<^*R_{\Q}$.
+\end{theorem}
+\begin{proof}
+Use the fixed graph formula of $g$ and insert a numeral for $n$.
+Translate the predicate for $H_k$ as the graph atom, restricting
+outputs to natural numbers. The cost is $O_g(\log(n+2))$, by the
+numeral construction, and the resulting formula names $g(n)$.
+Consequently $g(n)<H_{k+1}(n)\le F(n)$ for all sufficiently
+large $n$. Taking $g=F$ rules out definability. Conversely the
+recursion of Section 3 on sets can be expressed by a first-order
+formula from $\Q$ (supply the finite row sequence, with its
+set-sized type and application tables). Insert the numeral again.
+\end{proof}
+
+In particular every fixed finite L\'evy envelope of Paper V and
+every finite composition of such parameter-free definable functions
+lies eventually below $F$. The theorem does not grant a uniform
+definition of the unrestricted naming envelope inside its own
+language. The parameter $\Q$ in the upper language is a function
+on \emph{all} reals coding numerical functions. It is a different
+resource from a predicate for one numerical graph. A fixed integer
+such as $\entry$ of course has a numeral. The nondefinability
+conclusion concerns the entire generator.
+
+
+\section{The exact tree and the ordinal comparison}
+
+\begin{theorem}[An operator-independent expression]\label{tree}
+There is a single countable well-founded expression $e$ built
+from a seed, a unary step and a countable diagonal such that for
+\emph{every} total operator $\Q:\B\to\B$ the function of Section 3
+is $\val_{\Q}(e)$ under
+\[
+ \val_{\Q}(\mathrm{seed})=s,\quad
+ \val_{\Q}(\mathrm{step}(t))=\Q(\val_{\Q}(t)),\quad
+ \val_{\Q}(\mathrm{diag}(t_i))(n)=\val_{\Q}(t_n)(n).
+\]
+\end{theorem}
+\begin{proof}
+Use well-founded labelled trees on finite sequences of naturals.
+This is a set and the constructors preserve well-foundedness.
+Repeat Section 3 symbolically, replacing $A_0$ by this set,
+$s$ by the seed, $\Q$ by the step constructor, and $\mix_{0,0}$
+by the diagonal constructor on the supplied family, ignoring its
+default. The resulting base objects need not be functions. At each
+row follow component zero recursively to extract a tree. Take the
+diagonal of the trees extracted from the row outputs
+$a^m_1(a^m_0)$, indexed by $m$.
+
+To verify the construction, relate a tree to its evaluated function.
+Lift the relation to products componentwise and to functions by
+requiring related outputs on every pair of related inputs. The
+diagonal clause gives compatibility of base mixing. At products,
+use the first component and the related defaults on the tail.
+At arrows the two related inputs become the new related defaults.
+Thus every mix is compatible by induction. Iteration of related
+maps preserves the relation at every finite exponent, and each
+finite chain preserves it by application. The canonical streams
+are therefore related at each row. The last diagonal evaluates
+to $F$ as required.
+\end{proof}
+
+This construction keeps the whole function at each step. It would
+be invalid to pass just the current numerical value into $\Q$.
+The rank of a well-founded tree alone does not retain its ordered
+family of branches.
+
+\begin{theorem}[Two obstructions to literal identification]\label{ordinal}
+For a system of decreasing fundamental sequences put
+\[
+ R_0=\id,\quad R_{\alpha+1}=\Q(R_\alpha),\qquad
+ R_\lambda(n)=R_{\lambda[n]}(n).
+\]
+In the notation of Section 2, $F$ is unequal as a function to
+every such $R_\alpha$. Moreover, even requiring strictly increasing
+cofinal fundamental sequences, there are two systems with
+$R_{\zeta_0}^{(0)}(n)<R_{\zeta_0}^{(1)}(n)$ eventually.
+\end{theorem}
+\begin{proof}
+No formula costs at most one, so $\Q(f)(1)=1$ for every $f$.
+Induction gives $R_\alpha(1)=1$ at every row. In contrast, at
+$n=1$ the first diagonal uses only $a^0_0=s$, so $F(1)=2$.
+As a further convention check $F(2)=\Q(s)(2)$.
+
+Choose a strictly increasing sequence of limit ordinals
+$\lambda_j>\omega$ cofinal in $\zeta_0$, for example start at
+$\varepsilon_0$ and iterate $\alpha\mapsto\varepsilon_\alpha$.
+Use $\zeta_0[j]=\lambda_j$ in both systems. For each $j$ start
+the fundamental sequence at $\lambda_j$ with the finite segment
+$0,1,\ldots,j$ in system zero, and $1,2,\ldots,j+1$ in system
+one. Extend each segment by a strictly increasing cofinal tail.
+The $\lambda_j$ are distinct so the prescriptions do not conflict.
+Elsewhere use the same sequences. Then
+\[
+ R_{\zeta_0}^{(0)}(n)=\Q^n(\id)(n),\qquad
+ R_{\zeta_0}^{(1)}(n)=\Q^{n+1}(\id)(n).
+\]
+Lemma~\ref{numerals} gives strict inequality for $n\ge B$.
+\end{proof}
+
+The first obstruction concerns exact equality, including small
+arguments. The second shows that even eventual values require more
+than cofinality. Neither rules out equivalence up to input rescaling
+for a specific coherent notation system. A proof of that assertion
+would need to specify the seed, the fundamental sequences and the
+comparison, then control oracle substitution under the translation.
+It does not follow from the numerical analogy with version 6.
+
+\section{Verification boundary}
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.41\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}@{}}
+\toprule
+Claim & Evidence\\
+\midrule
+Higher types and finite diagonal & \texttt{Fish7.lean}, under inflation at the chosen coordinate\\
+Formula grammar, satisfaction and names & \texttt{Semantics.lean}, for an external set structure\\
+Fixed-input inequalities & Lean through the cubic budget given the templates of Lemma~\ref{numerals}. The duel translation is on paper.\\
+Failure of exact equality & Lean for every row generated from identity by steps and diagonals\\
+Truth class, reflection, expression tree and cofinal-sequence example & Mathematical arguments in this draft\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The Lean files use Lean 4.35.0 with the standard library.
+The directory README gives commands. The symbol $n$ indexing the
+Lean logical relation affects its proof obligations only. The
+operations use the actual numerical argument of a mix. The list
+enumerator specifies a finite maximum and makes no claim of
+practical computability of satisfaction. The Lean universe parameter
+is not a model of the proper class $V$. This AI-assisted working
+draft has not been independently peer-reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{Fish} Fish, \href{https://gyafun.jp/ln/largenumber.pdf}
+{\emph{Kyodais\=uron}}, Sections 7.4.1 and 8.6, especially the
+footnote on page 202 and the definition on page 252.
+\bibitem{English} Fish, \href{https://gyafun.jp/ln/en.html}
+{\emph{Googology in Japan}}, versions 6 and 7.
+\bibitem{Rayo} A.~Rayo, \href{https://web.mit.edu/arayo/www/bignums.html}
+{\emph{Big Number Duel}}, 2007.
+\bibitem{ETR} J.~D. Hamkins,
+\href{https://jdh.hamkins.org/wp-content/uploads/2017/09/Hierarchy-of-second-order-theories-Hamkins-Luminy-2017-1.pdf}
+{The hierarchy of second-order set theories between GBC and KM and beyond},
+2017.
+\bibitem{V} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth}
+{Meta-Logical Growth}, Paper V and addendum, finite L\'evy ranks and
+fixed-rank oracle iteration.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,888 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.86in,bottom=0.91in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\WF}{\mathrm{WF}}
+\newcommand{\ox}{\mathcal O}
+\newcommand{\Rone}{R^{\mathrm{set}}_{\Sigma_1}}
+\newcommand{\lin}{\mathrm{Lin}}
+\newcommand{\lgp}[1]{\log_2(#1+2)}
+\newcommand{\bits}{\mathrm{bit}}
+\newcommand{\st}{\mathrm{st}}
+\newcommand{\Nat}{\mathsf{Nat}}
+\newcommand{\ty}{\mathsf{Type}}
+\newcommand{\pa}{\mathsf p}
+\newcommand{\tr}{\mathsf{tr}}
+\newcommand{\Ht}{\ell}
+\newcommand{\Sz}{\mathcal S}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER VI \quad / \quad WORKING DRAFT}\\[9pt]
+{\Large\bfseries Infinite-time programs, iterated grounded queries\\[4pt]
+and proof budgets in Loader's construction}
+\end{center}
+\begin{abstract}
+We compare the outputs of infinite-time Turing machines, a stratified
+interpretation of Goucher's query combinators, and ordinary oracle programs.
+On each computably presented well-order, hyperjump Busy Beavers interleave
+strictly with the query envelopes. The entire hierarchy lies below the
+infinite-time Busy Beaver, which lies below the first set-theoretic envelope.
+We give two-way description costs, including a conversion between states
+and bits. Separately, for Loader's program we isolate the contribution of
+the global accumulator to within three units of iterated logarithm. The
+remaining growth, up to linear input rescaling, is measured by a
+normal-judgement envelope with a local sharing rule. We specify the
+proof resource and distinguish it from shortest arithmetic witness proofs.
+\end{abstract}
+
+\section{Resources and comparisons}
+A system $A$ has shortest cost $K_A(v)$ for a natural number $v$.
+As in Paper I, set
+\[
+ G_A(n)=1+\max(\{0\}\cup\{v:K_A(v)\le n\}),\qquad
+ \tau_{A\to B}(n)=\max(\{0\}\cup\{K_B(v):K_A(v)\le n\}).
+\]
+All systems in Sections 1--4 describe every natural number. The second
+quantity measures optimal \emph{lengths}. The translator need not be an
+effective procedure for finding shortest descriptions. Write $f<^*g$
+for strict inequality eventually at the same argument. Write
+$f\preceq_{\lin} g$ for $f(n)\le g(an+b)$ eventually, with positive
+integer constants $a,b$, and $\asymp_{\lin}$ for mutual comparison.
+For $\asymp_+$ require $a=1$ in both directions. These comparisons
+allow no multiplicative factor on the output.
+
+Let $B^Y$ be plain binary programs with real oracle $Y$, with
+$G_{B^Y}=\BB^Y$, and $B=B^\varnothing$. Use a universal interpreter
+with a fixed self-delimiting header for each machine and an arbitrary
+finite data suffix. Such a suffix need not describe its own length.
+A finite word of length $d$ can produce its binary value with $d+O(1)$
+bits. These conventions will also be used for infinite-time programs.
+
+\paragraph{Guide to the results.}
+In the order below, each earlier system translates into each later one
+at linear worst-case cost. In reverse, the cost is equivalent to the
+later envelope. Here $a<b$ abbreviates the chosen presentation order.
+\[
+ B,\quad W_a,\quad B^{H_a},\quad W_b,\quad B^{H_b},\quad I,\quad B^h .
+\]
+$W$ counts leaves, $I$ counts bits, $h$ codes halting for
+infinite-time programs on blank input, and $H_a$ is a relative
+hyperjump. The list is schematic and permits all rows of a fixed
+computable well-order. The state-count version of $I$ is treated
+separately. Sections 5--6 concern a different, total computable
+construction whose output depends sensitively on its coding.
+
+\section{The infinite-time Busy Beaver}
+Use the three-tape model and unary convention of Long and Stanley
+\cite{LS}, with the limit rule of Hamkins and Lewis \cite{HL}.
+At a limit each cell takes its limsup, heads reset and the machine
+enters its distinguished limit state. On blank input a valid output
+is a halt with exactly $1^m0^\omega$ on the output tape. A halt
+with any other real is invalid. Let $S$ count ordinary states,
+excluding the halt and limit states. Then
+$G_S(n)=1+\Sigma_\infty(n)$ for large $n$, with $\Sigma_\infty$ as
+in \cite{LS}. The universal binary system $I$ interprets a machine
+and a finite data word. Write $h$ for the set of codes of machines
+that halt on blank input, regardless of output. Finite input data
+can be hardwired effectively.
+
+\begin{theorem}[Location]\label{location}
+Both $G_I$ and $G_S$ dominate every total infinite-time computable
+natural function at the same argument. For either $F=G_I,G_S$,
+\[
+ F\le_T h,\qquad F<^*\BB^h<^*\Rone.
+\]
+The graphs of $F$ and $\BB^h$ are lightface $\Delta^1_2$.
+Neither $F$ is infinite-time computable.
+\end{theorem}
+\begin{proof}
+For $S$ use \cite[Theorem 1]{LS}. For $I$ insert a binary numeral for
+$n$ into a fixed computation of $f(n)$. Its length is $O(\lgp n)$.
+If $F$ were infinite-time computable it would eventually exceed itself.
+
+The test that a specified machine halts with the specified unary output
+is infinite-time semidecidable. After a simulated halt, scan the entire
+output for equality, keeping a permanent mismatch bit. This also
+explains why halting alone is an insufficient validity test. A program
+can semidecide existence of a unary output by checking the initial
+block and the infinite tail, rejecting an infinite initial block at
+the first scan limit. Query $h$ on the corresponding test machines.
+For each valid program recover the value by successive equality tests.
+There are only finitely many candidates at a given budget. This proves
+the reduction to $h$. Short binary printing of the input to that
+reduction gives $F<^*\BB^h$.
+
+By \cite[Complexity Theorem 2.5]{HL}, $h$ is lightface $\Delta^1_2$.
+A graph arithmetic in $h$ is still lightface $\Delta^1_2$ by closure
+under number quantifiers and Boolean operations. This covers
+$\BB^h$ as well, since ordinary halting relative to $h$ is arithmetic
+in $h$. Apply the domination theorem of Paper II to obtain
+$\BB^h(n)<\Rone(c+d\lgp n)$, with rounding absorbed in the constants.
+\end{proof}
+
+The reduction $F\le_T h$ need not be inverted by waiting for the
+largest output to appear. The waiting time can be transfinite.
+We make no claim of ordinary Turing equivalence with $h$.
+
+\begin{theorem}[Information per state]\label{packing}
+For the fixed tape alphabet and tape count,
+\[
+ \tau_{S\to I}(s)=\Theta(s\lgp s),\qquad
+ \tau_{I\to S}(n)=\Theta(n/\lgp n).
+\]
+In particular $G_S(s)\asymp_{\lin} G_I(\lceil s\lgp s\rceil)$.
+\end{theorem}
+\begin{proof}
+A transition table has $O(s)$ entries with a constant alphabet and
+$O(\lgp s)$ bits per target. A fixed interpreter suffices. To simulate
+transfinite time, keep the simulated tapes in separate tracks and
+simulate one successor transition by a positive finite number of
+steps. Change each simulated data cell only to its final next value.
+At a simulated limit their limsups are correct. Discard temporary
+control, reset heads and use the simulated limit state. For example
+for a common head one can keep the data in fixed-size blocks, carry
+the finite program and state on auxiliary tracks, and restart a scan
+from the origin at limits. In a model with head markers, erase stale
+markers during a separate reset scan, distinguished by a phase flag.
+A read-only finite program survives limits. Invalid unary outputs
+can always be filtered by a final scan.
+
+Here are details of the reverse data loading bound. For large $n$
+let $k=\lfloor(\log_2 n)/2\rfloor$. Frame the $n$ bits with a
+self-delimiting length and pad to $k$-bit blocks. Use one state per
+block in a chain. When traversing the chain from the origin, skip
+the already marked positions, advancing one state and one position
+per mark. At the first unmarked position write a mark and jump
+to the state encoding this block's $k$ bits. The decoder has one
+state per remaining suffix, at most $2^{k+1}$ in total. It seeks
+the end of the data already written, appends the bits while
+following suffix links, and returns to the origin to start another
+pass. At the end of the chain enter a fixed universal interpreter.
+
+For clarity the chain marks and a start marker can occupy tracks
+distinct from the framed data. A track is implemented by a fixed
+number of cells per position. Each decoder entry can scan past
+occupied data positions with a self-loop on the occupied flag,
+using finitely many substates per entry. Data begin at the origin
+and occupy at least one position per block, so their end is always
+ahead of the next mark. The chain, decoder and interpreter use
+$O(n/k+2^k+1)$ states. This finite initialization precedes all limits.
+
+Consequently $s$ states can describe at least $2^{c s\lgp s}$
+distinct values for some $c>0$, by loading literal-print programs.
+Conversely at most $2^{C s\lgp s}$ labelled tables exist. Compare
+these counts with the $2^{n+O(1)}$ upper and $2^{n-O(1)}$ lower
+bounds for binary descriptions. This gives both lower bounds.
+The two compilers give the envelope comparison, using
+$\log(s\log s)=\Theta(\log s)$.
+\end{proof}
+
+
+\section{Grounded tests and the hyperjump}
+
+\paragraph{A precise choice of the second query.}
+Goucher \cite{G} suggests testing well-foundedness with an extra
+oracle. Which language is tested matters. We test codes from
+\emph{earlier} languages. In particular there is no test of the
+current language's own validity. All comparisons below concern
+this explicit stratification.
+
+Write $W[X]$ for closed $S,K,I,\Omega$ terms with the following
+additional primitive $J$. Here the combinator $I$ in a term denotes
+identity. As in the Paper V addendum, reduce by leftmost outermost
+steps to a full normal form. A saturated $\Omega\,u\,v\,w$ separately
+runs $u$ and selects $v$ exactly on literal normal form $I$.
+At $J\,u\,v\,w$ select $v$ exactly when the result of $u$ is a
+canonical numeral $K^m I$ with $m\in X$ (nested unary applications).
+In both tests a different normal form or grounded divergence selects
+$w$. Absence of a grounded result blocks the step, even when $v=w$.
+Only actual calls must decrease in rank. The top-level description
+costs its input leaves and describes the output leaf count minus one.
+For $X=\varnothing$ the saturated $J$ always takes the negative
+branch on grounded arguments. We use syntax simulation for comparisons
+with the original language, since unsaturated constants can occur
+in normal forms.
+
+\begin{lemma}[Uniform evaluation]\label{eval}
+For each $X$, the outcome relation, the domain of grounded terms
+(including divergence) and the finite-output domain are uniformly
+$\Pi^1_1(X)$. Both domains are many-one complete for $\Pi^1_1(X)$.
+The full outcome, with a separate symbol for no outcome, is
+computable from $X\oplus\ox^X$, where $\ox^X$ denotes well-foundedness
+of primitive recursive-in-$X$ trees on finite sequences of naturals.
+\end{lemma}
+\begin{proof}
+Take the least fixed point of the supported-run operator of the
+Paper V audit. Add the $J$ case to the permitted steps. A supplied
+outcome determines its branch by an arithmetic test in $X$. For two
+answer relations agreeing on common inputs, the next steps agree
+whenever both exist. Comparing finite prefixes from the same term
+therefore excludes two different finite outcomes or a finite outcome
+and divergence across the two relations. If $G$ is the least fixed
+point, the relation of answers compatible with $G$ is thus pre-fixed,
+so contains $G$. This gives uniqueness. Grounded runs are precisely
+those obtained in this iteration. Entry stages strictly decrease on
+calls, and at a functional stage arbitrarily long supported prefixes
+cohere. Conversely use induction on the ranks of an operational run.
+Universal quantification over pre-fixed relations gives the indicated
+pointclass. Existential number quantification over results preserves it.
+
+For hardness let a dispatcher at node $s$ enumerate every $i\in\NN$,
+skip nonchildren, and on a child ask $\Omega$ about the dispatcher
+at $s^\frown i$, with the same continuation on either branch. Testing
+membership in the tree uses only terminating $J$ calls on numerals.
+On a well-founded subtree the dispatcher diverges groundedly, by
+induction. On any grounded run every child is queried, since each
+individual search test completes. A branch would give strictly
+descending call ranks. This reduces well-foundedness to groundedness.
+An outer $\Omega$ with both branches $I$ reduces it to finite output.
+This uses the effective tree normal form, uniformly in $X$: put a
+$\Sigma^1_1(X)$ complement in the form $\exists f\,\forall i\,R^X(f,i)$
+by Skolemizing the arithmetic matrix. Reject a finite string when a
+failed test is seen within its length using only supplied entries.
+The remaining tree is primitive recursive in $X$ and a branch is a
+witness. The same construction reduces the outcome tests to $\ox^X$.
+First decide the domain, then divergence, then search the finite outputs.
+\end{proof}
+
+\paragraph{Implementation convention.}
+A fixed ordinary register dispatcher can be compiled by the
+bracket-abstraction construction in the Paper V audit. Counters have
+fully supplied zero and successor selectors, control transfers are
+tail calls and recursion uses a self parameter. For an oracle bit,
+generate the unary $K$-chain by recursion on the counter as the
+first argument of $J$. The external predicate applies to its full
+normal form. The suspended substitution for an application is a pair
+of smaller substitutions after an $S$ step. At a demanded head these
+finite administrative reductions expose the instruction, without
+entering an inactive branch. Thus an ordinary infinite computation
+with terminating bit queries has a rank. A fixed interpreter with
+binary data of length $n$ uses $O(n+1)$ leaves. One can use two
+fixed list constructors, each taking its tail once. Only the fixed
+templates are abstracted. In particular an ordinary oracle program
+can be tested for halting by an $\Omega$ call on a simulation that
+returns $I$ on any halt.
+
+\begin{theorem}[Interleaving]\label{inter}
+Fix a computable well-order $(D,<)$ on a computable subset of $\NN$.
+Use a uniform tree enumeration. Recursively set
+\[
+ X_a=\{\langle b,e\rangle:b<a,\ e\in H_b\},\qquad
+ H_a=\ox^{X_a},\qquad W_a=W[X_a],\qquad \Xi_a^D=G_{W_a}.
+\]
+Here $b<a$ entails $b\in D$. At the first row we may use the
+original four-letter system. For $a<b$ in $D$,
+\[
+ \boxed{\BB^{X_a}<^*\Xi_a^D<^*\BB^{H_a}
+                  <^*\Xi_b^D<^*\Sigma_\infty<^*\BB^h<^*\Rone.}
+\]
+Each query row is also eventually below $G_I$. A computable
+selection of rows, even from varying computable presentations
+given by a total effective family of valid indices, stays below
+both infinite-time envelopes.
+\end{theorem}
+\begin{proof}
+Every $X_a$-oracle computation of bounded program length can be
+tested by the preceding halting routine. Recover the positive
+outputs, take their maximum, add one and emit its numeral. The
+finite control for this task is fixed. Encoding $n$ costs
+$O(\lgp n)$ leaves. Thus $\Xi_a^D$ eventually strictly exceeds
+$\BB^{X_a}$. Uniformly $X_a\le_T H_a$: use a tree with no infinite
+branch exactly on a positive oracle bit. By Lemma~\ref{eval},
+$H_a$ computes $\Xi_a^D$, so a short $H_a$-program outputs that
+value and $\BB^{H_a}$ eventually exceeds it. For $a<b$, $H_a$ is
+a column of $X_b$. The same halting routine at row $b$ works for
+$H_a$-programs.
+
+An infinite-time machine can write the whole table of $H_a$.
+Here are implementation details for the limit stages. Store completed
+rows and completion bits on permanent tracks. Select the least
+unfinished element by the arithmetic test that it is unfinished
+and has no unfinished predecessor, first testing whether any remain.
+Arithmetic tests on real data and the count-through test for a coded
+well-order are available by \cite[Theorems 2.1--2.2]{HL}.
+For the current row, form each tree from the completed columns and
+decide its well-foundedness by count-through on its Kleene--Brouwer
+order, with the ordinary well-order of natural siblings. Work in
+parallel on countably many such tests, using one track per test
+and frozen answers on completion. Equivalently perform the tests
+in order with a pulse at every new test. At a limit of tests the
+pulse has limsup one, all bits are written and the row is complete.
+At a limit internal to one test the pulse is eventually zero.
+Use a second pulse for beginning a row, with priority over the
+test pulse. At a limit of rows restart least-unfinished selection.
+Clear temporary tracks by a flagged scan when restarting, preserving
+the completed data. Each row takes countable time and there are
+countably many rows. Validity of the presentation guarantees
+termination. These operations are uniform in its index.
+
+The machine can now evaluate each row by the lemma, including
+the finite maximum at any specified budget. The same holds for
+$\BB^{H_a}$ by testing ordinary oracle halting arithmetically.
+Apply Theorem~\ref{location}, or \cite[Theorem 1]{LS} directly for
+$\Sigma_\infty$. The last inequalities follow from
+Theorem~\ref{location} and $G_S=1+\Sigma_\infty$.
+\end{proof}
+
+\paragraph{What this says about $\Xi_2$.}
+On the order $0<1$, define $\Xi_1=\Xi_0^D$ in the original syntax.
+At the second row use the predicate of groundedness of coded
+first-language terms, false on malformed codes. By Lemma~\ref{eval}
+this predicate and $H_0$ are mutually computable. To translate
+between such predicates, use a fixed syntax interpreter on the
+input code. At a $J$ call it can first ask whether its child
+returns a numeral in the desired predicate: simulate the child,
+test the returned syntax by the given oracle reduction and emit
+$I$ or $K$ inside an $\Omega$ test. Grounded divergence selects
+the negative branch. In particular, reduction of the predicate
+never requires answers about the new language. The full simulation
+argument is given below. This gives linear equivalence and the
+strict bounds
+\[
+ \Xi_1<^*\BB^{\ox}<^*\Xi_2<^*\Sigma_\infty .
+\]
+The same proof works for a primitive testing finite-output validity
+at the first level. These choices need not assign identical results
+to individual terms. At a limit our definition gives all earlier
+columns, rather than selecting a fundamental-sequence predecessor
+depending on the input. No invariance under changes of presentation
+is assumed.
+
+
+\section{Optimal lengths}
+
+\begin{theorem}[Two directions]\label{cost}
+Take any two distinct positions $A$ earlier than $C$ in the list
+\[
+ B,\quad (W_a,B^{H_a})_{a\in D},\quad I,\quad B^h
+\]
+ordered by rows, with $W_a$ first within each row. For fixed positions,
+\[
+ \tau_{A\to C}(n)=\Theta(n),\qquad
+ \tau_{C\to A}\asymp_{\lin}G_C .
+\]
+In the second formula $\asymp_+$ holds if $C$ is a binary program
+system. Constants may depend on both positions.
+\end{theorem}
+\begin{proof}
+In each case $C$ can, on numerical data, decide validity of an
+$A$-description and obtain its value when valid. For earlier query
+rows use $H_a$ and Lemma~\ref{eval}. For ordinary programs with
+accessible oracle use a halting test, either via a higher hyperjump,
+via $\Omega$, or via infinite time. When $C=B^h$, previous
+infinite-time algorithms can be run on finite inputs by the equality
+tests in Theorem~\ref{location}. In particular $h$ suffices for
+$I$-validity. These simulations on earlier systems are total
+procedures on codes. A finite query term has a prefix code of linear
+length. Interpreting the source as data proves the forward upper
+bound. Every system can print $2^m$ distinct integers at cost
+$O(m+1)$ and has at most exponentially many bounded descriptions.
+Counting gives the forward lower bound.
+
+For the reverse direction take a winning $C$-description of
+$v=G_C(n)-1$ at budget $n$, for large $n$. In $C$, recover $v$
+as numerical data and enumerate the finite list of valid $A$-outputs
+at cost at most $v$, returning the least missing number $z$.
+Then $K_A(z)\ge v+1$. For binary $C$ a fixed wrapper and the
+unchanged data suffix cost $n+O(1)$. With $I$, intercept the
+simulated halt, convert the valid unary output to a counter and
+continue. No validity test for $C$ itself is required.
+
+For $C=W_b$, self-interpretation here has a specific meaning. Supply
+the coded term to an ordinary syntax reducer with $X_b$ access.
+On encountering $\Omega$ ask a real $\Omega$ about a suspended
+simulation of the argument, returning $I$ precisely on the simulated
+normal form $I$ and $K$ on all other finite results. For $J$ use
+the numeral-and-membership mode described in Section 3. Each
+selected step is followed by a new tail call on the updated syntax.
+An infinite sequence of simulated steps leaves a pending computation.
+Induction on the original call ranks gives the correct answer for
+each child and hence agreement on every finite prefix. The new
+routine calls for finite arithmetic and oracle bits are grounded.
+More explicitly, given grounded simulations of all children,
+the union of their ranks and those of the auxiliary calls has an
+ordinal strict upper bound, also for an infinite run. At the top
+level count the leaves of the resulting syntax and subtract one.
+The coded winning term costs $O(n+1)$ leaves. The subsequent search
+over $A$ uses only terminating tests. This proves
+$G_C(n)\le\tau_{C\to A}(an+b)$, with $a=1$ for binary $C$.
+
+Finally $K_A(v)\le c\lgp v+d$ by literal printing, which is at
+most $G_C(n)$ eventually for all $v<G_C(n)$. This gives the
+opposite comparison without any output scaling.
+\end{proof}
+
+\begin{corollary}[Costs in original state units]
+For $A=B,W_a,B^{H_a}$, at fixed rows,
+\[
+ \tau_{A\to S}(n)=\Theta(n/\lgp n),\qquad
+ \tau_{S\to A}\asymp_{\lin} (1+\Sigma_\infty).
+\]
+Also $\tau_{S\to B^h}(s)=\Theta(s\lgp s)$ and
+$\tau_{B^h\to S}\asymp_+\BB^h$.
+\end{corollary}
+\begin{proof}
+For the increasing direction use packing, table spelling and the
+counts from Theorem~\ref{packing}. For $S\to A$, simulate a winning
+$s$-state table in $O(s\log(s+2))$ bits, perform the missing-number
+search and pack back into $O(s)$ states. For $B^h\to S$ the
+missing-number search tests all state tables of the given size
+using $h$. Literal printing gives both upper bounds.
+\end{proof}
+
+\paragraph{A limit of the classification.}
+The results concern shortest lengths and eventual growth. They do
+not assign an ordinary Turing degree to the lower cut of every
+envelope. They also do not compare contest values at single inputs.
+
+
+\section{A proof language extracted from Loader's program}
+
+\paragraph{Which program?}
+We use the unbounded-integer, sequential mathematical reading of
+Loader's \texttt{pair.c} and \texttt{pure.c} \cite{Loader}. No
+claim is made about C machine integers, an optimizing C compiler or
+a reduced contest executable. In this reading
+\[
+ \pa(u,v)=(2u+1)2^v,\quad
+ r=\pa(t,\pa(T,\pa(y,\Gamma))),\quad A\gets\pa(r,A).
+\]
+Here $t,T,\Gamma$ encode a normal term, its type and its context,
+$y$ is the residual stream and $A$ is the global accumulator.
+A frame returns the updated $A$. Its caller projects the newest
+record, ignoring the old accumulator. Define $D(x)$ as the final
+accumulator after \texttt{Derive} on $x$ starting at zero. The
+actual five calls in \texttt{main} share the accumulator, a
+distinction used below.
+
+Codes for $\Pi,\lambda,$ and application are
+$\pa(i,\pa(u,v))$ for $i=0,1,2$ respectively. The sorts $*,\square$
+have codes $7,14$, and de Bruijn variable $j$ has code $9+4j$.
+The empty context is zero, extension is $\pa(A,\Gamma)$ with the
+newest declaration first. Among term codes exactly the sorts have
+the second low bit set. All lifts avoid capture. The normalized
+application and substitution macros are read as operations on
+these codes.
+
+\paragraph{Normalized proof trees.}
+Define $\mathcal C$ by the following proof instructions. A node
+carries only its rule tag and ordered subtrees. All terms, types
+and contexts are reconstructed by evaluation. Write $t:T$ in a
+fixed context and $s$ for either sort.
+\begin{itemize}
+\item The axiom gives $*:\square$ in the empty context.
+\item From $t:T$ and $A:s$ in the same context weaken to the
+extension by $A$, lifting both $t,T$. From $A:s$ alone one may
+instead introduce variable zero in this extension with lifted type $A$.
+\item From $t:T$ in an extension by $A$, abstract to
+$\lambda x:A.t:\Pi x:A.T$. If $T$ is a sort, product formation
+instead yields $\Pi x:A.t:T$. Both operations pop one declaration.
+\item From $f:\Pi x:A.B$ and $u:A$ in the same context form the
+normal application with normalized type $B[u/x]$. Match normalized
+domains by equality. If $A$ is a sort, a separate binary tag may
+also weaken the result by $u$ in this same instruction.
+\end{itemize}
+The last tag consumes its right proof only once. Write $|p|$ for the
+node count. There are exponentially many trees of bounded size.
+This is a normalized presentation of the program's CoC fragment
+with the program's permissive abstraction rule. It is important
+that abstraction can be applied to $*:\square$ in a context.
+
+\begin{lemma}[Totality of the interpretation]\label{sound}
+The proof evaluator is total with failure on invalid tags or
+premises. Every successful judgement is typable in the product
+fragment of the extended calculus of constructions. All calls on
+natural stream inputs terminate under the stated interpretation.
+\end{lemma}
+\begin{proof}
+Interpret $*$ by impredicative $\mathsf{Prop}$ and $\square$ by
+the first predicative universe in ECC \cite{Luo}. Ordinary product
+formation on the two allowed sorts gives exactly the indicated
+sort. For permissive abstraction the type $\Pi x:A.T$ exists in
+ECC even when $T$ itself needs a higher universe. This argument
+uses no converse conservativity claim. Weakening, the variable rule,
+application and the joint rule preserve the judgement by the
+corresponding typing rules, substitution and conversion.
+
+Induct on proof nodes, using strong normalization
+\cite[Theorem 3.3]{Luo}. The code-level lift is substitution of
+variable one for zero with larger free indices incremented.
+At a binder the cutoff increases and the replacement is lifted.
+Lifting a normal variable terminates directly. Lifting a normal
+term is a renaming on its free indices, hence the recursive traversal
+creates no redex. In genuine substitution the structural traversal
+normalizes subexpressions, then contracts a head lambda if exposed.
+This terminates by induction on maximal remaining beta length of
+the substituted expression, with structural size breaking ties:
+a descent into a proper subexpression does not increase the first
+coordinate, and a new substitution at the head follows an actual
+beta step. Strong normalization and finite branching supply the
+finite length. The same reasoning applies to types. Thus each
+eligible instruction computes the indicated normal result.
+
+A frame shifts right before testing a bit. Every recursive call
+on a positive stream has strictly smaller input, and zero neither
+descends nor enters the loop. Each successful loop consumes a
+positive bit and child residuals cannot increase the stream.
+The only supplied proof operations are those just checked.
+\end{proof}
+
+\begin{theorem}[Bit budget versus proof budget]\label{compiler}
+Every frame entered with fewer than $2^n$ as stream input produces
+a judgement with a $\mathcal C$ proof of at most $4n+1$ nodes.
+Conversely a successful proof of $p$ nodes can be realized by
+a stream of at most $7p+1$ bits, with zero residual. Consequently
+minimum stream length and minimum node count for a given reachable
+normal judgement are linearly equivalent up to additive constants.
+\end{theorem}
+\begin{proof}
+Ignore the search-only descent on the predecessor stream, whose
+return is discarded. In the remaining parse tree each successful
+loop iteration starts one auxiliary frame. Each such iteration
+consumes a distinct one bit of the original stream. The child
+returns the unconsumed tail with the last tested bit still at
+position zero. The next test shifts past that bit. Thus for $l\le n$
+iterations there are $l+1$ axioms and at most $3l$ further nodes:
+a binary operation (possibly joint), a binder and a variable
+introduction. Unused auxiliary proofs may be dropped.
+
+For the converse reserve a low dummy bit. Read subsequent controls
+from low to high. Flatten the left premise into the current frame,
+starting with the axiom. For each non-axiom instruction write a
+loop one, recursively emit the right premise including its stopping
+zero for a binary instruction, or a stopping zero alone for a dummy
+auxiliary. Request exactly the chosen operation and disable all
+others. The apply bit occurs only for matching contexts and matching
+product domain. The weakening bit occurs whenever contexts match,
+even on failure of the sort test. The pop bit occurs only for a
+nonempty context. A pop consumes a selector bit even when abstraction
+is forced. The variable bit always occurs. These conventions follow
+from bitwise tests combined with short-circuit operations in
+\texttt{pure.c}. In the joint case enable application and weakening
+consecutively. The first operation preserves the context.
+By induction each instruction sees its required judgement.
+There are at most seven controls per non-axiom instruction counting
+a dummy auxiliary, plus one stopping zero per real frame, charged
+to its axiom. Trailing zeros may be implicit. This proves the bound.
+\end{proof}
+
+Expanding the joint rule into an ordinary proof tree can duplicate
+the right subtree. The linear claim is for the instruction budget
+above. In a DAG the joint rule can be expanded into two nodes sharing
+that subtree. Unrestricted DAG sharing is a different resource.
+
+\paragraph{A value-preserving comparison.}
+Let $P$ be the subsystem of closed outputs of type
+$\Nat=\Pi X:*.(X\to X)\to X\to X$ in canonical Church form.
+Its value is the number of successor applications. Require that
+form explicitly, normalizing the displayed type as well.
+\begin{corollary}\label{church}
+$G_P$ is total computable. The translation costs satisfy
+\[
+ \tau_{P\to B}(n)=\Theta(n),\qquad \tau_{B\to P}\asymp_+\BB .
+\]
+Indeed $P$ can be prepended to Theorem~\ref{cost} and substituted
+for $A$ in the first two state comparisons.
+\end{corollary}
+\begin{proof}
+By Lemma~\ref{sound} we can list and evaluate all proof trees under
+a given budget, deciding syntactic success and the numeral condition.
+Fixed closed typed terms for zero, successor, doubling and
+doubling-plus-one yield $O(m+1)$ nodes for any $m$-bit numeral.
+For example double $n$ by iterating successor $n$ times on $n$,
+with $n$ bound by one lambda. Compose by one application node per
+bit and include a fixed numeral expansion if necessary. These
+templates are derivable by the displayed instructions: build
+variable leaves by introduction followed by weakenings, then
+applications and binders from the inside out, normalizing at each
+rule. Closed operands have empty contexts. Typing a fixed term
+requires only a fixed finite tree. Thus the counting and printing
+bounds apply, as does the missing-value proof for every later
+system, starting with ordinary $B$.
+\end{proof}
+
+
+\section{Separating the accumulator from the proof search}
+
+Let $T_0=1$, $T_{i+1}=2^{T_i}$ and
+$\Ht(x)=\min\{i:x\le T_i\}$. In particular $\Ht(0)=0$.
+The initial accumulator is zero unless indicated otherwise.
+Every returning frame, including a search-only call, contributes
+one positive record. Write $r_1,\ldots,r_t$ in return order.
+Define
+\[
+ A_0=0,\quad A_i=\pa(r_i,A_{i-1}),\qquad
+ q_0=0,\quad q_i=\max(q_{i-1}+1,\Ht(r_i)).
+\]
+\begin{theorem}[Accumulator bound]\label{profile}
+For any finite list of positive records, including the empty list,
+\[
+ q_t\le\Ht(A_t)\le q_t+3,\qquad
+ q_t=\max\big(\{t\}\cup\{\Ht(r_i)+t-i:1\le i\le t\}\big).
+\]
+\end{theorem}
+\begin{proof}
+The formula for the maximum follows by induction. A positive record
+gives $A_i\ge3$ and $A_i\ge r_i$. If $A_{i-1}>T_j$, then
+$A_i> T_{j+1}$, giving the lower bound including the first step.
+For the upper bound maintain $2A_i\le T_{q_i+3}$, true initially.
+Put $k=q_i\ge1$. Then $2A_{i-1}\le T_{k+2}$,
+$r_i\le T_k$ and $2(T_k+2)\le T_{k+2}$. Consequently
+\[
+ 2A_i \le 2^{A_{i-1}+r_i+2}\le 2^{T_{k+2}}=T_{k+3}.
+\]
+The numerical induction is formalized as \texttt{Loader.log\_bound}
+in \texttt{PaperVI.lean}.
+\end{proof}
+
+\paragraph{A proof envelope and a control count.}
+For $n\ge1$ define
+\begin{align*}
+ C(t,T,\Gamma)&=\pa(t,\pa(T,\Gamma)),\\
+ M(n)&=\max_{|p|\le n}\Ht(C(t_p,T_p,\Gamma_p)),\\
+ L(n)&=D(2^n-1),\qquad
+ U(n)=\text{number of returning frames in this run}.
+\end{align*}
+Take only successful $\mathcal C$ proofs. This observable includes
+open judgements and their types. The Church subsystem gives
+$G_P(n)-1\le M(n)$ for large $n$: every normal successor application
+adds at least one exponent to the previous code. In fact $M(n)$
+eventually exceeds $2^{n^3}$. A closed Church term computes
+$2^{n^3}$ from the $O(\lgp n)$-node numeral for $n$ by multiplication
+and iteration of doubling. The iterator at $\Nat$ is legal since
+$\Nat:*$, and fixed templates have constant cost.
+
+\begin{lemma}[Search cost]\label{search}
+$U(n)=2^{\Theta(n^2)}$. The record sequence for input $x-1$ is
+an initial segment of that for $x>0$. In particular $L(n)$ is the
+largest fresh-accumulator output at inputs $x<2^n$.
+\end{lemma}
+\begin{proof}
+The first predecessor search precedes every stream test.
+The projections discard the old accumulator, so the record list
+of a subcall depends only on its argument. The update strictly
+increases the accumulator. Write $u(x)$ for its return count,
+with $u(0)=1$ and $U(0)=1$. Apart from the first predecessor,
+each of at most $n$ iterations creates one auxiliary call and at
+most one further predecessor call, all on inputs below $2^{n-1}$.
+Thus for $0<x<2^n$,
+\[
+ u(x)-u(x-1)\le1+2nU(n-1),\qquad U(n)\le 2^{3n^2}.
+\]
+For the latter inequality sum and use
+$U(n)\le2^n(2n+2)U(n-1)\le2^{3n}U(n-1)$ for $n\ge1$.
+For $n\ge3$ there are $2^{n-2}$ integers in the upper half
+$[2^{n-1},2^n)$ with second low bit set. For each the first
+auxiliary call has input $\lfloor x/2\rfloor\ge2^{n-2}$.
+Hence $U(n)\ge 2^{n-2}U(n-2)$. Iterating proves the lower bound.
+\end{proof}
+
+\begin{theorem}[Loader and proof budgets]\label{loader}
+For $n\ge1$,
+\begin{align*}
+ M(n)+U(n)&\le\Ht(L(7n+3)),\\
+ \Ht(L(n))&\le U(n)+\max\{M(4n+1),n+2\}+9 .
+\end{align*}
+In particular
+\[
+ \Ht\circ L\asymp_{\lin} M+U\asymp_{\lin}
+           \big(n\mapsto M(n)+2^{n^2}\big).
+\]
+The unadjusted upper bound is
+$\Ht(L(n))\le M(4n+1)+o(M(4n+1))$ as $n\to\infty$.
+\end{theorem}
+\begin{proof}
+Compile a maximizer for $M(n)$ by Theorem~\ref{compiler}.
+Its record has height at least $M(n)$ since pairing is increasing
+in either coordinate and $\pa(y,\Gamma)\ge\Gamma$.
+The large run contains the entire run on that input as a prefix.
+After that prefix there is a disjoint subcall of size at least
+$U(n)$: the outermost stream $2^{7n+3}-1$ has second low bit
+set, so the first auxiliary call after the initial predecessor
+has argument $2^{7n+2}-1$. Apply Theorem~\ref{profile}.
+
+In the opposite direction, every frame of the run on $2^n-1$
+uses a stream below $2^n$. Thus each component $t,T,\Gamma$
+has height at most $M(4n+1)$ and the residual has height at most
+$n+1$. For $k=\max(2,\Ht(u),\Ht(v))$, we have
+$\pa(u,v)\le (2T_k+1)2^{T_k}\le T_{k+2}$
+since $T_k\ge4$. The three pairs add at most six to the maximum.
+The profile bound gives the result. For the first equivalence
+absorb the extra $n+11$ by increasing the argument of $U$,
+using Lemma~\ref{search}. For the second use the same lemma and
+monotonicity of $M$. Finally $U(n)\le2^{3n^2}=o(M(4n+1))$ by
+the Church example.
+\end{proof}
+
+This separation retains the additive control term inside the height
+comparison. An asymptotically small relative error on height can
+change the underlying integer enormously. The theorem does not
+assert $L\asymp_{\lin}G_P$ or an equivalence with the least-witness
+envelope of all higher-order arithmetic proofs.
+
+\paragraph{Threshold form.}
+Put $b_F(q)=\min\{n\ge1:F(n)\ge q\}$ for nondecreasing unbounded
+$F$. Theorem~\ref{loader} implies
+\[
+ b_{\Ht\circ L}(q)=\Theta\!\left(b_{M+U}(q)\right).
+\]
+This follows by using each input inequality at the other function's
+first crossing, which tends to infinity. For integer $q\ge1$ the
+threshold is exactly $L(n)>T_{q-1}$. The resource here is the
+bit length of the numerical stream. It is not its integer value.
+
+\subsection*{Checking the initial call and the shared accumulator}
+Let $F(x,a)$ denote the same list of updates for input $x$, starting
+from $a$. The source computes $z_1=D(99)$ and then
+$z_{i+1}=F(z_i,z_i)$ for $1\le i<5$, returning $z_5$.
+Indeed passing the previous return value as the argument leaves
+that value in the global variable. For all $x$,
+\[
+ D(x)\le F(x,x)\le D(4x+2).
+\]
+The first inequality uses monotonicity in the seed. At $4x+2$
+the predecessor search leaves $D(4x+1)>x$ by the strict increases.
+The second low bit is set, so the next auxiliary call has input
+$2x+1$. Its list begins with the complete list for $x$. This
+proves the upper bound. Thus using $D$ with a fresh accumulator
+in every call gives a lower bound for the actual five calls.
+
+
+\begin{corollary}[Finite calculation, assisted by code]
+Under the source convention above, $T_{30421}<D(99)\le T_{30422}$.
+\end{corollary}
+\begin{proof}
+We give a small recurrence independent of simulation of the
+normalizer. For $0<x<100$ write $b_i$ for bit $i$ of $x$, starting
+at zero. If $b_1=0$ then $u(x)=1+u(x-1)$. Otherwise set
+\[
+ w=\begin{cases}
+ 0 & b_2=1,\\
+ \lfloor x/16\rfloor & b_2=0,\ b_3=0,\\
+ \lfloor x/32\rfloor & b_2=0,\ b_3=1,\ b_4=0,\\
+ \lfloor x/64\rfloor & b_2=0,\ b_3=b_4=1 .
+ \end{cases}
+\]
+The stream just before the second loop test is $w$. Indeed if
+$b_2=0$ the auxiliary is the axiom. Application is unavailable,
+$b_3$ requests weakening, a pop test is present only after weakening,
+a selector is present only after a pop, and a variable test follows.
+If $b_2=1$ the auxiliary itself enters its loop with input below
+$50$ and returns zero residual. To see the latter assertion,
+induct on the input below $50$. In the axiom-auxiliary cases
+$w\le3$ and any second auxiliary has input one and returns
+zero residual. Otherwise the inductive assertion applies to
+the smaller auxiliary, leaving only zero bits.
+
+In all cases $w\le6$. Any second auxiliary has input at most
+three and returns zero residual. Thus when $b_1=1$,
+\[
+ u(x)=1+u(x-1)+u(\lfloor x/2\rfloor)
+ +[w>0]u(w-1)+[\text{bit 1 of }w=1]u(\lfloor w/2\rfloor),
+\]
+omitting inactive summands. From $u(0)=1$, Lean computes
+$u(99)=30418$ by kernel reduction (\texttt{Loader.bootstrap}).
+
+For the record caps observe that only the first pass through the
+loop can change the judgement, and then only by weakening by $*$,
+possibly popping by product or lambda, and possibly introducing
+a variable. When the auxiliary itself enters its loop it leaves
+no positive controls. From the displayed codes, the only new binder
+terms are $\Pi x:*.*$ and $\lambda x:*.*$, with the latter having
+type $\Pi x:*.\square$. A new variable is zero, with the
+corresponding lifted declaration as type. Contexts have at most
+two entries, either stars or a single product. Thus the term,
+type, context and residual are each at most $T_6$ (the binder
+codes are at most $3\cdot2^{245760}$). The three pair bounds
+give $r_j\le T_{12}$, sufficient when $j\ge9$. For $j\le8$
+the returning input is at most $j-1$ by the predecessor calls.
+Inputs zero through seven return the axiom and a residual at
+most two, so $r_j\le 15\cdot2^{928}<T_5$. This proves
+$r_j\le T_{j+3}$ for $j\ge2$. The first return is the empty-stream axiom,
+$r_1=15\cdot2^{58}$, so $T_4<A_1$ and $2A_1\le T_5$.
+If $T_h<A_{j-1}$ and $2A_{j-1}\le T_{h+1}$ with $h=j+2\ge4$,
+then $T_{h+1}<A_j$ and $2A_j\le T_{h+2}$.
+Indeed $2r_j+1\le 2^{T_h+2}$ and $2(T_h+3)\le T_{h+1}$.
+The Lean theorem \texttt{Loader.initial\_call} combines this
+induction and the recurrence, given the record caps and the
+identification of the trace length. An independent Python parser
+checks both premises on the actual control stream. The numerical convention counts
+iterations from the base $1$. A count of syntactic exponential
+operations with larger constants at the top need not agree.
+\end{proof}
+
+\clearpage
+\section{Scope and reproducibility}
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}lll@{}}
+\toprule
+System & Charged resource & Observed output\\
+\midrule
+$B^Y$ & binary program bits & natural number\\
+$W_a$ & term leaves & normal leaves minus one\\
+$I$ & binary infinite-time program & unary integer\\
+$S$ & ordinary states & unary integer\\
+$P$ & normalized proof instructions & Church integer\\
+$M$ & normalized proof instructions & height of judgement code\\
+$L$ & numerical stream bits & accumulated return code\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The infinite-time arguments use classical theorems and the effective
+coding arguments above. The query interpretation is a choice of
+semantics for the higher primitives. The proof budgets in Sections
+5--6 use the stated inference language. An upper comparison with
+closed Church outputs alone, or an optimal simulation of arbitrary
+CoC derivation DAGs, would need additional arguments.
+
+\paragraph{Questions left open.}
+Does the ordinary Turing degree of either infinite-time numerical
+envelope determine $h$? How does changing the computable presentation
+at a limit affect the query envelope up to linear rescaling?
+Can the control term $U$ be absorbed by rescaling the proof budget
+alone, with no vertical error on height? None of these conclusions
+follows just from adjacent growth inequalities.
+
+\paragraph{Checks.}
+This is an AI-assisted research draft. No independent peer review
+is claimed. Run \texttt{lean PaperVI.lean} (Lean 4.35.0, standard
+library) and \texttt{python check\_loader.py} (Python 3.10 or later)
+from the paper directory. The Lean file checks the abstract cost
+inequalities under hypotheses, the accumulator bound on arbitrary
+positive traces and the finite recurrence and conditional height theorem for
+the initial call. The Python model tests the control stream, including the joint rule,
+and checks the finite trace bounds. Neither program certifies the
+source-to-model correspondence, infinite-time semantics, compiler,
+or type theory. The finite recurrence and the Python enumeration use
+different control calculations.
+
+\begin{thebibliography}{9}
+\bibitem{HL} J.~D. Hamkins and A.~Lewis,
+\href{https://arxiv.org/abs/math/9808093}{Infinite time Turing machines},
+\emph{Journal of Symbolic Logic} 65 (2000), 567--604.
+\bibitem{LS} J.~T. Long and L.~J. Stanley,
+\href{https://arxiv.org/abs/1401.2187}{A busy beaver problem for
+infinite-time Turing machines}, 2014.
+\bibitem{G} A.~P. Goucher,
+\href{https://cp4space.hatsya.com/2013/01/06/fast-growing-4/}
+{The $\Xi$ function}, 2013.
+\bibitem{Loader} R.~Loader,
+\href{https://github.com/rcls/busy}{Bignum Bakeoff source and notes},
+especially \href{https://github.com/rcls/busy/blob/master/pure.c}{pure.c}
+and \href{https://github.com/rcls/busy/blob/master/pair.c}{pair.c}.
+\bibitem{Luo} Z.~Luo,
+\href{https://www.cs.rhul.ac.uk/~zhaohui/LICS89.pdf}
+{ECC, an extended calculus of constructions}, LICS 1989, Theorem 3.3.
+\bibitem{series} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth}
+{Meta-Logical Growth}, Papers I--V, in particular Paper II's
+domination theorem and the Paper V addendum and audit.
+\end{thebibliography}
+\end{document}
