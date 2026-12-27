@@ -42,6 +42,21 @@ extensions. It is linearly equivalent to the envelope of lightface $\Sigma^1_2$ 
 the sets computable from every upper bound are exactly the hyperarithmetic sets. One level up,
 the Lévy-$\Sigma_2$ envelope can be changed by ccc forcing.
 
+The [Paper II note on Q10](paper2/Q10Records.pdf) ([source](paper2/Q10Records.tex))
+shows that the formula codes appearing before the first event reaching
+$R(n)-1$, taken across all budgets, have the degree of lightface
+$\Sigma^1_2$ truth. It also gives a limitation on using approximate records
+and two codings with bounded overhead over fixed-width spelling that
+disagree on whether the envelope computes Kleene's $\mathcal O$.
+
+For the original lengths, the joint lower cuts of $R$ and $\tau$ are
+strictly below $S$ under weak truth-table reducibility, even with a fixed
+lightface $\Delta^1_2$ auxiliary oracle. Section 3 gives a lower bound
+on adaptive rounds of threshold queries. Section 4 constructs a linear
+recoding that attains this bound up to linear rescaling and has Turing
+degree $\deg_T(S)$. Both Turing questions about the original numerical
+envelope remain open.
+
 **Paper III** studies the proof-budget system $S^P_T$, in which a number is described by a
 bounded formula $\delta$ together with a $T$-proof of $\exists x\,\delta$. The value is the
 least witness, and the cost is the total length. Totality of the envelope is equivalent to
@@ -142,16 +157,18 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Standalone files
 
-These two files import only the Lean standard library and are checked on their own:
+These three files import only the Lean standard library and are checked on their own:
 
 ```
 lean +leanprover/lean4:v4.35.0 paper2/Q10Kernels.lean
+lean +leanprover/lean4:v4.35.0 paper2/Q10Records.lean
 lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
 ```
 
 | File | Contents |
 |:--|:--|
 | `paper2/Q10Kernels.lean` | The finite combinatorial steps of Paper II, Sections 8–11 (Remark 11.4): the König step, the slot lemma for an abstract machine, and the record values. |
+| `paper2/Q10Records.lean` | Elementary steps of the Q10 note, including the event cutoff, coding overhead, adaptive replay, round inequality and mask encoding. |
 | `paper3/Q83Syntax.lean` | Independent check of the syntactic lemmas for the first four layers of each line. The integrated proof in `Quadratic.lean` also preserves the fixed basic axioms. |
 
 ### Scope of the formalization
@@ -248,7 +265,7 @@ The Lean definitions (for example the Hilbert calculus and its length measure in
 - The papers (the `.tex` and `.pdf` files in `paper1/`–`paper4/`) and this README are licensed
   under the [Creative Commons Attribution 4.0 International License](LICENSE-CC-BY-4.0)
   (CC BY 4.0).
-- The Lean code (`lean/`, `paper2/Q10Kernels.lean`, `paper3/Q83Syntax.lean`) is licensed under
+- The Lean code (`lean/`, `paper2/*.lean`, `paper3/Q83Syntax.lean`) is licensed under
   the [Apache License, Version 2.0](LICENSE-APACHE).
 
 ## Notes

@@ -1,0 +1,561 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.83in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\OO}{\mathcal O}
+\newcommand{\Sig}{\Sigma^1_2}
+\newcommand{\Del}{\Delta^1_2}
+\newcommand{\leT}{\le_T}
+\newcommand{\eqT}{\equiv_T}
+\newcommand{\len}[1]{\lvert #1\rvert}
+\newcommand{\lgp}[1]{\log_2(#1+2)}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\Large\bfseries Record stages and the degree of the set-theoretic envelope}\\[5pt]
+{\small Paper II $\cdot$ Research note on Question 10 $\cdot$ Working draft}
+\end{center}
+
+Write $K$ for shortest L\'evy-$\Sigma_1$ description length in the original symbol
+count of Paper II, $R=R^{\rm set}_{\Sigma_1}$ and
+\[
+ m_n=R(n)-1=\max(\{0\}\cup\{x:K(x)\le n\}).
+\]
+A description must define a singleton among \emph{all sets}. Let $S$ be the set
+of true L\'evy-$\Sigma_1$ sentences with natural parameters in a fixed effective
+numbering. It is lightface $\Sig$-complete. All pointclasses below are lightface.
+Question 10 asks whether $\OO\leT R$ and whether $R<_T S$.
+
+We prove that the set of formula codes seen before the first event reaching
+$m_n$ has degree exactly that of $S$, even when the event values are erased.
+We also give two codings at bounded additive distance from fixed-width spelling
+that give opposite answers to the first question. Neither result settles the
+degree of the original numerical function $R$. Section~\ref{use} proves
+a strict separation for weak truth-table reducibility.
+
+\section{A cutoff in the original event order}
+Use the fixed presentation of Paper II, Section 11. For each L\'evy-$\Sigma_1$ formula $\varphi$
+with just $x_0$ free, $\varphi(x)$ for natural $x$ holds iff some real $Y$
+makes the uniformly $Y$-computable linear order $W(\varphi,x,Y)$ a well-order.
+An event exists exactly when some such pair exists. Its rank $\alpha_\varphi$
+is the least possible order type, and its value $x_\varphi$ the least natural
+realizing that type. Order events for $\len{\varphi}\le n$ by
+$(\alpha_\varphi,\ulcorner\varphi\urcorner)$ to obtain $E_n$.
+A singleton contributes its actual value. Other events are retained.
+
+For $m_n>0$ let $j_n$ be the first position (starting at one) with value
+$\ge m_n$, and let $\beta_n$ be its rank. It exists by attainment of $m_n$.
+Let $P_n$ be the set of formula codes at positions strictly before $j_n$.
+For $m_n=0$ put $j_n=0$, $P_n=\varnothing$. This exception is finite.
+
+\begin{theorem}[Rank separation]\label{rank}
+Fix linear orders $V(i,Z)$ uniformly computable in the real $Z$ and index $i$.
+Let $\gamma_i$ be the least well-order type realized for $i$, if any.
+There is a constant $c$ such that whenever $m_n>0$,
+\[
+ \gamma_i\text{ exists}\quad\text{and}\quad K(i)+c\lgp{n}\le n
+ \quad\Longrightarrow\quad \gamma_i<\beta_n .
+\]
+Under the same hypotheses every event in $E_n$ of rank $\le\gamma_i$ has value $<m_n$.
+\end{theorem}
+
+\begin{proof}
+Adjoin one marker for $i$ with presentation $V(i,Z)$, ordered \emph{after}
+all formula events at equal rank. If present, let $B(n,i)$ be the maximum
+of zero and all formula values preceding this marker. Otherwise leave it
+undefined. Its partial graph is single-valued and $\Sig$.
+To see this, guess the finite initial list through the marker and real
+witnesses for the orders on the list. Require well-foundedness, and
+certify all increasing comparisons by isomorphisms to initial segments,
+using the tie rule for equality. Prohibit any smaller type for a listed
+event, any smaller value at the same type for a listed formula, and any
+omitted formula with a witness of type at most the marker type.
+Each prohibited alternative is $\Sigma^1_1$ relative to the witnesses,
+since comparison to a given well-order uses an isomorphism. This is the
+initial-list argument of Paper II with one extra label. It never tests
+exhaustion of the row.
+
+By Theorem D of Paper II, a fixed L\'evy-$\Sigma_1$ frame represents the
+graph of $B(n,i)+1$ on its domain, with output restricted to $\omega$.
+Insert a Horner numeral for $n$ and a shortest description $\psi$ of $i$.
+To use $\psi$ once verbatim, bind the input $y=x_1$ by
+$\exists x_0\,(x_0=y\land\psi(x_0))$ inside the scope of $\exists y$,
+leaving the output $x_0$ free in the other conjunct. Thus
+\[
+ K(B(n,i)+1)\le K(i)+c\lgp{n}.
+\]
+Under the hypothesis this gives $B(n,i)+1\le m_n$. The inclusive tie
+rule now gives the strict rank inequality.
+\end{proof}
+
+\begin{corollary}[Erasing the values]\label{prefix}
+For some rational $\epsilon>0$ and all sufficiently large $n$, membership
+in $P_n$ recovers $S\upharpoonright 2^{\lfloor\epsilon n\rfloor}$ by one
+computable query per bit. In particular $P=\{(n,k):k\in P_n\}\eqT S$.
+\end{corollary}
+
+\begin{proof}
+By Theorem D choose formulas $\theta_i(x_0)$ asserting $x_0=0$ and
+$i\in S$, with the latter expressed by a fixed formula and a binary
+numeral. The map $i\mapsto\theta_i$ is computable and
+$\len{\theta_i},K(i)\le a\lgp{i}$ for a common $a$.
+Apply Theorem~\ref{rank} with $V(i,Z)=W(\theta_i,0,Z)$.
+Choose $0<\epsilon<1/(2a)$. Throughout the indicated window the
+length and complexity bounds hold for large $n$. If $i\in S$, the
+event of $\theta_i$ has rank strictly below $\beta_n$; if $i\notin S$,
+it has no event. Hence
+\[
+ i\in S\quad\Longleftrightarrow\quad\ulcorner\theta_i\urcorner\in P_n .
+\]
+For the reverse reduction $S$ computes $m_n$ by Paper II. For positive
+$m_n$, search for an exact initial list ending at the first value
+$\ge m_n$. Its predicate is $\Sig$, decidable by $S$, and existence was
+proved above. Erase the values and the final entry.
+\end{proof}
+
+\begin{corollary}[Cost of the position]\label{position}
+For all sufficiently large $n$,
+$K(j_n)>n-O(\log(n+2))$ and $j_n=2^{\Theta(n)}$.
+\end{corollary}
+\begin{proof}
+The value at position $j$ plus one has a single-valued partial $\Sig$
+graph in $(n,j)$, by the same initial-list test. At $j_n$ its value
+exceeds $m_n$. The frame argument gives $n<K(j_n)+c'\lgp{n}$.
+Use $K(j)\le a\lgp{j}$ and the finite alphabet bound on the row size.
+\end{proof}
+
+\paragraph{The missing reduction.}
+Replacing $m_n$ by an input $t>0$ in the search gives a partial
+single-valued $\Sig$ decoder, defined whenever some event reaches $t$.
+On input $(n,R(n)-1)$ it gives $P_n$ for large $n$.
+The test for the initial list still quantifies over reals. In particular,
+$S\leT R$ is now equivalent to $P\leT R$, and it would suffice to compute
+just the membership bits for the $\theta_i$ in the stated windows.
+Knowing the numerical threshold alone supplies no algorithm here for that test.
+
+In fact the decoder's full domain cannot be $\Del$. Otherwise the largest
+positive $t$ in the domain at each $n$ (default zero) would have a $\Del$
+graph by number quantification. It bounds $m_n$, contradicting domination
+in Paper II after adding one. This leaves algorithms on the promised
+inputs open.
+
+\section{How close can recodings stay to the original lengths?}
+
+Fix a width $w$ sufficient to spell each symbol by a distinct binary word.
+Use the coding convention in Section 11 of Paper II and consider $R^c$ alone.
+
+\begin{theorem}[Additive overhead]\label{recoding}
+There is a real $p$ Turing incomparable with $\OO$, with
+$p\oplus\OO<_T S$, and two computable codings $c_0,c_1$ such that
+\[
+ R^{c_0}\eqT p,\qquad R^{c_1}\eqT p\oplus\OO,\qquad
+ 1\le \len{c_r(\varphi)}-w\len{\varphi}\le C .
+\]
+For every computable nondecreasing unbounded $a:\omega\to\omega$, one
+can instead obtain three codings of degrees $p,p\oplus\OO,S$ for their
+envelopes, with upper bound $C+a(\len{\varphi})$ on the overhead.
+In each family the lengths of any one formula differ by at most one bit.
+\end{theorem}
+
+\begin{lemma}\label{thin}
+There is an infinite $\Del$ set $Y$ such that every infinite $Z\subseteq Y$
+satisfies $\OO\not\leT Z$ and $S\not\leT Z\oplus\OO$.
+\end{lemma}
+\begin{proof}
+Use Solovay's computable encodability theorem in its oracle form:
+if $C\notin\Delta^1_1(X)$, some infinite $A$ has no infinite subset $B$
+with $C\leT X\oplus B$. For $\Del$ parameters $X,C$ one may choose $A$
+to be $\Del$. Indeed the condition on $A$ is $\Pi^1_1(X,C)$, hence
+$\Sig$ by parameter absorption as in Paper II, and the
+Novikov--Kondo--Addison basis theorem applies.
+
+First take $X=\varnothing$, $C=\OO$, obtaining $Y_0$. Next take
+$X=Y_0\oplus\OO$ and $C=\OO^X$, the hyperjump of $X$.
+Then $C$ is $\Del$ by parameter absorption and is not hyperarithmetic
+in $X$. Let $A$ be the second set obtained, and let $Y$ be its image
+under the increasing enumeration $f$ of $Y_0$. This $Y$ is $\Del$.
+Each infinite $Z\subseteq Y$ inherits the first avoidance property.
+Also $B=f^{-1}[Z]\subseteq A$ is infinite and $Z\leT X\oplus B$.
+Thus $S\leT Z\oplus\OO$ would imply $C\leT S\leT X\oplus B$,
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{recoding}]
+\emph{Values.}
+Define total $\Del$ functions $L,M,H$ recursively with
+\[
+ m<L(m)<M(m)<H(m)<L(m+1).
+\]
+Take $L(m)$ to be the least member of $2Y=\{2y:y\in Y\}$ above $m$
+and the preceding $H$ (if any). Put
+$M(m)=2\langle L(m),\OO\upharpoonright L(m)\rangle+1$,
+using a computable pairing at least its first input and a finite string
+code. Take $H(m)$ to be the least member of $2Y$ above $M(m)$.
+All three functions are computable in $Y\oplus\OO$.
+
+\emph{Templates.}
+For $F=L,M,H$ form $T_F(\varphi)$ by applying to the solutions of
+$\varphi$ the map that acts by $F$ on naturals and by the identity elsewhere.
+Explicitly use
+\[
+ \exists x_1\bigl[(\exists x_0\,(x_0=x_1\land\varphi(x_0)))
+                    \land D_F(x_1,x_0)\bigr].
+\]
+The graph $D_F(y,x)$ uses a witness $u=\omega$ and the disjunction
+$(y\in u\land x\in u\land \mathrm{Gr}_F(y,x))\lor(y\notin u\land x=y)$,
+with Theorem D providing $\mathrm{Gr}_F$. This is an injection on all sets
+preserving and reflecting naturalness. Thus the template describes a
+natural iff its input does. In the three-code construction also use
+$G_i(\varphi)$ for $F(m)=L(m)+1$ with the extra conjunct $i\in S$,
+expressed as for $\theta_i$. If false it has no solutions.
+
+Use distinct fixed syntactic tags (different fixed conjunctions of
+tautologies) and a canonical numeral slot, so the outer templates have
+disjoint decidable ranges and unique parsings. Write $d_F$ and $d_i^*$
+for their exact added symbol counts. The three $d_F$ are constants;
+$d_i^*$ is computable and $O(\lgp{i})$. No oracle is used in parsing.
+
+\emph{Blocks.}
+Fix $b\ge2$ large enough that $m_b>0$ and that the successor frame of
+Paper II costs at most $b$ symbols. For $j\ge0$ let
+\[
+ I_j=(jb,(j+1)b],\qquad N_j=(j+1)b,\qquad u_j=m_{N_j}.
+\]
+Then $u_j$ increases strictly, so a winning formula at $N_j$ has length
+in $I_j$. Take $C_0\ge1+w\max_F d_F$. In the two-code case set $a=0$
+and omit the guarded templates. In the three-code case choose computably
+strictly increasing $j_i$ with $a(j_i b)\ge w d_i^*+1$.
+In either case put $q_j=wN_j+C_0+a(jb)$, so $q_{j+1}\ge q_j+2$.
+
+\emph{Schedule.}
+For a template with inner formula of length in $I_j$, assign the
+following costs. Only the outermost parse is used. The last column and
+last row apply only to the three-code family.
+\[
+\begin{array}{c|ccc}
+ &c_0&c_1&c_2\\ \hline
+ T_L&q_j&q_j&q_j\\
+ T_M&q_j+1&q_j&q_j+1\\
+ T_H&q_j+1&q_j+1&q_j+1\\
+ G_i\quad(j=j_i)&q_j+1&q_j+1&q_j
+\end{array}
+\]
+All other formulas, including guards in the wrong block, have cost $q_j$
+for their \emph{own} length in $I_j$. For a formula $\eta$ of assigned
+cost $t$, the code is $1^{t-w\len{\eta}-1}0$ followed by its fixed-width
+spelling. Indeed $t\ge w\len{\eta}+1$ by the allowances above, and
+$t-w\len{\eta}\le wb+C_0+1+a(\len{\eta})$ since $\len{\eta}>jb$.
+Parsing and recomputing the cost decides the range.
+
+\emph{Readout.}
+The exact values of $R^{c_r}-1$ are zero below $q_0$, and thereafter
+\[
+\begin{array}{c|ccc}
+ &c_0&c_1&c_2\\ \hline
+ q_j& L(u_j)&M(u_j)& L(u_j)+e_j\\
+ {[q_j+1,q_{j+1})}&H(u_j)&H(u_j)&H(u_j)
+\end{array}
+\qquad
+ e_j=\begin{cases}
+ \mathbf{1}_S(i)&j=j_i,\\
+ 0&\text{otherwise}.
+ \end{cases}
+\]
+Ordinary entries contribute at most $u_j$ and earlier blocks at most
+$H(u_{j-1})<L(u_j)$ when $j>0$. Every contributing template acts on a
+genuine singleton of value at most $u_j$. Monotonicity gives the upper
+bounds and wrapping a winning formula in the block attains each maximum.
+This works even if that winner itself has an outer template.
+
+\emph{Degrees.}
+Let $p$ enumerate $L(u_0)/2,H(u_0)/2,L(u_1)/2,H(u_1)/2,\ldots$.
+It is strictly increasing, hence equivalent to its range, an infinite
+subset of $Y$. The table gives $R^{c_0}\eqT p$. The second column
+recovers $L(u_j)$ and arbitrarily long prefixes of $\OO$ by unpairing,
+and conversely $p\oplus\OO$ computes that column. The third column
+recovers $S(i)$ by parity at $q_{j_i}$ after subtracting one.
+All columns are computable in $S$ by the original singleton test and
+the computable length bounds. Lemma~\ref{thin} gives both avoidances.
+Finally $R(n)\le 2p(2n)$ since $N_n\ge n$ and $L(u_n)>u_n$.
+If $p\leT\OO$, this would give a $\Del$ upper bound for $R$, impossible
+by Paper II. This finishes the proof.
+\end{proof}
+
+\begin{corollary}[A barrier for approximate records]\label{barrier}
+There are a constant $d$ and a sequence $t\leT p$ with, eventually,
+\[
+ m_{n-d}<t_n\le m_n,\qquad n-d<K(t_n)\le n .
+\]
+Yet $\OO\not\leT t$ and $S\not\leT t\oplus\OO$. In the \emph{original}
+rows, erasing values before the first event reaching $t_n$ still gives a
+set of degree exactly that of $S$.
+\end{corollary}
+\begin{proof}
+Let $h$ be the fixed overhead of $T_H$. For $n\ge b+h$ use the largest
+$j$ with $N_j+h\le n$ and put $t_n=H(u_j)=2p(2j+1)$, using zero earlier and the empty erased set on those rows.
+Then $n-(b+h)<N_j$ and $u_j<t_n$. The wrapped winner describes $t_n$
+within budget $n$. This proves both inequalities with $d=b+h$, and the
+two nonreductions follow from $t\leT p$.
+
+For the same exponential window as in Corollary~\ref{prefix},
+$K(i)+c\lgp{n}\le n-d$ eventually. Thus for every true marker in the
+window, $B(n,i)+1\le m_{n-d}<t_n$. The marker formula must precede
+the first hit, which exists since $t_n\le m_n$. Conversely $S$ computes
+$t$ and can run the initial-list search on every positive row.
+\end{proof}
+In particular a reduction of $\OO$ valid for every sequence in this
+fixed band is impossible, even if each supplied positive value is
+attained by a singleton. The exact endpoint $m_n$ remains a separate case.
+
+\paragraph{Scope.}
+The constant bound is relative to $w\len{\varphi}$. In particular the
+first two shortest lengths differ from $wK$ by a bounded amount in the
+two-code family. We have not obtained the third column with constant
+overhead, nor an additive-overhead result for the translation cost $\tau$.
+The original cost has no template schedule. Both questions about its
+numerical envelope remain open here.
+
+\clearpage
+\section{A strict separation for bounded oracle use}\label{use}
+
+Return to the original symbol count. Let $\tau$ be the translation cost
+to arithmetic in Paper II. Write $L_f=\{(n,h): f(n)>h\}$ and
+$U=L_R\oplus L_\tau$. Each question to $U$ returns a bit. We allow a
+fixed auxiliary oracle $D\in\Del$ throughout, with unrestricted access.
+A weak truth-table reduction ($\le_{\rm wtt}$) can adapt its questions
+but has a computable bound on the oracle indices queried on each input.
+
+\begin{theorem}[Strict bounded-use separation]\label{strict}
+For every such $D$,
+\[
+ U\oplus D\ \le_{\rm tt}\ S,\qquad
+ S\not\le_{\rm wtt} U\oplus D,\qquad P\equiv_{\rm tt} S .
+\]
+In fact no reduction of $S$ to $U$ with free access to $D$ can have
+even a total $D$-computable bound on the thresholds of its \emph{negative}
+answers. The displayed bounded-use separation still holds if the graphs of $R,\tau$ are
+included in $U$.
+\end{theorem}
+
+The proof uses a short description of a whole table of exact records.
+All finite objects below use fixed effective number codes. If $F$ is a
+fixed partial function with single-valued $\Sig$ graph, then
+\[
+ K(F(x_1,\ldots,x_s))\le \sum_{i=1}^s K(x_i)+O_F(1)
+ \quad\text{on its domain}.
+\]
+Use the frame in Theorem~\ref{rank} once per input. This includes partial
+$D$-computable functions by parameter absorption. The formula used in
+such a description need not provide an effective algorithm.
+
+\begin{lemma}[Counting the successful tests]\label{table}
+For budget $k$, take all eligible formulas of length at most $k$ in a
+fixed computable order. Form the list $Q_k$ of two $S$-queries per formula,
+\[
+ A_\varphi:\ \exists x\in\omega\,\varphi(x),\qquad
+ B_\varphi:\ \exists x\,\exists y\,(\varphi(x)\land\varphi(y)\land x\ne y).
+\]
+Let $b_k$ be the vector of answers, $z_k$ its number of ones, and
+$V_k=((R(n),\tau(n)):0\le n\le k)$. There are constants $c,C$ with
+\[
+ k-c<K(\langle k,z_k\rangle)\le K(\langle k,b_k\rangle)+c,
+ \qquad K(V_k)\le C(k+1).
+\]
+\end{lemma}
+\begin{proof}
+Given $(k,z)$, guess exactly $z$ distinct positions of $Q_k$ with
+positive witnesses. At $z=z_k$ these positions are forced. We must also
+ensure single-valuedness for \emph{wrong} guesses of $z$. To do so,
+give the $A$-positions their formula events, and the $B$-positions
+well-order presentations of the displayed $\Sig$ tests with dummy
+value zero. Break ties by position. Require the exact first $z$ events
+of this combined row by the initial-list test of Section~1. For each
+$z$ there is at most one such list of labels and values.
+
+Retain the formulas whose $A$-position occurs and whose $B$-position
+does not. Use the listed natural values to compute the two maxima at
+each budget, adding one only for $R$. Arithmetic description complexity
+is computable in arithmetic truth, a $\Del$ parameter. This gives a
+partial single-valued $\Sig$ map. At $z_k$ the list is exhaustive,
+so exactly the genuine singletons are retained, even in the presence
+of non-natural solutions. Thus its output is $V_k$.
+
+In particular $R(k)$ is obtained from $(k,z_k)$ by a fixed frame.
+Since $K(R(k))>k$, this proves the lower bound. Counting ones is
+computable. Conversely $z_k\le |Q_k|\le 2^{O(k+1)}$ by the finite
+alphabet bound. Numerals for $k,z_k$ therefore give the upper bound
+on $K(V_k)$. No exhaustion predicate is used inside the frame.
+\end{proof}
+
+\begin{theorem}[A necessary negative answer]\label{large}
+Suppose a machine with oracles $U,D$ correctly answers all queries
+in $Q_k$, for every $k$. There is a constant $\delta>0$ such that
+for every sufficiently large $k$, at least one of these computations
+receives a negative answer to $f(n)>h$ with
+\[
+ n\ge\lfloor\delta k\rfloor,\qquad
+ h\ge R(\lfloor\delta k\rfloor-a),
+\]
+where $f=R$ or $\tau$ and $a$ is a fixed shift with $R(s)\le\tau(s+a)$.
+\end{theorem}
+\begin{proof}
+Let $d$ be the largest row index of any negative answer in these
+computations, taking zero if there are none. Simulate them all with
+$V_d$ for rows up to $d$ and the constant answer yes above $d$.
+By induction on the actual computations, every reply is correct.
+The simulation, as a partial function of $(k,V_d)$, is $D$-computable.
+Lemma~\ref{table} therefore gives
+\[
+ k-O(1)< K(\langle k,b_k\rangle)
+ \le K(k)+K(V_d)+O(1)
+ \le O(\lgp{k})+C(d+1).
+\]
+Hence $d\ge\lfloor\delta k\rfloor$ for a fixed $\delta>0$ eventually.
+At that row a negative answer has $h\ge f(d)\ge R(d-a)$ by monotonicity
+and the shift theorem of Paper II.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{strict}]
+A total $D$-computable threshold bound on individual inputs gives such
+a bound $g(k)$ on $Q_k$ by finite maximization. But $K(g(k))=O(\lgp{k})$,
+so $g(k)<R(\lfloor\delta k\rfloor-a)$ eventually, contradicting
+Theorem~\ref{large}. A computable use bound implies a threshold bound
+by decoding all indices up to the use. Graph questions reduce by two
+cut questions at thresholds at most the proposed value, including the
+case of zero by a separate test. The forward truth-table reductions
+are those of Paper II and the many-one completeness of $S$ for $\Sig$.
+
+For $P\le_{\rm tt} S$, ask $Q_n$ and, in parallel, for every
+$0\le z\le |Q_n|$ ask whether the combined initial list of length $z$
+from Lemma~\ref{table} yields membership of the given code in $P_n$.
+More precisely, use the computed candidate for $R(n)$, discard all
+$B$-events and take the formula labels strictly before the first hit,
+returning the empty set for zero record or a missing hit. Choose the
+tie order on $A$-events to agree with Section~1. Each query is $\Sig$.
+Select the answer at the count of yes replies to $Q_n$. The reverse
+many-one reduction follows from Corollary~\ref{prefix}, taking a
+computable sufficiently large row for each input.
+\end{proof}
+
+\begin{corollary}[Adaptive rounds]\label{rounds}
+Even allowing an arbitrary finite batch of simultaneous cut questions
+per round, every fixed algorithm computing $b_k$ from $k$ with oracles
+$U,D$ requires more than $R(\lfloor\eta k\rfloor)$ rounds for some
+$\eta>0$ and all large $k$. The same bound holds for the maximum
+round count over the individual inputs in $Q_k$ of any reduction of $S$.
+\end{corollary}
+\begin{proof}
+For a fixed algorithm, let $G(k,r)$ bound all thresholds on all
+hypothetical answer branches through $r$ rounds. This is total
+$D'$-computable. At a node, use the ordinary Turing jump of $D$ to
+test whether the computation produces another finite batch. If so,
+run it to obtain the batch and branch over all binary reply vectors.
+Otherwise stop that branch. Each level is finite, even if there is
+no effective bound on batch sizes beforehand. Take the maximum, with
+default zero. Since $D'\in\Del$, the frame estimate applies to $G$.
+
+The successor frame applied to a winner gives $K(R(s))\le s+O(1)$
+for large $s$. Take $s=\lfloor\eta k\rfloor$ with $0<\eta<\delta$
+from Theorem~\ref{large}. Eventually
+\[
+ K(G(k,R(s)))\le K(k)+K(R(s))+O(1)
+ \le s+O(\lgp{k})\le\lfloor\delta k\rfloor-a .
+\]
+Thus every threshold through $R(s)$ rounds is strictly below the
+required one. Theorem~\ref{large} also applies to the single joint
+computation by the same simulation. For individual inputs run all
+computations in parallel, batching the next questions of all unfinished
+runs in one round. The total depth is their maximum.
+\end{proof}
+
+\paragraph{What this leaves open.}
+An unrestricted machine can search for the first negative answer
+at any chosen row, obtaining a whole value of $R$ or $\tau$. The search
+has no computable bound on its thresholds. Accordingly the strict
+separation concerns the binary oracles and bounded use. It does not
+establish $S\not\leT R$, and $D$ could already contain $\OO$.
+
+\clearpage
+\section{A matching example under linear recoding}
+
+The distinction between a numerical oracle and a binary cut matters
+even for envelopes of the same formulas. The next coding realizes the
+round bound up to linear rescaling. It uses the list $Q_k$ itself,
+so it requires no growth assumption on the external numbering of $S$.
+
+\begin{theorem}[One numerical query versus cut queries]\label{example}
+There is a computable linear coding $c$ as in Paper II and a computable
+sequence $q_k=O(k+1)$ such that $b_k$ is computable uniformly from
+$k,R^c(q_k)$. In particular
+\[
+ L_{R^c}\equiv_T S,\qquad L_{R^c}<_{\rm wtt} S .
+\]
+There is a constant $A$ such that $b_k$ can be computed in at most
+$R(A(k+1))$ rounds of cut queries. Every fixed correct algorithm,
+even with a fixed $\Del$ side oracle, needs more than
+$R(\lfloor\eta k\rfloor)$ rounds eventually for some $\eta>0$.
+\end{theorem}
+
+\begin{proof}
+Use blocks $I_k,N_k,u_k$ from Theorem~\ref{recoding}. For
+$0\le z\le |Q_k|$, let $v(k,z)$ be the bit mask of the positions in
+the first $z$ events of the combined row of Lemma~\ref{table}, undefined
+if there are too few events. Position $i$ contributes $2^i$, starting
+at zero. This partial graph is single-valued $\Sig$ and the masks
+increase strictly up to $v(k,z_k)$, the code of $b_k$.
+
+Use an outer template $T_{k,z}(\varphi)$ that first requires the
+existence of this mask and then transforms the solutions of $\varphi$
+by the injection fixing non-naturals and sending a natural $y$ to
+\[
+ 2^y+\big(v(k,z)\bmod 2^y\big).
+\]
+Distinct $y$ have disjoint output intervals. Theorem D and the
+template construction of Section~2 give a recognizable frame of size
+at most $B(k+1)$, since $z\le 2^{O(k+1)}$. Only $k,z$ are inserted as
+numerals. The mask is quantified inside the frame.
+
+Assign $T_{k,z}(\varphi)$ cost $q_k=w(N_k+B(k+1))+1$ when
+$\len{\varphi}\in I_k$ and $z$ is in the stated range. All remaining
+formulas receive cost $q_k$ for their own length block $I_k$.
+As before use only the outer parse and pad a fixed-width spelling.
+The assigned cost is at least $w$ times the actual length plus one
+and at most linear in that length.
+
+Eventually $u_k\ge |Q_k|$ by domination. At $q_k$ every ordinary
+value is at most $u_k$, and templates from earlier blocks have
+values below $2^{u_k}$ since the winners increase strictly. The largest
+current value uses a winner at $N_k$ and the full mask. Thus
+\[
+ R^c(q_k)-1=2^{u_k}+v(k,z_k).
+\]
+Delete the leading binary bit and pad to $|Q_k|$ positions. Finitely
+many exceptions can be hardwired. The vectors decide $S$ by applying
+the $A$-test to $\theta_i$ for a sufficiently large computable $k$.
+Conversely the cut reduces truth-table to $S$ by the finite singleton
+test of Paper II. Sequential threshold search takes $R^c(q_k)+1$
+rounds starting at zero, bounded by $R(q_k)+1$ and hence by
+$R(A(k+1))$ using the successor frame.
+
+Finally the prefix of $R^c$ through row $d$ still has complexity
+$O(d+1)$ by the counting proof for raw lengths through $d$, computing
+the new costs on the retained formulas. Also $R^c(C(n+1))\ge R(n)$
+for some integer $C$ by linearity. Thus the replay proof still forces
+a negative answer at a row $d\ge\delta k$, with threshold at least
+$R(\lfloor d/C\rfloor-1)$. Decreasing the positive constant in the
+round proof gives the claimed lower bound and excludes bounded use.
+\end{proof}
+
+\paragraph{Dependencies and checks.}
+This AI-assisted note is a research draft. It uses the translations,
+domination, parameter absorption and initial-list proof of Paper II,
+the basis theorem cited there, and the relativization of R.~M.~Solovay,
+\href{https://doi.org/10.1090/S0002-9947-1978-0491103-7}{\emph{Hyperarithmetically encodable sets}}, Trans.\ Amer.\ Math.\ Soc.\
+239 (1978), 99--122 (all computability and hyperarithmeticity relative
+to the same fixed oracle). The companion \texttt{Q10Records.lean}
+checks elementary implications only. The descriptive set theory, syntax
+construction and degree arguments are paper proofs.
+\end{document}
