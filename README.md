@@ -104,6 +104,11 @@ semantics for $\Xi$ and identifies the forcing boundary for the oracle
 hierarchies. The proof-budget estimates concern PA threshold costs and
 lower bounds for a specified trace certificate.
 
+The [independent checks](paper5/audit/README.md) derive the stronger
+amplification hypothesis $64n\le H(k)$ for $n\ge3$ and verify the
+operational rules for grounded queries. They separate the Lean proofs
+from the embedding arguments and include a finite subdivision search.
+
 Paper I is the base of the series. Papers II–V use its definitions.
 
 ### Building the papers
