@@ -1,6 +1,6 @@
 # Meta-Logical Growth Theory
 
-This repository contains a series of four working papers on *growth envelopes* and
+This repository contains a series of five working papers on *growth envelopes* and
 *optimal translation costs* of description systems for natural numbers, together with a
 Lean 4 formalization of parts of the series.
 
@@ -9,7 +9,8 @@ value describable within length $n$. The optimal translation cost $\tau(n)$ from
 another is the worst-case length needed to redescribe, in the target system, a value that has
 a description of length $n$ in the source. The papers compare these invariants for machine
 systems with oracles (Paper I), set-theoretic definitions (Paper II), proofs in arithmetic
-(Paper III) and operations on oracles (Paper IV).
+(Paper III), operations on oracles (Paper IV), and the Fish 4 function and finite
+Lévy ranks (Paper V).
 
 ## Status
 
@@ -27,6 +28,7 @@ checked in the original and which only through secondary literature.
 | [`paper2/paper2.pdf`](paper2/paper2.pdf) | Paper II: *Definability Envelopes, Projective Complexity, and Forcing Absoluteness* | 19 |
 | [`paper3/paper3.pdf`](paper3/paper3.pdf) | Paper III: *Proof-Budget Growth Envelopes and Value-Preserving Translation under Reflection* | 27 |
 | [`paper4/paper4.pdf`](paper4/paper4.pdf) | Paper IV: *Meta-Operations on Oracles and the Observables That See Them* | 20 |
+| [`paper5/paper5.pdf`](paper5/paper5.pdf) | Paper V: *The Fish 4 Function and the Lévy Hierarchy of Definability Envelopes* | 6 |
 
 **Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
 to $X$ and $X'$, max and min approximations, and co-singleton enumerations. It determines all
@@ -82,7 +84,27 @@ $\mathrm{BB}^X$ and the semantic envelope of arithmetic with a predicate for $X$
 which meta-operations (the Turing jump and the $\omega$-jump) they can see. It characterizes
 the oracles invisible to each observable in terms of randomness, genericity and domination.
 
-Paper I is the base of the series. Papers II–IV use its definitions.
+**Paper V** ([source](paper5/paper5.tex)) proves that the Fish 4 generator
+is hyperarithmetic by giving an arithmetically specified table of all finite
+operator words. Under explicit inflation and simulation assumptions its
+Turing degree is that of the iterated jump at $\omega^{\omega+1}\cdot63$.
+For each fixed positive Lévy rank $k$, the next rank describes $R_k(n)$
+in $O_k(\log(n+2))$ symbols. A finite-order bound handles rank zero.
+These results compare functions and do not establish a numerical ranking
+of fixed contest entries.
+
+The [Paper V addendum](paper5/Extensions.pdf) ([source](paper5/Extensions.tex))
+studies real-oracle iterations at a fixed Lévy rank, proof budgets for
+Friedman's tree and simple subcubic graph sequences, and the two-way
+cost of translating combinator terms and binary programs. For either
+$H=\mathrm{TREE}$ or $H=\mathrm{SSCG}$, it gives the eventual bound
+$H(k+4)\ge F_{\varepsilon_0}(\lfloor H(k)/256\rfloor)$.
+It distinguishes ordinary SKI from an explicit well-founded query
+semantics for $\Xi$ and identifies the forcing boundary for the oracle
+hierarchies. The proof-budget estimates concern PA threshold costs and
+lower bounds for a specified trace certificate.
+
+Paper I is the base of the series. Papers II–V use its definitions.
 
 ### Building the papers
 
@@ -157,12 +179,14 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 
 ### Standalone files
 
-These three files import only the Lean standard library and are checked on their own:
+These five files import only the Lean standard library and are checked on their own:
 
 ```
 lean +leanprover/lean4:v4.35.0 paper2/Q10Kernels.lean
 lean +leanprover/lean4:v4.35.0 paper2/Q10Records.lean
 lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
+lean +leanprover/lean4:v4.35.0 paper5/PaperV.lean
+lean +leanprover/lean4:v4.35.0 paper5/Extensions.lean
 ```
 
 | File | Contents |
@@ -170,6 +194,8 @@ lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
 | `paper2/Q10Kernels.lean` | The finite combinatorial steps of Paper II, Sections 8–11 (Remark 11.4): the König step, the slot lemma for an abstract machine, and the record values. |
 | `paper2/Q10Records.lean` | Elementary steps of the Q10 note, including the event cutoff, coding overhead, adaptive replay, round inequality and mask encoding. |
 | `paper3/Q83Syntax.lean` | Independent check of the syntactic lemmas for the first four layers of each line. The integrated proof in `Quadratic.lean` also preserves the fixed basic axioms. |
+| `paper5/PaperV.lean` | The Fish 4 table, uniqueness, tail inequalities and numerical separation and translation arguments under explicit hypotheses. |
+| `paper5/Extensions.lean` | Agreement of well-founded tables, block sizes, depth preservation, threshold transfer and elementary properties of the outcome rules. |
 
 ### Scope of the formalization
 
@@ -256,16 +282,17 @@ The following arguments are on paper only:
 - The set theory of Paper II.
 - In Paper III, the transfer from weighted tree costs to the paper's symbol counts and other proof systems.
 - Paper IV.
+- The real coding, oracle degree arguments, partial satisfaction and formula constructions of Paper V, and the ordinal, embedding, machine and forcing arguments in its addendum.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in
 `PAEmbed.lean`) have been checked against the papers' conventions only by the authors.
 
 ## License
 
-- The papers (the `.tex` and `.pdf` files in `paper1/`–`paper4/`) and this README are licensed
+- The papers (the `.tex` and `.pdf` files in `paper1/`–`paper5/`) and this README are licensed
   under the [Creative Commons Attribution 4.0 International License](LICENSE-CC-BY-4.0)
   (CC BY 4.0).
-- The Lean code (`lean/`, `paper2/*.lean`, `paper3/Q83Syntax.lean`) is licensed under
+- The Lean code (`lean/`, `paper2/*.lean`, `paper3/Q83Syntax.lean`, `paper5/*.lean`) is licensed under
   the [Apache License, Version 2.0](LICENSE-APACHE).
 
 ## Notes

@@ -1,0 +1,465 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lev}{L\'evy}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\BB}{\mathcal B}
+\newcommand{\D}{\mathcal D}
+\newcommand{\ft}{\mathsf F_4}
+\newcommand{\eqT}{\equiv_T}
+\newcommand{\leT}{\le_T}
+\newcommand{\join}{\bigoplus}
+\newcommand{\lgp}[1]{\log_2(#1+2)}
+\newcommand{\Sat}{\mathrm{Sat}}
+\newcommand{\Len}[1]{\lvert #1\rvert}
+\newcommand{\num}{\mathrm{Num}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER V \quad / \quad WORKING DRAFT}\\[9pt]
+{\Large\bfseries The Fish 4 function and the \lev\ hierarchy\\[3pt]
+of definability envelopes}
+\end{center}
+\begin{abstract}
+The Fish 4 generator has a lightface $\Delta^1_1$ graph. A single
+arithmetical system of equations for a real suffices to evaluate all
+its finite operator words. For standard oracle machines with an
+explicit simulation and padding condition, its degree is the iterated
+Turing jump at $\omega^{\omega+1}\cdot63$. We then show that each
+fixed positive \lev\ rank admits a logarithmic description of its
+envelope at the next rank. This gives strict separation even under
+rescaling by functions computable from the lower truth set. A separate
+finite-order argument handles bounded formulas. The comparisons concern
+functions and do not rank fixed contest entries.
+\end{abstract}
+
+\section{Fish 4 as a function}
+We use Fish's Japanese and English definitions \cite{fish,en}.
+A function oracle answers natural-number queries. Let $\BB(f)(x)$
+be the maximum final number of ones among halting $x$-state machines
+with oracle $f$ on a blank tape, with empty maximum zero. Fix a finite
+machine convention with a computable finite list at each size and an
+effective oracle-step relation. We do not replace state count by program
+length or add one to this maximum.
+
+For an operator $T$ on total functions $\NN\to\NN$, put
+$\D(T)(f)(x)=T^x(f)(x)$, with exponent denoting iteration. Define
+\[
+ S_1=\BB,\quad S_{i+1}=\D(S_i),\qquad
+ L(f)(x)=S_x(f)(x),\quad M=\D(L).
+\]
+Here $S_i=s'(i)$, $L=ss'(1)$ and $M=ss'(2)$. We set $S_0$ equal to the
+identity to cover the unspecified input zero. With $p(x)=x+1$,
+\[
+ \boxed{\ft=M^{63}(p)}\qquad
+ \boxed{\text{Fish number 4}=\ft^{63}(3)} .
+\]
+The first power iterates an operator on functions. The second iterates
+a numerical function. A fixed integer has a computable constant name,
+so our degree claims concern $\ft$.
+
+\begin{theorem}\label{table}
+The graph of $\ft$ is lightface $\Delta^1_1$, hence hyperarithmetic.
+The same holds uniformly for the values of all finite words in the
+operators $S_i$ ($i\ge1$), $L$ and $M$ applied to $p$.
+\end{theorem}
+
+\begin{proof}
+Code a table $A(w,x)$ by a real, where $w$ is a finite word in
+the computably numbered letters $s_i$ ($i\ge1$), $\ell$ and $m$.
+The leftmost letter acts last. Require a total single-valued table
+of naturals and the following equations for all indicated arguments.
+Here $t^x w$ denotes concatenating $x$ copies of the letter $t$ before $w$.
+\begin{align*}
+ A(\varnothing,x)&=p(x),&
+ A(s_1w,x)&=\BB(A(w,\cdot))(x),\\
+ A(s_{i+1}w,x)&=A(s_i^x w,x) \quad(i\ge1),&
+ A(mw,x)&=A(\ell^x w,x),\\
+ A(\ell w,0)&=A(w,0),&
+ A(\ell w,x)&=A(s_x w,x)\quad(x>0).
+\end{align*}
+These equations give an arithmetical predicate $C(A)$. For the
+$\BB$ clause, a finite halting trace with prescribed output uses only
+number quantifiers and lookups in $A$. Require no larger output on
+any eligible trace, and an attaining trace if the maximum is positive.
+This test never quantifies over a second real.
+
+Interpreting the letters as their actual total operators gives a table.
+To prove uniqueness, first prove for each $i\ge1$, simultaneously for
+\emph{all} suffixes $w$, that $A(s_i w,\cdot)=S_i(A(w,\cdot))$.
+The first equation for $s_1$ starts the induction. Iterating the
+induction hypothesis $x$ times gives the clause for $s_{i+1}$.
+Now the two clauses for $\ell$ force $L$ on every suffix, and the
+clause for $m$ forces $M$ by the same finite iteration. Induction on
+word length finishes uniqueness. An induction on word length alone
+would fail initially because expanding a letter can lengthen the word.
+
+For any $w,x,y$, the tests
+\[
+ \exists A\,[C(A)\land A(w,x)=y],\qquad
+ \exists A\,[C(A)\land A(w,x)\ne y]
+\]
+are complementary lightface $\Sigma^1_1$ predicates. Take $w=m^{63}$.
+\end{proof}
+
+\begin{corollary}\label{fishbound}
+Write $R_1$ for the \lev-$\Sigma_1$ envelope of Paper II. There are
+constants $a,b$ such that
+\[
+ \ft(n)<R_1(a+b\lfloor\lgp{n}\rfloor).
+\]
+In particular $\ft<^*R_1$, where $<^*$ means strict inequality
+eventually. This also applies to any fixed finite iterate of $\ft$.
+\end{corollary}
+\begin{proof}
+The graph is in particular lightface $\Sigma^1_2$. Apply the translation
+of Paper II, Theorem D, to this fixed graph with a binary numeral for
+$n$. Finite iteration preserves hyperarithmeticity.
+\end{proof}
+
+\section{Exact degree under standard machine conventions}
+We now specify the extra machine hypotheses. They are unnecessary for
+Theorem~\ref{table}. Write $g\ge_b f$ if $g(n)\ge f(n)$ for $n\ge b$.
+The cutoff $b$ is given to any procedure using such a bound.
+
+\begin{enumerate}
+\item There is a fixed $c\ge1$ with $\BB(f)\ge_c f$ for every $f$.
+\item Given an oracle program index $e$ and a minimum size $b$, compile
+a machine of a known size $n\ge b$ which, if $\Phi_e^f(e)$ halts in
+$t$ steps, halts with at least $t$ ones.
+\end{enumerate}
+For example, take an ordinary fixed-alphabet oracle tape model with
+finite control, effective binary queries and replies, and padding by
+unreachable states. An $O(\log(n+2))$-state chain writes the binary
+constant $n$. A fixed routine queries $f(n)$ and writes that many
+ones, proving the first condition after padding. A fixed interpreter
+with $e$ hardwired can keep a unary clock for simulated steps and
+copy it to the output on halting. Padding gives the second condition.
+In contrast, the first condition would need separate justification
+if an oracle call were subject to a size-dependent output cap.
+
+Use the following explicit jump presentations for a real $X$, using
+graphs for function oracles and effective joins for countable families:
+\[
+ J_1(X)=X',\quad J_{i+1}(X)=\join_{r\ge0} J_i^r(X),\qquad
+ J_L(X)=\join_{i\ge1}J_i(X),\quad J_M(X)=\join_{r\ge0}J_L^r(X).
+\]
+We use the usual convention of iterating the ordinary jump at successors
+and taking the effective join along the displayed cofinal sequence at
+a limit \cite{jumps}. The explicit joins fix the intended degrees.
+
+\begin{theorem}\label{degree}
+Under the two machine conditions,
+\[
+ \boxed{\ft\eqT J_M^{63}(p)\eqT
+ \emptyset^{(\omega^{\omega+1}\cdot 63)}} .
+\]
+Moreover, from any $g\ge_b\ft$ and the cutoff $b$ one can compute
+$\ft$ uniformly.
+\end{theorem}
+
+\begin{proof}
+Call $f$ recoverable if it comes with an index that computes $f$
+from $g,b$ whenever $g\ge_b f$. Carry this index in the induction.
+The computable base $p$ has such an index. For each pair $(T,J)$
+below prove, uniformly in the indices, the following properties:
+\begin{enumerate}
+\item $T(f)\ge_c f$ for all $f$, with the \emph{same} $c$.
+\item For recoverable $f$, $T(f)$ is recoverable and $T(f)\eqT J(f)$.
+\end{enumerate}
+
+\emph{Base.} Take $T=\BB$ and $J=J_1$. With $f'$ one can compute
+$f$, decide halting for the finite list and simulate the halting
+machines. Given $g\ge_b\BB(f)$, recover $f$ from $g,\max(b,c)$.
+For each $e$ use the second machine condition and simulate
+$\Phi_e^f(e)$ for $g(n)$ steps. A later halt is impossible.
+Thus $g$ computes $f'$ and then $\BB(f)$. In particular taking
+$g=\BB(f)$ gives the reverse degree reduction. This step uses
+recoverability of $f$; it asserts no jump equivalence for arbitrary
+oracles.
+
+\emph{Finite powers.} For any such pair, $T^r(f)$ is recoverable
+and equivalent to $J^r(f)$, uniformly in $r$, for recoverable $f$.
+Induct on $r$ using the reduction indices in both directions.
+The jump respects uniform Turing equivalences by oracle simulation,
+as do finite iteration and effective join. Thus each displayed $J$
+respects them, uniformly. For $n\ge c$ the values $T^r(f)(n)$ are
+nondecreasing in $r$, by applying property 1 to each intermediate
+function. No monotonicity in the input oracle is required.
+
+\emph{Diagonal iteration.} Pass from $(T,J)$ to
+$(\D(T),X\mapsto\bigoplus_r J^r(X))$. Property 1 follows from finite
+powers. For $g\ge_b\D(T)(f)$ we have
+\[
+ g\ge_{\max(b,c,r)} T^r(f)\qquad\text{for every }r.
+\]
+Hence $g$ computes all the powers uniformly and so computes their
+join. Conversely the join computes the diagonal by taking entry $x$
+of row $x$. These are the desired recovery and degree statements.
+Starting at $\BB$ gives the pairs $(S_i,J_i)$ uniformly in $i\ge1$:
+the construction of the next pair's indices from the previous pair's
+indices is effective.
+
+\emph{The varying subscript.} For $n\ge c$,
+$S_{i+1}(f)(n)=S_i^n(f)(n)\ge S_i(f)(n)$ since $n\ge1$.
+Thus $L$ satisfies property 1 and
+\[
+ g\ge_b L(f)\quad\Longrightarrow\quad
+ g\ge_{\max(b,c,i)} S_i(f)\quad(i\ge1).
+\]
+The same join argument gives $(L,J_L)$. Diagonal iteration once
+more gives $(M,J_M)$, followed by $63$ finite applications at $p$.
+
+The jump lengths of $J_i$ are $1,\omega,\omega^2,\ldots$ because
+diagonal iteration replaces a length $\alpha$ by
+$\sup_r\alpha\cdot r=\alpha\cdot\omega$. Taking the join over $i$
+gives $\omega^\omega$, the next diagonal gives $\omega^{\omega+1}$,
+and the final power gives $\omega^{\omega+1}\cdot63$.
+\end{proof}
+
+\section{Separating the finite \lev\ ranks}
+Work in ZFC with the syntax of Papers I and II. Use the pure membership
+language, binary variable indices, a finite alphabet and negation normal
+form. Start with bounded formulas $\Delta_0=\Sigma_0=\Pi_0$.
+The rank class $\Sigma_{k+1}$ closes $\Pi_k$ under conjunction,
+disjunction, bounded quantification and unbounded existential
+quantification. Dualize for $\Pi_{k+1}$. Fix $k$ externally.
+
+
+Let $K_k(m)$ be the shortest symbol length of a $\Sigma_k$ formula
+with only $x_0$ free whose solution class among \emph{all sets}
+is $\{m\}$, for a von Neumann natural $m$. Write
+\[
+ R_k(n)=1+\max(\{0\}\cup\{m:K_k(m)\le n\}).
+\]
+These are rank-restricted versions of the definability maximum in
+Rayo's construction \cite{rayo}. The comparison uses length at most
+$n$ and the syntax just specified throughout. For $k\ge1$ let $U_k$
+code truth of $\Sigma_k$ sentences with natural parameters.
+Write $\Delta_j$ for relations admitting both $\Sigma_j$ and $\Pi_j$
+definitions over ZFC when discussing definability.
+
+\begin{lemma}[Partial satisfaction]\label{sat}
+For each $k\ge1$ there is a uniform $\Sigma_k$ predicate
+$\Sat_k(e,a)$ for truth of $\Sigma_k$ formulas on finite assignments
+of arbitrary sets. The bounded fragment has a $\Delta_1$ predicate.
+\end{lemma}
+\begin{proof}
+We give the details for rank syntax; compare the usual partial truth
+construction \cite{marks}. For bounded formulas take a transitive set
+containing the assignment entries, and a satisfaction table for the
+set structure. Such tables exist and are correct by bounded absoluteness.
+To see the existential complexity, include a set of finite tuples covering
+the entries, closed under all required one-coordinate changes within
+the structure, and check the Tarski clauses with quantifiers bounded by
+the supplied sets. Syntax computations can be checked in a supplied
+copy of arithmetic as in Paper II. Requiring a true or a false root
+gives the two existential tests.
+
+At rank $k$, stop the parse at $\Pi_{k-1}$ subformulas. Guess a set
+of pairs of subformula occurrences and assignments containing the
+root. Require both children for conjunction, a child for disjunction,
+a child for a suitable witness for existential quantification, and a
+child for each member of the bounding set for bounded universal
+quantification. Witnesses and assignments can all be required to lie
+in a supplied transitive set. At stopping nodes use the lower-rank
+truth predicate, in $\Pi_{k-1}$ form for $k>1$ and $\Sigma_1$ form
+for $k=1$. Apart from the leaves, all checks are bounded in the
+supplied sets or fixed arithmetic checks. The result is $\Sigma_k$.
+Soundness follows by induction on subformulas. For completeness,
+build certificates from true children, using Collection to gather
+certificates over a bounded universal node. Only a set of children
+is needed at every node. Duality yields the $\Pi_k$ version. The
+predicate varies with $k$; we never use a truth predicate for all ranks.
+\end{proof}
+
+\begin{lemma}[The exact record graph]\label{graph}
+For $k\ge1$, the graph of $R_k$ is $\Delta_{k+1}$ and computable
+in $U_k$.
+\end{lemma}
+\begin{proof}
+Let $E_k(e)$ test that $e$ is an eligible formula. For $m\in\omega$
+and eligible $e$, use
+\[
+ D_k(e,m)\ \longleftrightarrow\
+ \Sat_k(e,m)\ \land\
+ \neg\exists y\,(\Sat_k(e,y)\land y\ne m).
+\]
+The notation for assignments abbreviates the fixed one-variable
+assignment construction. The quantifier over $y$ is unrestricted.
+Both positive tests before negation are $\Sigma_k$. Their Boolean
+combination belongs to $\Delta_{k+1}$. Form
+\[
+ C_k(n,m)\ \longleftrightarrow\
+ m=0\ \lor\
+ \exists e\in\omega\,[E_k(e)\land\Len e\le n\land D_k(e,m)],
+\]
+where $\Len e$ denotes decoded length. The maximum is specified by
+$C_k(n,m)\land\forall t\in\omega\,(C_k(n,t)\to t\le m)$.
+Add one to give the output. Bounded quantification over $\omega$
+preserves the rank here: use the unique arithmetic structure of
+Paper II, existentially for the positive presentation and universally
+with an implication for its dual. For the reduction to $U_k$, ask
+whether each eligible formula has a natural solution and whether it has
+two distinct set solutions. Both questions are $\Sigma_k$. For a
+positive first and negative second answer search for the solution
+using $U_k$. The finite maximum now gives $R_k$.
+\end{proof}
+
+\begin{theorem}[Adjacent ranks]\label{sep}
+For every fixed $k\ge1$ and total $h:\NN\to\NN$ with a $\Sigma_{k+1}$
+graph on naturals, some integers $a,b$ satisfy, for all $n$,
+\[
+ \boxed{R_k(h(n))<R_{k+1}(a+b\lfloor\lgp{n}\rfloor)} .
+\]
+In particular $R_k\circ h<^*R_{k+1}$. This includes every total
+$h\leT U_k$, hence all computable rescalings and each fixed finite
+iterate of $R_k$. In the original symbol count,
+\[
+ K_{k+1}(R_k(n))=O_k(\lgp{n}),\qquad K_k(R_k(n))>n.
+\]
+The graph of $R_k$ has neither a $\Sigma_k$ nor a $\Pi_k$ definition.
+\end{theorem}
+\begin{proof}
+A fixed $\Sigma_{k+1}$ graph $G(n,y)$ single-valued on naturals gives
+a description of the output by
+\[
+ \exists w,P,T\,[\mathrm{Ar}(w,P,T)\land x_0\in w\land
+  \exists u\in w\,(\num_n(u)\land G(u,x_0))].
+\]
+Here $\mathrm{Ar}$ fixes $w=\omega$ and its arithmetic and $\num_n$
+is Paper II's binary Horner numeral. Only the numeral varies, so the
+cost is at most $a+b\lfloor\lgp{n}\rfloor$. Apply this to
+$\exists v\in\omega\,(\operatorname{Graph}_h(u,v)\land R_k(v)=x_0)$
+using Lemma~\ref{graph}. An oracle computation in $U_k$ is checked
+by a finite trace with positive and negative $\Sigma_k$ truth tests,
+thus has a $\Sigma_{k+1}$ presentation. The cost is eventually at
+most $n$.
+
+For $h$ the identity we obtain the first complexity inequality.
+The second holds by the definition of $R_k$. A $\Sigma_k$ graph
+would contradict it by the same numeral argument at rank $k$.
+For a $\Pi_k$ graph $G$, on the naturals use instead
+$\forall z\in\omega\,(z=y\lor\neg G(n,z))$. This is equivalent
+by totality and uniqueness and gives a $\Sigma_k$ presentation
+with the existential arithmetic frame.
+\end{proof}
+
+\begin{theorem}[The bounded bottom rank]\label{bottom}
+$R_0(n)\le 2^n$. Consequently $R_0\circ h<^*R_1$ for every total
+computable $h$.
+\end{theorem}
+\begin{proof}
+On the input ordinal $m$, all bounded variables range within
+$\{0,\ldots,m\}$ and membership is strict order. Replace bounded
+quantifiers by guarded order quantifiers, retaining depth $q\le n$.
+Two finite orders with named greatest point agree at depth $q$
+whenever both have at least $2^q-1$ points below that point.
+Indeed, between corresponding named or selected points (including
+end gaps), maintain equal gap sizes or two sizes at least $2^r-1$
+with $r$ moves left. In an equal gap match position exactly. In large
+gaps, copy a distance less than $2^{r-1}-1$ to either end if present;
+otherwise leave at least $2^{r-1}-1$ on each side. This is possible
+since $2^r-1=2(2^{r-1}-1)+1$. Already selected points match themselves.
+At zero moves all atomic comparisons agree, which proves the assertion
+by induction on formulas.
+
+Thus any formula true at $m\ge2^q-1$ is also true at $m+1$, so cannot
+describe $m$. Taking the maximum, including the default zero, gives
+the bound. The total computable function $2^{h(n)}$ has a fixed
+$\Sigma_1$ graph on naturals and the binary numeral argument applies.
+\end{proof}
+
+
+\section{Translation costs and the full language}
+For nondecreasing functions write $f\asymp_+g$ if each is bounded by
+the other with a constant added to the input. For $1\le k<j$ write
+\[
+ \tau_{j\to k}(n)=\max(\{0\}\cup\{K_k(x):K_j(x)\le n\}).
+\]
+\begin{theorem}\label{translation}
+For all fixed $1\le k<j$,
+\[
+ \tau_{j\to k}\asymp_+ R_j,\qquad R_j\not\leT U_k.
+\]
+At each positive rank the $\Pi_k$ and $\Sigma_k$ envelopes are
+equivalent up to linear changes of input.
+\end{theorem}
+\begin{proof}
+A total function $F$ of $\Sigma_j$ graph on naturals has
+$K_j(F(x))\le K_j(x)+c_F$. Given a shortest description $\psi$ of $x$,
+use it verbatim inside
+\[
+ \exists x_1\,[(\exists x_0\,(x_0=x_1\land\psi(x_0)))
+ \land x_1\in\omega\land x_0\in\omega\land G_F(x_1,x_0)].
+\]
+The two guards use the fixed arithmetic frame. Rebinding $x_0$ in
+the first conjunct avoids any renaming of the inserted formula.
+
+By Lemma~\ref{graph}, take $F=R_k$ and $x=R_j(n)-1$ for $R_j(n)>1$.
+Then $K_j(R_k(x))\le n+c_F$ but $K_k(R_k(x))>x$.
+This gives $R_j(n)\le\tau_{j\to k}(n+c_F)$. Conversely choose a
+linear $g(x)=C(x+1)$ above $K_k(x)$ by binary numerals.
+If $K_j(x)\le n$ then $K_k(x)\le g(x)<R_j(n+c_g)$.
+Increase the shift to absorb the finite initial exceptions, by
+monotonicity and unboundedness. If $R_j\leT U_k$, taking $h=R_j$
+in Theorem~\ref{sep} contradicts $R_k(h(n))\ge h(n)$ eventually
+and $R_j\ge R_{k+1}$.
+
+For the dual classes, replace a description $\psi$ by the assertion
+that $x_0$ is natural and all other naturals fail $\psi$.
+More precisely, inside the arithmetic frame use
+\[
+ x_0\in w\land\forall x_1\in w\,
+ [x_1=x_0\lor\forall x_0\in w\,(x_0\ne x_1\lor\psi^\perp(x_0))].
+\]
+Here $\psi^\perp$ is the negation-normal dual. The frame is existential
+for a $\Sigma_k$ target and universal with an implication for a $\Pi_k$
+target. Uniqueness and existence of the arithmetic structure justify
+both versions. The dual has linear length in either direction, even
+when negations on atoms cost separate symbols.
+\end{proof}
+
+
+Let $R_{\rm full}$ use all first-order formulas with the same length
+convention and intended set-theoretic universe. Externally, for each
+fixed $k$,
+\[
+ R_0<^*R_1<^*R_2<^*\cdots,\qquad R_k<^*R_{\rm full}.
+\]
+Indeed $R_{\rm full}\ge R_{k+1}$ pointwise. At budget $n$ every eligible
+formula has rank at most $n$ in the specified syntax, so
+$R_{\rm full}(n)=R_n(n)$ externally. This diagonal identity does
+not provide a uniform first-order definition of truth in the universe.
+Neither the separation nor Corollary~\ref{fishbound} supplies a
+numerical comparison at a prescribed contest budget.
+
+\paragraph{Verification scope.}
+This is an AI-assisted research draft. The companion
+\texttt{PaperV.lean} checks existence and uniqueness of the word table
+for an abstract operator, the two existential characterizations, the
+tail inequalities, and the numerical implications of description
+bounds, including the logarithmic estimate and translation inequalities.
+The coding by reals, oracle reductions, partial satisfaction, finite-order
+argument and formula-size constructions are paper proofs. The exact
+degree is derived here under the two machine assumptions; it is not a
+claim about fast-growing ordinal notation in the source.
+
+\begin{thebibliography}{9}
+\bibitem{fish} Fish, \href{https://gyafun.jp/ln/largenumber.pdf\#page=245}
+{\emph{Kyodais\=uron}}, Section 8.4, pp.~245--247, Japanese.
+\bibitem{en} Fish, \href{https://gyafun.jp/ln/en.html}
+{\emph{Googology in Japan}}, section on the definition of $F_4$.
+\bibitem{jumps} J.~Barnes, \href{https://richardashore.github.io/theses/BarnesThesis07222018.pdf\#page=24}
+{\emph{Decidability in the Hyperdegrees and a Theorem of Hyperarithmetic
+Analysis}}, 2018, Sections 2.1--2.3.
+\bibitem{marks} A.~Marks, \href{https://math.berkeley.edu/~marks/notes/set_theory_notes_4.pdf\#page=78}
+{\emph{Set Theory}}, notes, discussion of partial satisfaction.
+\bibitem{rayo} A.~Rayo, \href{https://web.mit.edu/arayo/www/bignums.html}
+{\emph{Big Number Duel}}, 2007.
+\end{thebibliography}
+\end{document}

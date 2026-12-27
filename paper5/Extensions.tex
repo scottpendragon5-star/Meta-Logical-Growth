@@ -1,0 +1,634 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\lev}{L\'evy}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\leT}{\le_T}
+\newcommand{\Fe}{F_{\varepsilon_0}}
+\newcommand{\lgp}[1]{\log_2(#1+2)}
+\newcommand{\TREE}{\mathrm{TREE}}
+\newcommand{\SSCG}{\mathrm{SSCG}}
+\newcommand{\Lin}{\mathrm{Lin}}
+\newcommand{\X}{\Xi_{\rm wf}}
+\newcommand{\Hyp}{\mathrm{HYP}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER V ADDENDUM \quad / \quad RESEARCH DRAFT}\\[8pt]
+{\Large\bfseries Oracle iteration, finite bad sequences,\\[3pt]
+combinator descriptions and absoluteness}
+\end{center}
+\begin{abstract}
+Every fixed computable well-order supports a strictly increasing
+iteration of the rank-$k$ set-theoretic envelope below rank $k+1$.
+An explicit construction for both $\TREE$ and $\SSCG$ gives
+$H(k+4)\ge\Fe(\lfloor H(k)/256\rfloor)$ eventually, with consequences
+for PA proof budgets. We distinguish ordinary SKI from a precise
+well-founded oracle semantics for Goucher's $\Xi$ and determine the
+orders of their two-way translation costs with binary programs.
+We locate the forcing boundary for the resulting families.
+\end{abstract}
+
+\section{Iterating set-theoretic envelopes with a real oracle}
+Use the symbol count and all-set singleton convention of Paper V.
+For $k\ge1$, extend the language by a predicate for a real $X\subseteq
+\omega$, false off $\omega$, with literals of rank zero. Functions are
+represented by their graphs using a fixed computable pairing. Write
+$R_k^X(n)$ for one plus the maximum of zero and all natural singletons
+of length at most $n$ at rank $\Sigma_k(X)$. Finite tuples are coded
+effectively. Write $f<^*g$ for eventual strict inequality.
+
+\begin{lemma}\label{oracle}
+Uniformly in $X$ the graph $y=R_k^X(n)$ has both $\Sigma_{k+1}$
+and $\Pi_{k+1}$ presentations with parameter $X$. Each fixed total
+$X$-computable $h$ satisfies $h(n)<R_k^X(a+b\lfloor\lgp{n}\rfloor)$
+for suitable constants.
+\end{lemma}
+\begin{proof}
+In the satisfaction certificates of Paper V, Lemma 4, check a new
+atom by membership in the supplied set $X$. The exact singleton test
+is still a positive $\Sigma_k$ test together with a negative one,
+and the remaining quantifiers for the maximum are bounded by $\omega$.
+This gives both graph presentations. A halting computation with oracle
+$X$ has a fixed existential arithmetic frame with oracle literals.
+Insert the binary numeral for $n$ and restrict the output to naturals.
+\end{proof}
+
+Fix a computable well-order $(D,\prec)$ on a computable subset of
+$\omega$. Use a cumulative oracle at each stage:
+\[
+ X_a=X\oplus\{\langle b,n,y\rangle:b\prec a,\ G_b(n)=y\},
+ \qquad G_a=R_k^{X_a}\quad(a\in D).
+\]
+This convention gives access to all earlier rows, including at a limit.
+Let $W$ be the real coding the entire table $(G_a)_{a\in D}$.
+
+\begin{theorem}[Iteration at a fixed rank]\label{tower}
+For $b\prec a$ and every total $h\leT X_a$,
+$G_b\circ h<^*G_a$. The whole table $W$ is $\Delta_{k+1}(X)$.
+For every total $f\leT W\oplus X$ there are constants $c,d$ with
+\[
+ f(n)<R_{k+1}^{X}(c+d\lfloor\lgp{n}\rfloor).
+\]
+In particular a diagonal $G_{a(n)}(n)$ for a computable choice
+$a(n)\in D$ remains eventually below the next rank.
+\end{theorem}
+\begin{proof}
+Each earlier row is computable in $X_a$, by searching its total graph.
+Apply Lemma~\ref{oracle}. For the table assertion, require a real $Y$
+to be a total single-valued table on precisely the indicated indices
+and impose the equations at every row. All index quantifiers are
+bounded by $\omega$. Include a second real recording the oracle slices
+at each row and check it arithmetically against $Y,X$. One can instead
+substitute the arithmetical definition of slice membership into the
+bounded tests of Lemma~\ref{oracle} inside a fixed arithmetic frame.
+Thus correctness of a proposed table has a $\Sigma_{k+1}(X)$ test.
+A table exists by transfinite recursion on the given set well-order,
+and is unique by induction. No test of well-foundedness is included.
+
+For either membership or nonmembership of a bit, existentially supply
+a correct table with the corresponding bit. Both tests remain
+$\Sigma_{k+1}(X)$. Likewise supply the table and a halting trace for
+$f(n)$. Inserting a numeral gives the displayed bound. Constants may
+depend on the order, the program and $k$.
+\end{proof}
+
+\paragraph{Successor-only iteration and Fish 7.}
+For $f_0$ computable and $f_{i+1}=R_k^{\operatorname{graph}(f_i)}$,
+the same proof with the preceding row as oracle gives a strictly
+increasing chain under $<^*$, including after any computable change
+of input to the preceding row. Its joint table is $\Delta_{k+1}$.
+For the \emph{full} first-order language the successor inequality
+still follows from the short computation frame, exactly the principle
+behind the oracle operation in Fish 7 \cite{fish}. The table proof
+needs a fixed partial truth predicate. It gives no such uniform rank
+bound for full truth and no identification of the complete Fish 7
+construction with this cumulative hierarchy.
+
+\section{From bad sequences to PA proof budgets}
+Use Friedman's conventions \cite{tree,graph}. In $\TREE(k)$ the $i$th
+rooted tree has at most $i$ vertices with labels in a $k$-element
+alphabet. In $\SSCG(k)$ the $i$th simple subcubic graph has at most
+$i+k$ vertices, with disconnected graphs allowed. Indices start at
+one. A sequence is bad if no earlier object embeds in a later one.
+Use injective label- and meet-preserving maps for trees and subdivisions
+as subgraphs for graphs. Write $H(k)$ for the maximum length in
+either system. Finiteness follows from the corresponding well-quasi-order
+and finite branching. For subcubic sources a minor model gives a
+topological model by taking the junction of at most three incident
+paths in each branch set. We do not use advertised fixed-input proof
+lengths from the announcements.
+
+\begin{theorem}[Four extra labels or vertices]\label{amp}
+For either $H=\TREE$ or $H=\SSCG$, whenever $n\ge3$ and $256n\le H(k)$,
+\[
+ \boxed{H(k+4)\ \ge\ \Fe(n).}
+\]
+Here $\Fe$ uses precisely the fundamental sequences of Paper III.
+\end{theorem}
+\begin{proof}
+We describe the ordinal sequence, its two representations, and how to
+meet the size constraint at \emph{every} position.
+
+\emph{Ordinal sequence.}
+Set $\omega_0=1$, $\omega_{r+1}=\omega^{\omega_r}$. Start at
+$(\omega_{n+2},n)$ and replace $(\alpha,x)$ by $(\beta,x+1)$
+when $\alpha=\beta+1$, or by $(\alpha[x],x)$ at a limit.
+Stop at zero. The final numerical coordinate is
+$\mathsf H_{\omega_{n+2}}(n)=\Fe(n)$ by the Hardy identity of
+Paper III. In particular there are exactly $\Fe(n)-n$ successor steps.
+
+Represent $\alpha=\omega^{\alpha_1}+\cdots+\omega^{\alpha_r}$ in
+expanded Cantor normal form by a root with the exponent trees as
+children. Zero is a leaf. The initial tree is a chain of $n+4$
+vertices. Pad every leaf by a unary chain of dummy vertices to
+depth $d=n+3$ and write $s$ for the padded size. Depth never increases.
+In one step the next padded size satisfies
+\[
+ s'\le(x+1)s.
+\]
+Indeed deleting a final zero child does not increase padded size:
+if it was the only child, its path becomes dummy padding.
+A limit step replaces the final child $\gamma+1$ by $x+1$ copies
+of $\gamma$, or performs the same operation recursively in the last
+exponent. This proves the estimate at the original depths.
+
+\emph{Trees.}
+Use a longest $k$-label sequence as prefix. Use four fresh labels in
+the suffix. A fresh root has one child carrying the unpadded ordinal
+tree, with a single label throughout that tree, plus $b$ and $c$
+leaf children in two separate labels. The prefix cannot embed in the
+suffix. Embedding of ordinal trees, even with the source root sent
+below the target root, implies ordinal inequality in the same direction.
+Indeed the immediate children of a source root must land in distinct
+branches below its image. By induction their exponents are bounded
+by the corresponding target exponents. Sorting gives componentwise
+inequality up to the shorter length, hence inequality of Cantor sums.
+A proper descendant has strictly smaller ordinal. The two counter
+labels force componentwise inequalities on $b,c$.
+
+
+\emph{Graphs.}
+For the prefix add a disjoint $K_4$ to each member of a longest
+$\SSCG(k)$ sequence. This preserves badness. In a putative embedding
+$K_4\sqcup A\hookrightarrow K_4\sqcup B$, either the source $K_4$
+uses the target $K_4$ and fills it, or it lies in $B$. In the latter
+case move any parts of $A$ mapped into the target $K_4$ into the
+now available subdivision of $K_4$ in $B$. This gives $A\hookrightarrow B$.
+
+In the suffix make a diamond ($K_4$ minus an edge) the anchor.
+Represent each genuine ordinal vertex by a square and each dummy
+vertex by a triangle. Connect the anchor to the root cycle by a bridge
+from a degree-two anchor vertex. For a node with $r>0$ children, send
+one bridge from a different vertex of its cycle to a path of $r$
+new vertices and connect the $r$ child cycles by one bridge each,
+one per path vertex. Each child uses one incoming port and reserves
+a different outgoing port. This connected core is simple, subcubic,
+and has at most $5s+4$ vertices. Add $b$ isolated triangle components
+and $c$ isolated vertices.
+
+Every biconnected subdivision lies in one nontrivial block. No block
+contains a subdivision of $K_4$, so the prefix cannot embed in the
+suffix. The diamond must occupy the entire target diamond, since no
+cycle contains it. Each source cycle therefore maps onto a whole
+target cycle in the anchored component. The images are distinct,
+and squares cannot map to triangles. Root the tree of blocks and
+bridges at the anchor. An ancestor cycle must map strictly above
+a descendant cycle: the path from the anchor to the latter passes
+through the former, and a simple path cannot leave a side branch
+and return through its unique bridge. Every padded source root-to-leaf chain
+has $d+1$ cycles, the maximum in the target. Consequently
+the embedding preserves each cycle's depth. In particular the images
+of distinct genuine children are distinct genuine immediate children.
+The same Cantor sum comparison as for trees applies. At equal ordinal
+the cores have the same size and their cycles are exhausted by the
+source core, so $b$ cannot decrease. At equal $b$ vertex count forces
+$c$ not to decrease.
+
+\begin{figure}[ht]
+\centering
+\setlength{\unitlength}{1pt}
+\begin{picture}(380,111)
+\linethickness{0.65pt}
+\put(10,63){\line(1,1){14}}\put(10,63){\line(1,-1){14}}
+\put(24,49){\line(0,1){28}}\put(24,49){\line(1,1){14}}
+\put(24,77){\line(1,-1){14}}\put(38,63){\line(1,0){28}}
+\put(66,63){\framebox(20,20){}}
+\put(86,63){\line(1,0){38}}\put(124,25){\line(0,1){38}}
+\multiput(124,25)(0,38){2}{\line(1,0){40}}
+\multiput(164,25)(0,38){2}{\framebox(20,20){}}
+\multiput(184,25)(0,38){2}{\line(1,0){80}}
+\put(264,63){\framebox(20,20){}}
+\put(264,25){\line(1,0){20}}\put(264,25){\line(1,2){10}}
+\put(284,25){\line(-1,2){10}}
+\put(24,33){\makebox(0,0){\footnotesize anchor}}
+\put(76,97){\makebox(0,0){\footnotesize $\omega+1$}}
+\put(124,10){\makebox(0,0){\footnotesize spine}}
+\put(174,97){\makebox(0,0){\footnotesize $1$}}
+\put(174,10){\makebox(0,0){\footnotesize $0$}}
+\put(274,97){\makebox(0,0){\footnotesize $0$}}
+\put(300,34){\makebox(0,0)[l]{\footnotesize dummy}}
+\put(300,72){\makebox(0,0)[l]{\footnotesize genuine}}
+\put(10,63){\circle*{3.8}}
+\put(24,77){\circle*{3.8}}
+\put(24,49){\circle*{3.8}}
+\put(38,63){\circle*{3.8}}
+\put(124,63){\circle*{3.8}}
+\put(124,25){\circle*{3.8}}
+\put(224,63){\circle*{3.8}}
+\put(224,25){\circle*{3.8}}
+\put(264,25){\circle*{3.8}}
+\put(284,25){\circle*{3.8}}
+\put(274,45){\circle*{3.8}}
+\put(66,63){\circle*{3.8}}
+\put(86,63){\circle*{3.8}}
+\put(66,83){\circle*{3.8}}
+\put(86,83){\circle*{3.8}}
+\put(164,63){\circle*{3.8}}
+\put(184,63){\circle*{3.8}}
+\put(164,83){\circle*{3.8}}
+\put(184,83){\circle*{3.8}}
+\put(164,25){\circle*{3.8}}
+\put(184,25){\circle*{3.8}}
+\put(164,45){\circle*{3.8}}
+\put(184,45){\circle*{3.8}}
+\put(264,63){\circle*{3.8}}
+\put(284,63){\circle*{3.8}}
+\put(264,83){\circle*{3.8}}
+\put(284,83){\circle*{3.8}}
+\end{picture}
+\caption{Core for $\omega+1=\omega^1+\omega^0$ at depth two.
+The lower zero needs a dummy child. Both paths from the root have
+three cycles, forcing depth preservation. The two counters are omitted.}
+\end{figure}
+
+\emph{Scheduling.}
+Let $B$ be the available vertex bound at the start of a block. The
+prefix gives $B\ge H(k)$, so initially $B\ge64(s+x+1)$ since
+$s=n+4$, $x=n$ and $n\ge3$. At each nonzero ordinal use all pairs
+\[
+ 0\le b\le\lfloor B/12\rfloor,\qquad
+ 0\le c\le\lfloor B/4\rfloor
+\]
+in descending lexicographic order with the ordinal fixed. Neither
+representation embeds forward within that block. Between blocks the
+ordinals strictly decrease. All objects fit even at the start since
+$5s+4+3b+c\le B$. The next available bound is
+\[
+ B'=B+(\lfloor B/12\rfloor+1)(\lfloor B/4\rfloor+1)
+ \ \ge\ B+B^2/48\ \ge\ (x+2)B .
+\]
+As $x'\le x+1$ and $s'\le(x+1)s$, this preserves
+$B'\ge64(s'+x'+1)$. Thus every successor step contributes at
+least one position and the prefix already has length at least $n$.
+This proves the claim.
+\end{proof}
+
+\paragraph{Which proof budget?}
+For a proof format $P$ write $B_P(m)$ for the least cost of a
+Paper III description with least witness at least $m$.
+This is a threshold problem. For a specific existence proof, fix an
+effective exhaustive search through all bad sequences at successive
+lengths, stopping at the first empty level. Code a complete halting
+trace with the returned maximum $H(k)$ as a component, using a code
+at least that large. A fixed bounded arithmetic verifier can check
+a supplied trace with its coding data: include the computation of
+the finite tests and a standard bounded sequence certificate. With
+a binary numeral for $k$ let $L_P(k)$ be the least cost of this
+particular formula and a proof that a certificate exists. Every
+accepting trace has the correct output, so
+\[
+ L_P(k)\ge B_P(H(k)).
+\]
+For PA each true instance has a proof by finite verification. This
+choice avoids a representation-dependent claim about the shortest
+proof of an arbitrary equivalent sentence.
+
+\begin{corollary}\label{cost}
+Put $r(m)=\min\{t:\Fe(t)\ge m\}$. For large $m$, the threshold
+budgets in the structural systems of Paper III satisfy
+\[
+ B_{\rm tree}(m)=\Theta(r(m)^2),\qquad
+ B_{\rm DAG}(m)=\Theta(r(m)),\qquad
+ B_b(m)=\Theta(r(m)+r(m)^2/b)
+\]
+for the tree, globally shared and cap-$b$ systems respectively.
+In particular for either $H$ and all large $k$,
+\[
+ L_{\rm tree}(k+4)=\Omega(H(k)^2),\qquad
+ L_{\rm DAG}(k+4)=\Omega(H(k)).
+\]
+The same lower bounds apply to the corresponding threshold budgets.
+\end{corollary}
+\begin{proof}
+Sandwich $m$ between $\Fe(r(m)-1)$ and $\Fe(r(m))$ and use
+monotonicity and Paper III's budget estimates, including its DAG
+addendum. Then apply Theorem~\ref{amp} with $n=\lfloor H(k)/256\rfloor$.
+Both $H$ tend to infinity by elementary bad sequences (distinct
+singleton labels, or decreasing numbers of isolated vertices).
+More explicitly, put $q=\lfloor H(k)/256\rfloor\ge32$. The DAG
+addendum gives $q<2d+4$ for any qualifying proof of structural
+cost $d$, and $q^2<256bd$ for a finite cap $b$. These bounds apply
+both to reaching $H(k+4)$ and to the stated certificate for $k+4$.
+No matching upper bound for the specified trace proofs is asserted.
+\end{proof}
+
+\section{Two combinator systems and binary programs}
+Goucher's original $\Xi$ includes a query combinator $\Omega$
+\cite{xi}. We distinguish this from the ordinary SKI maximum.
+An application tree costs its number of leaves. Use leftmost outermost
+reduction to full normal form. A terminating term with $m+1$ leaves
+in normal form describes $m$, aligning outputs with $\NN$ including
+zero. Thus one plus the maximum described value is the maximum output
+leaf count. Exact and at-most positive input lengths give the same
+maximum since $I\,t$ pads by one leaf.
+
+Let $C$ be Paper I's plain binary program complexity and $\BB$ its
+one-plus output maximum. Let $K_0^{\rm SKI},K_{\rm wf}$ be the two
+combinator costs, with envelopes $\Xi_0,\X$. In this section
+$\tau_{A\to B}(n)=\max(\{0\}\cup\{K_B(v):K_A(v)\le n\})$.
+We use $\asymp_{\Lin}$ for inequalities both ways allowing affine
+changes to the input. The comparison is with binary program length,
+not the number of states of a two-symbol machine.
+
+
+\paragraph{Well-founded query convention.}
+When the chosen redex is $\Omega\,u\,v\,w$, reduce it to $v$ if
+the separate computation of $u$ ends at the literal $I$, and to $w$
+if that computation ends elsewhere or runs forever. Only queries
+actually made count. To avoid circular answers, a run, finite or
+infinite, must admit ordinal ranks strictly decreasing from each run
+to all its immediate query runs. Infinite ordinary computation is
+allowed as a negative answer. An infinite chain of nested queries
+is not. The top-level output must be a finite normal form. This fixes
+the operational details for the results below.
+
+\begin{lemma}[Grounded outcomes]\label{ground}
+The relation that a term has a given well-founded outcome (a normal
+form or divergence) is single-valued and lightface $\Pi^1_1$.
+Its finite-output domain is $\Pi^1_1$-complete under many-one reductions.
+\end{lemma}
+\begin{proof}
+Given a set $A$ of proposed term/outcome pairs, permit any oracle step
+supported by a pair in $A$ for its query, using the prescribed branch.
+Let $\Phi(A)$ contain finite outcomes witnessed by a supported finite
+run ending in that normal form. Include divergence when for every $l$
+there is a supported prefix of $l$ steps. This operator is arithmetical
+and monotone. Its least fixed point is the intersection of all $A$
+with $\Phi(A)\subseteq A$, a $\Pi^1_1$ test. Equivalently iterate
+from the empty set, taking unions at limits until no pair is added.
+The equivalence follows by monotonicity and induction in every closed
+set; stabilization follows because only countably many pairs can enter.
+
+Every stage is consistent. On a single-valued previous stage each
+supported next step is deterministic. Hence arbitrary long prefixes
+cohere, and divergence and a finite outcome are incompatible. Increasing
+unions preserve consistency. Entry stages supply decreasing query
+ranks. Conversely induction on a run's rank places all its query
+answers in the fixed point and then places the run there. For a
+specified output size one may number-quantify over normal forms,
+preserving $\Pi^1_1$.
+
+For hardness take a recursive tree of finite sequences, with the
+root included. At node $u$ run a loop over child indices $i=0,1,\ldots$.
+Skip nonchildren. For a child, query its recursive loop with $\Omega$,
+continuing to the next index on either answer. No loop terminates.
+On well-founded subtrees induction gives grounded divergence. Conversely
+a grounded loop reaches every child and assigns it strictly lower
+rank, ruling out an infinite branch. The outer term asking about the
+root with both continuations $I$ therefore has a finite output exactly
+for well-founded trees. Use the standard $\Pi^1_1$-complete family of
+primitive recursive trees as in Paper II. The use of identical
+continuations requires the stipulated operational rule: no simplifier
+may erase the test.
+\end{proof}
+
+\paragraph{Implementation of the loops.}
+For clarity, the coding used here and below is by ordinary SKI
+bracket abstraction \cite{cl}. A fixed register-machine step is a
+finite case analysis on a state and lists of unary counters. A list
+uses the two cases $\lambda zc.z$ and $\lambda zc.c\,h\,t$.
+Branching selects a continuation before the other branch is evaluated.
+Use a fixed point for the dispatcher, with every transition a tail
+call. At a query use the actual saturated primitive
+$\Omega\,(\mathrm{dispatch}\ u)\,v\,w$ with the two continuations
+as arguments. The tested computation is a closed suspended call.
+One can compile the fixed routines with
+$[x]x=I$, $[x]t=K\,t$ if $x$ is absent, and
+$[x](uv)=S([x]u)([x]v)$ otherwise. Applied to an argument, these
+rules implement substitution on demand: the application case supplies
+both suspended subcalls and the constant case discards its argument.
+Only fully applied case selectors and dispatchers are used during a
+run. Thus each simulated ordinary step costs finitely many head
+reductions, an infinite loop keeps a head computation pending, and
+a query is made before its continuation. Pass the literal output
+constants as data to the final routine. To return $m$ use the tree
+$K^m I$ (nested unary applications), reducing the suspended tail
+under each unsaturated $K$. Its normal form has $m+1$ leaves.
+These implementations also allow a fixed interpreter with a binary
+data list of $O(n+1)$ leaves for $n$ input bits. No variable program
+is expanded by bracket abstraction.
+
+\begin{theorem}[Two-way costs]\label{xi}
+With $B$ the plain program system, $P$ ordinary SKI, and $W$ the
+well-founded system above,
+\[
+\begin{array}{c|cc}
+ A&\tau_{B\to A}(n)&\tau_{A\to B}(n)\\ \hline
+ P&\Theta(n)&\Theta(n)\\
+ W&\Theta(n)&\asymp_{\Lin}\X
+\end{array}
+\]
+Also $\Xi_0\asymp_{\Lin}\BB$, $\X\leT\mathcal O$, and
+\[
+  f<^*\X<^*R_1\qquad\text{for every total }f\in\Hyp.
+\]
+\end{theorem}
+\begin{proof}
+A fixed SKI interpreter for binary programs gives both forward linear
+upper bounds. A tree with $n$ leaves has a prefix encoding of $O(n)$
+bits by recording applications and leaf labels. A plain interpreter
+therefore gives the reverse linear bound for $P$. For lower bounds,
+there are at most exponentially many trees of bounded size. With
+$n+O(1)$ bits a plain print program gives $2^n$ distinct integers.
+Comparing these counts proves both forward linear lower bounds.
+The reverse lower bound for $P$ follows by the forward compiler and
+the same count for binary programs. The envelope comparison follows
+from value preservation.
+
+For $W$, the upper estimate is
+$\tau_{W\to B}(n)\le\X(n)+O(1)$ by literal printing.
+To prove the converse at linearly enlarged budget, take a winning
+term $t$ of at most $n$ leaves with value $m=\X(n)-1$.
+Give its prefix code to a fixed interpreter implemented in $W$.
+The interpreter simulates the deterministic syntax reduction, using
+an actual query on a recursive interpretation of the argument at
+each simulated oracle step. In query mode return $I$ for the exact
+normal form $I$, and $K$ for any other normal form; a diverging
+simulated run continues forever. Induction on the query rank proves
+correctness, including divergence by agreement on every finite prefix.
+The interpreter thus obtains $m$ as numerical data. This quotation
+step avoids assuming that a term can inspect its own normal form.
+
+Now test each ordinary binary program of length at most $m$ for
+halting by querying a pure simulation returning $I$ on termination.
+Run the positive cases and output the least natural $v$ absent from
+their outputs. These extra tests are grounded and $C(v)>m$.
+The combined term costs at most $an+b$ leaves, so
+$\tau_{W\to B}(an+b)\ge\X(n)$ for positive $n$. The proof gives a
+linear change of input; it need not be an additive change.
+
+The hyperjump $\mathcal O$ decides finite-output validity by
+Lemma~\ref{ground} and finds the value by search, so computes the
+finite maximum. For the upper growth bound, the single-valued
+$\Pi^1_1$ output relation is also $\Sigma^1_2$. Translate by
+Paper II, Theorem D, with the term code as binary numeral and add
+one to its value. This gives $\X(n)<R_1(an+b)$, but for strict
+eventual domination at the same input use instead that
+$\X\leT\mathcal O$ has a lightface $\Delta^1_2$ graph. Paper II's
+domination theorem then gives a logarithmic input bound.
+
+Finally a fixed hyperarithmetic function is computable in an H-set
+along some fixed Kleene notation. Implement the base oracle directly,
+a join by selecting the indicated column, and a jump by querying
+a simulation returning $I$ on halting. The simulation consults the
+predecessor oracle recursively. Induction on the notation validates
+the calls, including a nonterminating simulation whose individual
+queries all have smaller rank. A fixed dispatcher with that notation
+and an $O(\lgp{n})$-leaf encoding of $n$ outputs $f(n)$. Hence
+$f(n)<\X(n)$ eventually.
+\end{proof}
+
+\begin{corollary}[Translation as an operation]
+The Fish 4 generator satisfies $\mathsf F_4<^*\X$.
+Any oracle $D$ which computes a partial value-preserving translator
+from $W$ to plain programs, defined on every valid input, computes
+every hyperarithmetic set. Conversely for each $C\notin\Hyp$ there
+is a total translator choosing shortest programs on valid inputs
+which does not compute $C$. Thus the common lower cone of these
+translators is exactly $\Hyp$.
+\end{corollary}
+\begin{proof}
+Apply Paper V, Theorem 1 and Theorem~\ref{xi}. For a hyperarithmetic
+set, the preceding dispatcher constructs from $n$ a valid term for
+its membership bit. Translate it with $D$ and run the resulting plain
+program. For the converse, let $V(t,v)$ mean that $t$ has value $v$,
+a $\Pi^1_1$ relation by Lemma~\ref{ground}. The class of total
+functions $D$ with
+$\forall t,v\,[V(t,v)\to D(t)\text{ is a shortest program for }v]$
+is nonempty by uniqueness. It is lightface $\Sigma^1_1$: shortestness
+is arithmetic and number quantifiers preserve the class. By the
+Gandy--Kreisel--Tait preservation lemma proved in Paper II, Section 10,
+there is such a $D$ with $C\notin\Delta^1_1(D)$. In particular one
+can avoid $\mathcal O$. No validity decision is required on invalid
+inputs.
+\end{proof}
+
+\section{Absoluteness and its first failure}
+Compare transitive ZFC universes with the same ordinals, in particular
+a ground model and a set-forcing extension. Keep the code conventions
+and any base real $X$ fixed. No assertion is made for an oracle
+reselected inside each universe.
+
+\begin{theorem}\label{abs}
+The following quantities agree across these universes.
+\begin{enumerate}
+\item Ordinary finite computations, Fish 4, $\TREE$, $\SSCG$, and
+the indicated PA proof budgets, with the fixed standard encodings.
+\item $\X$, its validity relation and both translation costs with $B$.
+\item $R_0^X$, $R_1^X$ and the entire rank-one tower of
+Theorem~\ref{tower}, including its computably selected diagonals.
+\end{enumerate}
+In contrast there is a single $n_0$ such that, over a transitive
+ground model of ZFC with GCH, for each positive standard integer $j$
+one ccc forcing depending only on $j$ makes
+\[
+ R_k^X(n)\ge j+1\quad\text{for every fixed }k\ge2,\quad n\ge n_0.
+\]
+This lower bound also holds for the full first-order envelope viewed
+externally and for every row with an additional real predicate.
+\end{theorem}
+\begin{proof}
+The finite calculations are absolute by agreement on standard
+arithmetic. Fish 4 has the unique table of Paper V. The grounded
+relation is $\Pi^1_1$ and hence absolute by tree well-foundedness.
+Finite maxima and least lengths agree once the value relations agree.
+
+For ranks zero and one, membership of a natural in the solution
+class and existence of a distinct set solution are both $\Sigma_1$
+tests with hereditarily countable parameters. The argument of
+Paper II (reflection to $H_{\omega_1}$, countable coding and
+Shoenfield absoluteness with real parameters) applies to each.
+For the tower, the well-order is unchanged. By transfinite induction
+all earlier graphs agree, hence the real coding their join is literally
+the same in both universes. Apply the one-row result.
+
+For the contrast use Paper II's fixed $\Sigma_2$ formula defining
+$x$ by $2^{\aleph_0}=\aleph_x$ for natural $x$. Its length $n_0$
+is independent of $j,k,X$. Forcing with
+$\mathrm{Add}(\omega,\aleph_j)$ over GCH preserves cardinals and
+sets the continuum to $\aleph_j$. The same formula is present at
+each higher rank and ignores all predicates. In particular for any
+fixed eligible budget and any finite list of such envelopes one
+may take $j$ above all their ground values. This proves possible
+change, not change in every extension.
+\end{proof}
+
+\clearpage
+\section*{Reading the comparisons together}
+Take the empty base oracle, $k=1$, and a computable well-order with
+a first element $a_0$. Its first oracle is computable. For every
+total hyperarithmetic $f$ and any $a_0\prec a_1\prec a_2$,
+\[
+ f<^*\X<^*G_{a_0}<^*G_{a_1}<^*G_{a_2}<^*R_2.
+\]
+For the second inequality apply the fixed output-graph translation
+to $\X$, ignoring the added predicate. For the next two inequalities
+use Theorem~\ref{tower}. For the last one, take the base to be literally
+empty and eliminate the empty predicate in the single fixed graph
+formula (the binary numeral cost is unchanged up to constants).
+Every term through $G_{a_2}$ is absolute by Theorem~\ref{abs},
+including when $f$ is specified by a fixed hyperarithmetic index.
+The rightmost envelope can already vary at a fixed budget.
+
+\paragraph{Which resource is measured?}
+The four comparisons use different units. In particular the four
+extra labels or vertices in Theorem~\ref{amp} are not four extra
+proof lines.
+\begin{center}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabular}{@{}ll@{}}
+\hline
+Quantity & Unit or convention\\\hline
+$G_a(n)$ & $n$ symbols, earlier rows available by a predicate\\
+$H(k)$ & label count or additive vertex allowance\\
+$B_P(m)$ & minimum proof-description cost to reach $m$\\
+$\X(n)$ & normal-form leaves from at most $n$ input leaves\\
+$\tau_{W\to B}(n)$ & shortest plain programs in bits, worst case\\\hline
+\end{tabular}
+\end{center}
+
+\paragraph{Checks and scope.}
+This AI-assisted draft uses Papers I--V and the Paper III DAG addendum.
+The file \texttt{Extensions.lean} checks numerical and finite structural
+steps under explicit hypotheses. The computability, ordinal coding,
+graph-embedding and set-theoretic arguments remain paper proofs.
+
+\begin{thebibliography}{9}
+\bibitem{fish} Fish, \href{https://gyafun.jp/ln/largenumber.pdf\#page=251}
+{\emph{Kyodais\=uron}}, Section 8.6.
+\bibitem{tree} H.~Friedman, \href{https://fomarchive.ugent.be/2006-March/010279.html}
+{FOM 273}, March 2006 (tree convention).
+\bibitem{graph} H.~Friedman, \href{https://www.fomarchive.ugent.be/2006-April/010305.html}
+{FOM 274}, April 2006 (simple subcubic convention).
+\bibitem{xi} A.~P.~Goucher, \href{https://cp4space.hatsya.com/2013/01/06/fast-growing-4/}
+{\emph{The $\Xi$ function}}, 2013.
+\bibitem{cl} \href{https://plato.stanford.edu/entries/logic-combinatory/}
+{\emph{Combinatory Logic}}, Stanford Encyclopedia of Philosophy.
+\end{thebibliography}
+\end{document}
