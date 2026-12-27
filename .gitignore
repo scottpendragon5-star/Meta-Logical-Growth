@@ -13,6 +13,7 @@ lean/.lake/
 paper1/build.txt
 
 # Research reports, reviews and research notes are not published
+paper*/README.ja.md
 meta_logical_growth_theory_v0.*
 paper1/Paper_I_Open_Problems_ja.md
 paper1/Q84_Busy_Beaver_Degrees.*

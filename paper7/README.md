@@ -1,39 +1,18 @@
-# Paper VII　ふぃっしゅ数7の意味論
+# Paper VII verification
 
-[原稿PDF](paper7.pdf) ・ [LaTeX](paper7.tex) ・ [高階作用素のLean定義](Fish7.lean) ・ [OFOSTのLean意味論](Semantics.lean)
+[Paper](paper7.pdf) · [LaTeX source](paper7.tex)
 
-この草稿では、[『巨大数論』pp.201–202, 252–254](https://gyafun.jp/ln/largenumber.pdf#page=252)の
-置換による定義に、記号数と高階成分の取り扱いを明示的に補った。
-[作者の英語版](https://gyafun.jp/ln/en.html)にある順序数による表現は、別の比較命題として検討した。
+Use Lean 4.35.0 and its standard library. Run these commands from the
+repository root to build [Fish7.lean](Fish7.lean) before checking
+[Semantics.lean](Semantics.lean), which imports it.
 
-## 何を定義したか
+```sh
+mkdir -p lean/.lake/fish7
+lean +leanprover/lean4:v4.35.0 -R paper7 -o lean/.lake/fish7/Fish7.olean paper7/Fish7.lean
+LEAN_PATH=lean/.lake/fish7 lean +leanprover/lean4:v4.35.0 -R paper7 paper7/Semantics.lean
+```
 
-- $B=10^{100}$、$s(x)=x+1$ とする。$RR(f)(b)$ は、神託 $f$ のグラフを使う一階集合論で、長さ $b$ 以下の式が全対象の中で一意に命名する自然数の最大値に1を加えたもの。候補がなければ1とする。
-- 変数番号は単進符号、各構文タグは1記号とした。量化は宇宙全体に及ぶ。神託の引数が数でなければグラフ原子は偽になる。
-- バージョン6の $m(0,1)=s$ は維持し、$m(0,2)$ を $RR$ に置換する。数値座標だけが与えられた出力では、ほかの成分を最後の基底引数から継承する。そのような引数のない先頭成分では、入力列の先頭を継承元とする。
-- 得られた生成関数を $F$ とし、数そのものを $F^{63}(B)$ とする。Leanでは `Universe.F7` と `Universe.number` を区別する。
-
-集合構造については外側から通常の満足関係を定義できる。宇宙 $V$ の場合は集合パラメータ付きの真理クラス、およびそのクラスを用いた分出・置換を仮定した。例えば GBC と長さ $\omega$ の初等超限再帰で足りる。すべての神託が集合なので、原子を順序対の所属式に翻訳できる。一つの真理クラスから全関数上の作用素 $RR$ を集合として取り出した後は、集合上の再帰だけで構成できる。最弱の公理系の同定はしていない。
-
-## 主結果
-
-$H_0=s$, $H_{k+1}=RR(H_k)$ と置く。
-
-1. **有限段階の対角化**　各 $n\ge3$ で一様な膨張条件 $\forall f\ f(n)\le RR(f)(n)$ があれば、$H_n(n)\le F(n)$。神託同士の順序に関する単調性は成立しないため、証明には用いない。
-2. **定義可能性の分離**　固定した $k$ に対し、$(V,\in,H_k)$ で追加パラメータなしに定義できる全域数値関数は、すべて十分大きい入力で $F$ より小さい。作用素 $RR$ 全体を集合パラメータとして与えれば $F$ は定義できる。
-3. **固定入力での比較**　同じ宇宙で[ラヨ本人の公開した5構文](https://web.mit.edu/arayo/www/bignums.html)を読み、各構文ノードに少なくとも1記号を課すと、
-
-$$
-\mathrm{Rayo}_{\mathrm{duel}}\le H_1(B^3)<F(B)\le F^{63}(B).
-$$
-
-変数の一斉改名で、対象となる式は本稿の $B^3$ 記号以内に収まる。$B^3$ 自体は二進で1000桁以内なので、$H_1$ を神託にする次段では $B$ 記号で $H_1(B^3)$ を命名できる。異なる宇宙や無制限の略記への主張はしていない。
-
-4. **順序数との関係**　置換版は単一の整礎な式木で正確に表せる。一方、恒等関数を起点とする順序数版はどの段でも入力1で1、置換版は2になる。さらに、$\zeta_0$ に対して狭義増加かつ共終な基本列を採用しても、選び方次第で十分大きな全入力で値が異なる。特定の整合的な基本列を指定した場合の漸近同値は未決定。
-
-## Leanでの検証
-
-Lean 4.35.0 の標準ライブラリのみを使用。リポジトリのルートからPowerShellで実行する。
+In PowerShell, use the following commands.
 
 ```powershell
 New-Item -ItemType Directory -Force lean/.lake/fish7 | Out-Null
@@ -42,8 +21,11 @@ lean +leanprover/lean4:v4.35.0 -R paper7 -o lean/.lake/fish7/Fish7.olean paper7/
 lean +leanprover/lean4:v4.35.0 -R paper7 paper7/Semantics.lean
 ```
 
-`Fish7.finite_diagonal` は任意の作用素に対する条件付き下界。
-`Fish7.Universe.distinction` は入力1による非同一性。
-`Fish7.Universe.cubic_comparison` は、ゼロと二進1桁追加の定数長の式があるという `Templates` の仮定のもとで $H_1(B^3)<F^{63}(B)$ を証明する。
+- `Fish7.finite_diagonal` proves the diagonal bound under pointwise inflation.
+- `Fish7.Universe.distinction` separates the two constructions at input one.
+- `Fish7.Universe.cubic_comparison` proves the cubic-budget comparison for
+  structures satisfying the `Templates` hypothesis.
 
-テンプレートの集合論での構成、ラヨの原記法からの変換、真理クラス・反映、整礎な式木の表現、基本列の反例は紙上の証明である。Leanの集合構造と真のクラス $V$ を同一視していない。
+The paper supplies the numeral templates and the translation from the
+duel syntax. The truth-class, reflection, expression-tree and fundamental
+sequence arguments are also on paper.

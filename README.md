@@ -112,7 +112,7 @@ amplification hypothesis $64n\le H(k)$ for $n\ge3$ and verify the
 operational rules for grounded queries. They separate the Lean proofs
 from the embedding arguments and include a finite subdivision search.
 
-**Paper VI** ([source](paper6/paper6.tex), [Japanese summary](paper6/README.md))
+**Paper VI** ([source](paper6/paper6.tex), [verification](paper6/README.md))
 interleaves stratified query envelopes with hyperjump Busy Beavers below the
 infinite-time Busy Beaver. It computes two-way description costs along this
 hierarchy and converts between program bits and ordinary states. For Loader's
@@ -121,7 +121,7 @@ local sharing. An [independent Python model](paper6/check_loader.py) checks the
 30,418 returns of the initial call on 99. The paper specifies the accumulator
 convention and distinguishes the first call from the full five-call entry.
 
-**Paper VII** ([source](paper7/paper7.tex), [Japanese summary and Lean commands](paper7/README.md))
+**Paper VII** ([source](paper7/paper7.tex), [verification](paper7/README.md))
 gives an explicit typed Fish 7 construction using a single satisfaction
 relation. It proves a lower bound by finite oracle iterations and a
 fixed-input comparison under stated coding assumptions. It also separates
