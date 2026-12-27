@@ -33,28 +33,34 @@ private theorem weight_le {r : Pred2} {rs : List Pred2} (hr : r ∈ rs) :
     · rw [e]; omega
     · have := ih e; omega
 
-theorem trim_embedding {p : Lines} {rs : List Pred2} (closed : Closed p rs)
+/-- A proof can use different interpretations on different lines.
+A backward step must supply membership in the earlier family. -/
+def LocalStep (p : Lines) (R : ℕ → Pred2 → Prop) (j : ℕ) (r : Pred2) : Prop :=
+  Start (p.line j) ∨
+  (∃ a < j, ∃ b < j, p.line b = Formula.imp (p.line a) (p.line j) ∧ R a r ∧ R b r) ∨
+  (∃ a < j, p.line j = Formula.all (p.line a) ∧ R a r) ∨
+  (∃ a < j, ∃ q, R a q ∧ realize r (p.line j) = realize q (p.line a))
+
+theorem local_embedding {p : Lines} {R : ℕ → Pred2 → Prop}
+    (step : ∀ j < p.L, ∀ r, R j r → LocalStep p R j r)
     {S : Finset ℕ} (small : ∀ i ≤ 6, i ∈ S.toList)
-    (vis : ∀ j < p.L, ∀ r ∈ rs, visible S.toList 4 (realize r (p.line j)))
-    (j : ℕ) (hj : j < p.L) (r : Pred2) (hr : r ∈ rs)
-    (x : ℕ) (hx : 2*(4*(total p p.L * weight rs))+12 ≤ x)
+    (vis : ∀ j < p.L, ∀ r, R j r → visible S.toList 4 (realize r (p.line j)))
+    {B : ℕ} (size : ∀ j < p.L, ∀ r, R j r → (realize r (p.line j)).size ≤ B)
+    (j : ℕ) (hj : j < p.L) (r : Pred2) (hr : R j r)
+    (x : ℕ) (hx : 2*(4*B)+12 ≤ x)
     (ρ : ℕ → ℕ) (hρ : ∀ i, ρ i ≤ x) :
     Der (2*S.card+1) x (omul3 (j+1)) {tr (trim S.toList (realize r (p.line j))) ρ} := by
   induction j using Nat.strong_induction_on generalizing r x ρ with
   | h j ih =>
     have v := vis j hj r hr
-    rcases closed.2 j hj with h|⟨a,ha,b,hb,e⟩|⟨a,ha,e⟩|⟨a,ha,f⟩
-    · have fee : mass (p.line j) ≤ total p p.L := by
-        have := total_mono p (show j+1 ≤ p.L from hj)
-        rw [total_succ] at this
-        omega
-      have sz := (trim_size S.toList (realize r (p.line j))).trans (Nat.mul_le_mul_left _
-        ((realize_size _ _).trans (Nat.mul_le_mul fee (weight_le hr))))
+    rcases step j hj r hr with h|⟨a,ha,b,hb,e,hu,hv⟩|⟨a,ha,e,hu⟩|⟨a,ha,q,hq,e⟩
+    · have sz := (trim_size S.toList (realize r (p.line j))).trans
+        (Nat.mul_le_mul_left _ (size j hj r hr))
       exact (initial (r := 2*S.card) (trim_initial small v (start_ok h r)) sz hx hρ).mono_height
         (reach_replicate x (fin 3) j)
-    · have da := ih a ha (ha.trans hj) r hr x hx ρ hρ
-      have db := ih b hb (hb.trans hj) r hr x hx ρ hρ
-      have vb := vis b (hb.trans hj) r hr
+    · have da := ih a ha (ha.trans hj) r hu x hx ρ hρ
+      have db := ih b hb (hb.trans hj) r hv x hx ρ hρ
+      have vb := vis b (hb.trans hj) r hv
       rw [e,realize] at vb db
       rw [mp_ok _ _ _ vb] at db
       let u := trim S.toList (realize r (p.line a))
@@ -75,13 +81,33 @@ theorem trim_embedding {p : Lines} {rs : List Pred2} (closed : Closed p rs)
       rw [gen_ok _ _ v]
       exact Der.all (f := fun i => tr (trim S.toList (realize r (p.line a))) (scons i ρ))
         (fun _ => omul3 (a+1)) (Set.mem_singleton _) (fun _ => lt_omul3 ha)
-        (fun i => (ih a ha (ha.trans hj) r hr (max x i) (by omega)
+        (fun i => (ih a ha (ha.trans hj) r hu (max x i) (by omega)
           (scons i ρ) (scons_le hρ)).mono_set
             (Set.singleton_subset_iff.mpr (Set.mem_insert _ _)))
-    · obtain ⟨q,hq,e⟩ := f r hr
-      rw [e]
+    · rw [e]
       exact (ih a ha (ha.trans hj) q hq x hx ρ hρ).mono_height
         (reach_replicate_le x (fin 3) (by omega))
+
+theorem trim_embedding {p : Lines} {rs : List Pred2} (closed : Closed p rs)
+    {S : Finset ℕ} (small : ∀ i ≤ 6, i ∈ S.toList)
+    (vis : ∀ j < p.L, ∀ r ∈ rs, visible S.toList 4 (realize r (p.line j)))
+    (j : ℕ) (hj : j < p.L) (r : Pred2) (hr : r ∈ rs)
+    (x : ℕ) (hx : 2*(4*(total p p.L * weight rs))+12 ≤ x)
+    (ρ : ℕ → ℕ) (hρ : ∀ i, ρ i ≤ x) :
+    Der (2*S.card+1) x (omul3 (j+1)) {tr (trim S.toList (realize r (p.line j))) ρ} := by
+  have step (i : ℕ) (hi : i < p.L) (q : Pred2) (hq : q ∈ rs) :
+      LocalStep p (fun _ t => t ∈ rs) i q := by
+    rcases closed.2 i hi with h|⟨a,ha,b,hb,e⟩|⟨a,ha,e⟩|⟨a,ha,f⟩
+    · exact .inl h
+    · exact .inr (.inl ⟨a,ha,b,hb,e,hq,hq⟩)
+    · exact .inr (.inr (.inl ⟨a,ha,e,hq⟩))
+    · exact .inr (.inr (.inr ⟨a,ha,f q hq⟩))
+  refine local_embedding (R := fun _ t => t ∈ rs) step small vis
+    (B := total p p.L * weight rs) ?_ j hj r hr x hx ρ hρ
+  intro i hi q hq
+  have fee := total_mono p (show i+1 ≤ p.L from hi)
+  rw [total_succ] at fee
+  exact (realize_size _ _).trans (Nat.mul_le_mul (by omega) (weight_le hq))
 
 theorem cover_witness {p : Lines} {rs : List Pred2} (closed : Closed p rs)
     (δ : Fm) (hδ : δ.isB) (hL : 0 < p.L)

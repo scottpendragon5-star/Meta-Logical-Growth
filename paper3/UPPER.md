@@ -730,6 +730,45 @@ when $W$ grows so quickly that the fixed-list bound becomes weak.
   no common finite family (`Negation.no_closed`). The examples concern
   the proof method. Whether subquadratic cost is attainable remains open.
 
+### Unrestricted substitution and dependency segments
+
+[Theorems 20 and 22](dag.pdf#page=20) apply to proofs with arbitrary
+replacement bodies. Fix a reason for each row. Going backwards, choose
+either premise of modus ponens. A substitution with no occurrence of $P$
+resets the interpretation. A segment is any part of a dependency path
+between resets. Its increments are the maximum logical depths of $P$
+in the replacement bodies, with the root at depth zero. A substitution
+$P(x)\gets P(t(x))$ contributes zero regardless of term size.
+
+Let $c$ be the written cost of reaching $F_{\varepsilon_0}(n)$ for
+$n\ge32$. Along every segment allow at most $k$ separately counted
+increments and a total of at most $s$ for the rest. With $e=2^{k+2}$
+and $K=64(k+4)^2$, the bound is
+
+$$ n^e < K^e c^{e-1}(s+1). $$
+
+For $s=0$ this gives exponents $4/3,8/7,16/15,32/31$ at $k=0,1,2,3$.
+The bounds need no fixed library. The exponents approach one, so this
+estimate alone leaves the general linear versus quadratic gap open.
+
+Suppose $c\le An$. Choose **any** $r$ rows to ignore when counting
+increments. All rows still contribute to $c$. For fixed $A,r$ and
+large $n$, a single segment retains both $\Omega(\log\log n)$ positive
+increments and $\Omega(n)$ accumulated depth. Across the proof the
+number $m$ of distinct rows with positive increments satisfies
+$n<2048^4\,16^m A^3$. In particular $m=\Omega(\log n)$. These are
+necessary conditions. The segment can depend on the excluded set.
+
+| Lean modules | Main results |
+| --- | --- |
+| [DepthBands](../lean/MetaGrowth/DepthBands.lean) | `band_cover` bounds repeated sums of a weighted list with an interval of possible remainders. |
+| [PredicateRoute](../lean/MetaGrowth/PredicateRoute.lean), [PredicatePath](../lean/MetaGrowth/PredicatePath.lean) | Backward budgets, interpretation families by line, and extraction under exponential size growth. |
+| [PredicateTradeoff](../lean/MetaGrowth/PredicateTradeoff.lean) | `Route.path_lower` proves the inequality above. |
+| [PredicateSegments](../lean/MetaGrowth/PredicateSegments.lean), [PredicateNecessity](../lean/MetaGrowth/PredicateNecessity.lean) | `has_plan` provides a choice of reasons for every proof. `Plan.bounded_lower` and `Plan.residual_required` give segment bounds. `Negation.local_route` handles the seven-line example with $k=0,s=1$. |
+| [PredicateNesting](../lean/MetaGrowth/PredicateNesting.lean) | `Plan.double_log_nesting` gives more than $k$ positive increments once $n\ge2^{2^{2k+A+6}}$. |
+| [PredicateReach](../lean/MetaGrowth/PredicateReach.lean), [PredicateTrace](../lean/MetaGrowth/PredicateTrace.lean) | Count heights using actual segment sums. Excluding $r$ rows introduces at most $2^r$ possible shifts. |
+| [PredicateJoint](../lean/MetaGrowth/PredicateJoint.lean) | `Plan.joint` and `Plan.simultaneous` give the two bounds on one segment. `Plan.log_rows` counts distinct rows in the entire proof. |
+
 ## Restricted induction
 
 [Section 16](dag.pdf#page=16) uses the namespace
@@ -781,8 +820,8 @@ run the following commands.
 lake build MetaGrowth.QuadraticBudget
 lake env leanchecker --fresh MetaGrowth.QuadraticBudget
 lake build MetaGrowth.DagGeneral
-lake build MetaGrowth.DagClassification MetaGrowth.PredicateLimits
-lake env leanchecker --fresh MetaGrowth.PredicateLimits
+lake build MetaGrowth.DagClassification MetaGrowth.PredicateJoint
+lake env leanchecker --fresh MetaGrowth.PredicateJoint
 lake env leanchecker --fresh MetaGrowth.DagClassification
 lake env leanchecker --fresh MetaGrowth.DagSmooth
 lake env leanchecker --fresh MetaGrowth.DagAntichain
@@ -798,6 +837,7 @@ budget theorems, the graph equivalence, the general comparison criterion,
 the growth spectra, unique parsing, exact bit lengths, the square-root
 counterexample, the order embeddings, the antichains, smoothing, effective
 universality, both completeness results, the lattice classification,
-substitution rules, finite tower bounds and restricted induction.
+substitution rules, finite tower bounds, restricted induction and the
+segment and row counts for unrestricted substitution.
 Its axiom lists are independent of any explicit hypotheses in intermediate
 theorem statements.

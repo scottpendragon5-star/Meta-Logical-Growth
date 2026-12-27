@@ -1228,6 +1228,177 @@ unrestricted iterated substitution remains open.
 See \texttt{PredicateUniform} for both minima and \texttt{PredicateLimits}
 for the two examples.
 
+\newpage
+\section{Dependency segments under unrestricted substitution}
+
+Allow the letter $P$ in every replacement body, as in Section~15.
+Fix one justification for each written line. Use a copy for a vacuous
+substitution. Otherwise the written result pays for at least one copy
+of the body. Follow dependencies backwards, choosing either premise at
+modus ponens. A \emph{segment} can start and stop at any line along
+such a path, but cannot cross a substitution by a body free of $P$.
+That step resets the interpretation. At a substitution with $P$ in
+its body, let $z$ be the greatest logical depth of an occurrence of
+$P$ in that body, with root depth zero. Other edges have $z=0$.
+
+\begin{theorem}[Segment bounds]\label{thm:segments}
+Suppose a proof of cost $c$ reaches $\Fe(n)$, $n\ge32$. On each
+non-reset edge choose either to count one step or to add $z$ to a
+running depth sum. Suppose every segment has count at most $k$ and
+sum at most $s$. With
+\[
+             e_k=2^{k+2},\qquad K_k=64(k+4)^2,
+\]
+one has
+\[
+             n^{e_k}<K_k^{e_k} c^{e_k-1}(s+1).
+\]
+The choice of edges and the two bounds may depend on the proof.
+\end{theorem}
+
+\begin{corollary}[Necessary conditions for linear cost]
+If each segment contains at most $k$ positive increments, the cost is
+$\Omega_k(n^{e_k/(e_k-1)})$. In particular, a family of cost $c\le An$
+must have unbounded nesting. More precisely, if
+$n\ge K_k^{e_k}A^{e_k-1}$, some segment has more than $k$ positive
+increments.
+
+Moreover, exempt \emph{any} set of $k$ written rows from the depth sum.
+For $c\le An$ there is a single segment whose remaining sum $s$ satisfies
+\[
+                 n<K_k^{e_k}A^{e_k-1}(s+1).
+\]
+For fixed $A,k$ this requires linear accumulated depth even if the $k$
+largest increments in the proof are ignored.
+\end{corollary}
+\begin{proof}
+First count just the positive increments, leaving $s=0$. For the
+second assertion count edges from exempt rows and sum the remaining
+increments. A segment visits each row at most once. Take the maximum
+remaining sum, attained on a segment, and use Theorem~\ref{thm:segments}.
+\end{proof}
+
+\begin{center}
+\begin{tabular}{lcccc}
+\toprule
+Maximum positive increments per segment & 0 & 1 & 2 & 3\\
+\midrule
+Lower exponent & $4/3$ & $8/7$ & $16/15$ & $32/31$\\
+\bottomrule
+\end{tabular}
+\end{center}
+There is no bound on the size of a single body or the number of
+resets. Substitutions $P(x)\gets P(t(x))$ contribute zero, even if
+their iteration expands terms exponentially.
+
+\newpage
+\section{Proof of the segment bounds}
+\begin{proof}[Proof of Theorem~\ref{thm:segments}]
+Use the two labels per node from Section~18 on the top four layers
+of each written line and each chosen substitution body. For an unused
+body one may repeat the line. Their combined list $D$ has sum at most
+$C=16c$. Write $B_i$ for the set of sums of at most $i$ members of $D$,
+allowing repetitions, plus a remainder between zero and $s$.
+
+\tagline{Counting the heights.}
+Suppose $s+1\le C$. Starting with $A_0=[0,s]$, construct finite covers
+$A_i\supseteq B_i$. Put $a_i=|A_i|$ and $q=\lfloor\sqrt{C a_i}\rfloor$,
+so $q\ge s+1$. To cover $B_{i+1}$ keep $[0,(i+1)q+s]$ and the
+translates of $A_i$ by entries of $D$ above $q$. Removing one large
+summand proves coverage. The translates contribute at most
+$\lfloor C a_i/(q+1)\rfloor\le q$ values. Hence
+\[
+ a_{i+1}^2\le(i+3)^2 C a_i,\qquad
+ C a_i^{2^i}\le ((i+2)^2 C)^{2^i}(s+1)
+\]
+by induction. Take $A=A_{k+2}$ and $U=A\cup[0,6]$.
+
+\tagline{Interpretations by line.}
+At row $j$ let $d_j,t_j$ be the maximum count and maximum depth sum
+on segments ending there, possibly on different segments. On a backward
+edge both bounds propagate to the earlier row, increasing the appropriate
+bound by at least the edge charge. At a reset no inequality is needed.
+An interpretation at row $j$ may have height in the sum of at most
+$d_j+1$ labels plus a remainder at most $t_j$. Its top four layers must
+have heights in $U$. Start with $0=0$. By the height formula of
+Section~18, composing a body either selects its fixed height, or adds
+$z$ to the previous height. This adds one label or increases the
+remainder. The same formula on the top layers of a body or line uses
+at most one further label. Heights inside the interpretation are already
+covered. Thus all required heights lie in $U$, also after term substitution.
+
+\tagline{Extraction.}
+Use the size allowance of Section~15 on each dependency path.
+Trim by $U$ and embed with rank bound $2|U|$ and control
+$x=8\cdot2^{c+2}+12$. If $c+7\le2^n$ and $2|A|+16\le n$, then
+$x<2^{(c+7)+1}$ and $2|U|+2\le n$. Section~16 gives a witness below
+$F_{\omega_n}(c+7)<\Fe(n)$. Consequently $n<4|A|$ when
+$c+7\le2^n$, and the cover estimate gives the claim. If $c+7>2^n$,
+then $n^2+12<2^{n+1}$ yields $n^2\le2c+2$. If $s+1>C$, use
+$n\le2c+4$. In either exceptional case the stated inequality follows
+directly.
+\end{proof}
+
+\tagline{Lean 4.}
+\texttt{DepthBands} through \texttt{PredicateJoint} verify the
+segment bounds and the results of Section~22. The seven lines of Section~19 admit $k=0,s=1$. The argument
+leaves open the optimal cost when both parameters can grow.
+
+\newpage
+\section{Simultaneous bounds after excluding rows}
+Assume $c\le An$ for an integer $A$, so $A\ge1$ for a nonempty proof
+and positive input. Fix a justification of each line as in Section~20.
+Let $E$ consist of any $r$ row indices. On a segment discard increments
+at those rows and record the remaining positive increments in a list $l$.
+Excluding a row affects only this measurement. All lines and all their
+costs remain in the proof.
+
+\begin{theorem}[A single segment]\label{thm:joint}
+Write $T(k,r,A)=(2^{r+1}K_k)^{e_k} A^{e_k-1}$ with the constants
+of Theorem~\ref{thm:segments}. If
+\[
+      T(k,r,A)\le n,\qquad 2048^4\,16^r A^3(s+1)\le n,
+\]
+then some segment has both $|l|>k$ and $\sum l>s$.
+The first condition follows from $2^{2^{2k+A+r+7}}\le n$.
+\end{theorem}
+\begin{proof}
+Use the labels $D$ of Section~21, adjoining zero. Track the height
+of the current interpretation exactly. It is one label plus the sum
+of increments on a segment ending here. Indeed, selecting the fixed
+height starts a fresh segment. Selecting the other term of the maximum
+extends the segment by the current edge. Thus each height needed for
+trimming uses at most two labels plus one segment sum. Internal heights
+already covered stay covered under term substitution.
+
+An excluded row is visited at most once. Its increment is determined
+by the justification, even for either choice at modus ponens. Thus
+the omitted part of a sum is a subset sum with at most $2^r$ possible
+values. Suppose every remaining list has length at most $k$ or sum at
+most $s$. In the first case use the cover of Section~21 with $k+2$
+labels and remainder zero. In the second case use two labels and
+remainder at most $s$. Write $b,d$ for their respective sizes. The
+union of the translates by the omitted sums has size at most $2^r(b+d)$.
+
+The hypotheses imply $64A\le n$, $s+1\le n\le2c+4\le16c$ and
+$c+7\le2^n$. The cover estimate gives $8\cdot2^r b\le n$.
+Indeed, the reverse strict inequality would give
+$n^{e_k}<(2^{r+1}K_k)^{e_k}c^{e_k-1}$, contrary to $c\le An$ and
+the first threshold. Likewise $8\cdot2^r d\le n$ using
+$T(0,r,A)=2048^4\,16^r A^3$. The combined cover has size at most
+$n/4$, contradicting extraction in Section~21.
+Finally $K_k\le2^{2k+10}$ and $A\le2^A$ give the stated sufficient
+threshold by $2k+11+r+A\le2^{k+A+r+4}$.
+\end{proof}
+
+\tagline{Two consequences.}
+For fixed $A,r$, one segment retains $\Omega(\log\log n)$ positive
+increments and $\Omega(n)$ total depth simultaneously. Across the
+entire proof let $m$ count the rows of positive increment. Excluding
+all of them and taking $k=s=0$ gives $n<2048^4\,16^m A^3$.
+Thus $m=\Omega(\log n)$. These are necessary conditions for linear
+cost. The existence of a linear construction is open.
+
 \tagline{Status and source.}
 AI-assisted research draft, without independent peer review. The reference
 throughout is \emph{Proof-Budget Growth Envelopes and Value-Preserving

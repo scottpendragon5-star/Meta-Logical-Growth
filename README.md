@@ -137,6 +137,7 @@ The audit prints only `propext`, `Classical.choice` and `Quot.sound`.
 | `MetaGrowth/Fragments.lean`, `FragmentBudget.lean`, `FragmentFixed.lean` | Syntactic induction levels, trimming, finite tower budgets and fixed-fragment estimates. |
 | `MetaGrowth/FragmentLibrary.lean` | Combines bounded substitutions with restricted induction. |
 | `MetaGrowth/PredicateUniform.lean`, `PredicateLimits.lean` | Uniform superlinear lower bounds for proof-dependent arithmetic bodies and two limitations of the height argument. |
+| `MetaGrowth/PredicateTradeoff.lean`, `PredicateNecessity.lean`, `PredicateJoint.lean` | Unrestricted substitution, lower bounds at fixed nesting and necessary conditions for linear cost. |
 | `MetaGrowth/Audit.lean` | Prints the axioms used by the main theorems. |
 
 ### Standalone files
@@ -159,7 +160,7 @@ In Paper III, `quadratic_lower` applies to a proof of a bounded existential sent
 in the specified Hilbert calculus. If the proof has $L$ syntax-tree nodes, $n\ge 32$
 and $128L\le n^2$, there is a witness strictly below $F_{\varepsilon_0}(n)$. The paper
 deduces $\operatorname{bud}(n)>n^2/128$ by comparing node and symbol counts and taking
-the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagClassification MetaGrowth.PredicateLimits` in `lean/`.
+the least witness. To build the Paper III modules and addendum, run `lake build MetaGrowth.DagClassification MetaGrowth.PredicateJoint` in `lean/`.
 
 For the weighted tree format, `Upper.quadratic_family` supplies proofs of
 the explicit sentences at cost at most $An^2$ for $n\ge1$.
@@ -213,7 +214,7 @@ bounded and distributive. Its only complemented elements are its endpoints,
 yet it contains a copy of the Boolean lattice $\mathcal P(\mathbb N)/\mathrm{Fin}$
 strictly between them.
 
-[Sections 15–19](paper3/dag.pdf#page=15) extend the calculus to a unary
+[Sections 15–22](paper3/dag.pdf#page=15) extend the calculus to a unary
 predicate substitution rule and restrict the induction schema to
 syntactic arithmetic fragments. A fixed finite list of arithmetic
 replacements preserves quadratic tree cost, even with unlimited reuse.
@@ -221,7 +222,13 @@ Even if each proof chooses its own arithmetic bodies without a size
 limit, [Theorem 19](paper3/dag.pdf#page=18) gives a uniform
 $\Omega(n^{4/3})$ lower bound on tree cost.
 When bodies may themselves contain the predicate letter, the known
-bounds are linear below and quadratic above. [The finite tower theorem](paper3/UPPER.md#restricted-induction)
+bounds are linear below and quadratic above.
+[Theorems 20 and 22](paper3/dag.pdf#page=20) give necessary conditions
+for linear cost. The number of substitution rows with positive predicate
+depth must be $\Omega(\log n)$. Even after ignoring any fixed number
+of rows in the count, one dependency segment must retain both
+$\Omega(\log\log n)$ such increments and $\Omega(n)$ total depth.
+[The finite tower theorem](paper3/UPPER.md#restricted-induction)
 separates input, target height and induction level. The sharp asymptotic
 for a fixed $\mathrm I\Sigma_k$ at $F_{\omega_k}(n)$ remains open.
 

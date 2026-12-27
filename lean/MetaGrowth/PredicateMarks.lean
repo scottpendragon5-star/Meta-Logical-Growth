@@ -28,11 +28,12 @@ theorem height_formula (r : Pred2) (a : Formula) :
     simp only [fixed,realize,ht,offset,step] at *
     split_ifs at * <;> omega
 
+theorem offset_bound (a : Formula) : offset a ≤ mass a + 1 := by
+  induction a <;> simp only [offset,step,mass] <;> (try split) <;> omega
+
 private theorem fee (a : Formula) : fixed a + (offset a - 1) ≤ 2 * mass a := by
   have f : fixed a ≤ mass a := by simpa [seed,ht,fixed] using realize_ht seed a
-  have o : offset a ≤ mass a + 1 := by
-    clear f
-    induction a <;> simp only [offset,step,mass] <;> (try split) <;> omega
+  have o := offset_bound a
   omega
 
 def tags : ℕ → Formula → List ℕ
@@ -59,7 +60,7 @@ theorem tags_cost (k : ℕ) (a : Formula) : (tags k a).sum ≤ 2*k*mass a := by
       have := ih c
       simp only [tags,List.sum_cons,List.sum_append,mass,Nat.mul_add,Nat.mul_one] at *; omega
 
-private theorem marks_sub (k : ℕ) (a : Fm) (σ : ℕ → Tm) :
+theorem marks_sub (k : ℕ) (a : Fm) (σ : ℕ → Tm) :
     marks k (a.subst σ) = marks k a := by
   induction k generalizing a σ with
   | zero => rfl
