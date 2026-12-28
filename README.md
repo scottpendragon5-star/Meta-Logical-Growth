@@ -1,6 +1,6 @@
 # Meta-Logical Growth Theory
 
-This repository contains a series of seven working papers on *growth envelopes* and
+This repository contains a series of nine working papers on *growth envelopes* and
 *optimal translation costs* of description systems for natural numbers, together with a
 Lean 4 formalization of parts of the series.
 
@@ -11,7 +11,8 @@ a description of length $n$ in the source. The papers compare these invariants f
 systems with oracles (Paper I), set-theoretic definitions (Paper II), proofs in arithmetic
 (Paper III), operations on oracles (Paper IV), and the Fish 4 function and finite
 Lévy ranks (Paper V), infinite-time programs, iterated queries and Loader's
-proof search (Paper VI), and the semantics of Fish 7 (Paper VII).
+proof search (Paper VI), the semantics of Fish 7 (Paper VII), BIG FOOT
+and rank-bounded naming (Paper VIII), and Bashicu matrices (Paper IX).
 
 ## Status
 
@@ -32,6 +33,8 @@ checked in the original and which only through secondary literature.
 | [`paper5/paper5.pdf`](paper5/paper5.pdf) | Paper V: *The Fish 4 Function and the Lévy Hierarchy of Definability Envelopes* | 6 |
 | [`paper6/paper6.pdf`](paper6/paper6.pdf) | Paper VI: *Infinite-time programs, iterated grounded queries and proof budgets in Loader's construction* | 12 |
 | [`paper7/paper7.pdf`](paper7/paper7.pdf) | Paper VII: *A Semantics for Fish 7* | 7 |
+| [`paper8/paper8.pdf`](paper8/paper8.pdf) | Paper VIII: *BIG FOOT and Rank-Bounded Naming* | 7 |
+| [`paper9/paper9.pdf`](paper9/paper9.pdf) | Paper IX: *Description Efficiency of Bashicu Matrices* | 7 |
 
 **Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
 to $X$ and $X'$, max and min approximations, and co-singleton enumerations. It determines all
@@ -129,7 +132,23 @@ the construction from literal equality with the identity-seeded ordinal
 recursion. The [higher types](paper7/Fish7.lean) and
 [model-relative semantics](paper7/Semantics.lean) are checked in Lean.
 
-Paper I is the base of the series. Papers II–VII use its definitions.
+**Paper VIII** ([source](paper8/paper8.tex), [verification](paper8/README.md))
+separates a self-referential reading of BIG FOOT from an interpretation
+using earlier constants and parameters of lower rank. The latter enumerates
+elementary ranks and recovers first-order truth with assignments. An
+[explicit formula](paper8/witness.mjs) gives a fixed-input comparison with
+Paper VII. The [Lean proofs](paper8/PaperVIII.lean) characterize which objects
+can be named at bounded quantifier rank. The paper also tests two truth
+levels without assuming either is the historical Little Bigeddon predicate.
+
+**Paper IX** ([source](paper9/paper9.tex), [verification](paper9/README.md))
+determines the maximum output of standard BM4 at each character budget
+in two specified spellings, with the counter incremented before expansion.
+It gives exact worst-case costs for replacing a repeated-row abbreviation
+by any literal description of the same value. A [generator](paper9/winner.mjs)
+prints a maximizing word without evaluating the number it names.
+
+Paper I is the base of the series. Papers II–IX use its definitions.
 
 ### Building the papers
 
@@ -213,6 +232,7 @@ lean +leanprover/lean4:v4.35.0 paper3/Q83Syntax.lean
 lean +leanprover/lean4:v4.35.0 paper5/PaperV.lean
 lean +leanprover/lean4:v4.35.0 paper5/Extensions.lean
 lean +leanprover/lean4:v4.35.0 paper6/PaperVI.lean
+lean +leanprover/lean4:v4.35.0 paper9/PaperIX.lean
 ```
 
 | File | Contents |
@@ -223,6 +243,10 @@ lean +leanprover/lean4:v4.35.0 paper6/PaperVI.lean
 | `paper5/PaperV.lean` | The Fish 4 table, uniqueness, tail inequalities and numerical separation and translation arguments under explicit hypotheses. |
 | `paper5/Extensions.lean` | Agreement of well-founded tables, block sizes, depth preservation, threshold transfer and elementary properties of the outcome rules. |
 | `paper6/PaperVI.lean` | Abstract cost inequalities, the iterated logarithm of the accumulator, a finite recurrence and the initial height given the length and record bounds. |
+| `paper9/PaperIX.lean` | Counter amplification and binary budget optimization under the passage, monotonicity and candidate hypotheses of Paper IX. |
+
+Paper VIII uses the mathlib environment in `lean/`. See the
+[Paper VIII instructions](paper8/README.md) for the proof and syntax checks.
 
 ### Scope of the formalization
 
@@ -312,6 +336,8 @@ The following arguments are on paper only:
 - The real coding, oracle degree arguments, partial satisfaction and formula constructions of Paper V, and the ordinal, embedding, machine and forcing arguments in its addendum.
 - The machine simulations, hyperjump interpretation, proof language and correspondence with Loader's source in Paper VI.
 - The truth-class and reflection arguments, numeral templates, translation from the duel syntax, expression tree and cofinal-sequence example in Paper VII.
+- The class semantics, interpretation of the generated formulas and fixed-input inequalities in Paper VIII.
+- The BM4 interpretation of the passage hypotheses, decimal optimization, literal recoding and machine comparisons in Paper IX.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in
 `PAEmbed.lean`) have been checked against the papers' conventions only by the authors.

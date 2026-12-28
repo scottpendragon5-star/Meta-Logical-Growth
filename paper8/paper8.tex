@@ -1,0 +1,554 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Ord}{\mathrm{Ord}}
+\newcommand{\Tr}{\mathsf{T}}
+\newcommand{\Sat}{\mathsf{Sat}}
+\newcommand{\Fish}{\mathsf{Fish}_7}
+\newcommand{\qr}{\operatorname{qr}}
+\newcommand{\rk}{\operatorname{rank}}
+\newcommand{\go}{10^{100}}
+\newcommand{\Q}{\mathcal Q}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER VIII \quad / \quad WORKING DRAFT}\\[8pt]
+{\Large\bfseries BIG FOOT and rank-bounded naming}\\[4pt]
+{\large Reflection, truth and the scope of the bracket}
+\end{center}
+\begin{abstract}
+The defining tests for a proposed ordinal boundary cannot already
+name that boundary. With earlier constants and arbitrary parameters
+of lower rank, the least-bound rule enumerates precisely the ranks
+elementary in the universe. The resulting bracket is interdefinable
+with ordinary first-order truth with assignments. We construct a
+formula using the bracket once that names the successor of the Fish~7
+of Paper VII. For two related rank budgets we prove a finite maximum
+theorem and show how the choice of a truth predicate can reverse a
+fixed-input comparison. Our results specify their interpretations
+and symbol counts. They do not resolve missing historical conventions
+by assumption.
+\end{abstract}
+
+\section{Which tests determine the first boundary?}
+
+Fish's account \cite[pp.~255--258]{Fish} attributes BIG FOOT to
+Wojowu (LittlePeng9). Its numerical instruction is to take the
+\emph{largest} natural uniquely named in at most $n$ symbols and
+iterate this operation ten times at $B=\go$. The account introduces
+a hierarchy of objects called oodles, then ordinal constants, then
+a variable bracket $[\alpha]$. We model the ambient hierarchy by
+the set universe $V$ with its ordinary cumulative ranks. The account's
+final rule for a boundary at $\alpha$ involves three ingredients:
+\begin{enumerate}
+\item all finite tuples of parameters of rank below the candidate $d$,
+\item constants for boundaries with indices $\beta<\alpha$,
+\item the least ordinal $d$ strictly above every ordinal uniquely
+definable with those resources.
+\end{enumerate}
+The choice of tests matters even at index zero. We use zero-based
+indexing throughout. We treat this final rule separately from the
+preliminary discussion of parameter-free definitions.
+
+\begin{lemma}[Self-reference obstruction]\label{obstruct}
+If the tests at $d$ can uniquely name $d$ with an admissible tuple,
+the strict-bound requirement fails. The same holds if one requires
+every satisfiable unary ordinal test to have a witness below $d$.
+\end{lemma}
+\begin{proof}
+The first requirement gives $d<d$. In the second case the test
+isolating $d$ must have a witness $e<d$, whereas uniqueness gives
+$e=d$.
+\end{proof}
+
+If tests can use the full final bracket, the first value is named by
+$y=[0]$, with zero defined by emptiness. There is no solution in
+this reading. A formula defining the least reflecting ordinal
+\emph{inside the tests} would cause the same failure, as suggested
+in the discussion \cite{question}. An external instruction to choose
+the least boundary supplies no such formula. Unary here means one
+free answer variable. Bound variables are immaterial.
+
+\section{The earlier-constant interpretation}
+
+Assume a compositional satisfaction class $\Tr$ for ordinary
+first-order set theory in $V$ and separation and replacement with
+this class, as in Paper VII \cite{VII}. Use standard finite syntax
+and arbitrary set assignments. For uniform evaluation of the expanded
+language assume in addition a satisfaction class for $(V,\in,\Tr)$,
+with the corresponding class operations. These are background
+hypotheses. In particular the construction makes no claim of a
+uniform first-order truth definition in ZFC. The first class
+suffices for the following construction of the bracket.
+
+\begin{theorem}[Boundary theorem]\label{boundary}
+Use only the pure set language and the earlier individual constants
+in the defining tests. Use the final bracket only in the subsequent
+naming language. Then the boundaries $\theta_\alpha$ exist uniquely
+and are the increasing continuous enumeration of
+\[
+                 C=\{\delta\in\Ord:V_\delta\prec V\}.
+\]
+\end{theorem}
+\begin{proof}
+First omit constants. Suppose $d$ bounds all uniquely defined
+ordinals with parameters from $V_d$. Given a true existential
+statement $\exists x\,\varphi(x,\bar a)$ with such parameters,
+the least rank of any witness is uniquely definable from $\bar a$
+by a formula using $\varphi$ itself. This rank is below $d$, so
+a witness belongs to $V_d$. The Tarski--Vaught criterion gives
+elementarity. Conversely, if $V_d\prec V$, the unique ordinal
+defined by any such test belongs to $V_d$, hence is less than $d$.
+This argument uses arbitrary finite parameters in an essential step.
+
+Using $\Tr$, the criterion just given defines $C$ uniformly.
+For unboundedness start above any prescribed rank. At each step
+collect the least witness ranks for all true existential formulas
+with tuples from the current rank segment. There are set many
+instances. Take a strict common upper bound exceeding the current
+stage and repeat for $\omega$ steps. Every finite tuple below the
+supremum occurs at one stage, so the supremum is in $C$. The same
+witness argument at any nonzero limit of points of $C$ proves
+closure.
+
+With earlier constants restored, every candidate must exceed each
+earlier value, by the corresponding equality test. Once that holds,
+replace the finitely many constants used by any one formula by
+admissible parameters. Thus the new condition is exactly membership
+in $C$ above all earlier values. At a limit index their supremum
+is in $C$ and is the least possible choice. Equivalently the graph
+is given without a class-length recursion by
+\[
+ J(\alpha,d)\ \longleftrightarrow\
+ d\in C\ \land\ \operatorname{otp}(C\cap d)=\alpha .
+\]
+Here and below $J$ is false off ordinal arguments. Unboundedness
+and set-length recursion give a point for every ordinal index.
+\end{proof}
+
+The proof allows a finite list of individual symbols per test.
+It does not introduce a predicate for the whole sequence into a
+test. Nor does a general set-sized universe automatically support
+the construction. In $V_\omega$ every available ordinal is finite
+and has a parameter-free name, leaving no first boundary.
+
+\begin{theorem}[One truth predicate]\label{translation}
+The graph $J$ and $\Tr$ are parameter-free interdefinable over
+$(V,\in)$. In the relational spelling below, translations in both
+directions have linear length and additive quantifier-rank overhead.
+\end{theorem}
+\begin{proof}
+The displayed order-type definition gives one direction. For the
+other, given an ordinary formula and an assignment choose an ordinal
+$\alpha$ above the ranks of all its entries. Since
+$\theta_\alpha\ge\alpha$, the entries belong to $V_{\theta_\alpha}$.
+Evaluate the formula by ordinary set-sized satisfaction there.
+Elementarity gives the required answer for every eligible choice.
+Malformed codes are rejected. Replacing an atom by a fixed formula
+for its graph increases depth by at most the template depth. Reserve
+a fixed block of low indices for auxiliary variables, shifting the
+original indices up by a constant. Each substituted argument occurs
+a bounded number of times. These operations cost at most a constant
+factor in unary spelling. Keep the free answer index fixed.
+\end{proof}
+
+The bracket recovers truth of the \emph{pure} language. Evaluating
+all formulas that themselves use the bracket is a further operation.
+This distinction will also affect the rank comparison.
+
+\section{Length budgets and Fish 7}
+
+Use the prefix grammar of Paper VII with atomic tags for equality,
+membership and a binary relation $P$. The remaining tags are
+negation, conjunction and existential quantification. A variable
+$v_i$ is $i$ ones followed by a zero. Every tag costs one symbol.
+The answer variable is $v_0$ and all others must be bound. Define
+\[
+ L_P(n)=\max\big(\{0\}\cup
+ \{m\in\NN:\exists\varphi,\ |\varphi|\le n,
+       \forall x\in V\ (\varphi(x)\leftrightarrow x=m)\}\big).
+\]
+Here $\varphi$ ranges over the indicated unary grammar, naturals
+are finite von Neumann ordinals, and truth is external. Write
+$F=L_J$, $L_0$ for the pure envelope with the third tag disallowed,
+and $\mathrm{BF}_*=F^{10}(B)$ for this version of BIG FOOT.
+Superscripts on functions indicate iteration. The maximum is
+nondecreasing by inclusion of budgets. The zero convention handles
+empty lists. No successor is added to the maximum.
+
+For $\Tr(p,a)$ take $p$ to be a pure formula tree and $a$ a set
+function with domain $\omega$. Only the finitely many relevant
+entries matter. A binary node is coded by
+$\langle t,\langle i,j\rangle\rangle$ with Kuratowski pairs.
+Tags $0,1,2$ are the three atoms on indices $i,j$, tag $3$ has
+children $(p,0)$, tag $4$ has two subtrees, and tag $5$ has an
+index and a subtree. The pure syntax omits tag $2$. Invalid
+arguments make the relation false.
+
+\begin{theorem}[Growth and redescription]\label{growth}
+$F$ eventually strictly dominates every parameter-free total
+numerical function definable over $(V,\in,\Tr)$. In particular it
+eventually strictly dominates $G^{63}$, where $G$ denotes the Fish~7
+generator of Paper VII. The worst-case minimum length in the pure
+language for numbers named within $n$ in the bracket language,
+denoted by $\tau(n)$, satisfies, for some constant $c$ and all
+sufficiently large $n$,
+\[
+          F(n)<\tau(cn+c),\qquad \tau(n)\le c F(n)+c .
+\]
+\end{theorem}
+\begin{proof}
+A fixed formula for a function $g$ can be translated by
+Theorem~\ref{translation}. Insert a pure $O(\log(n+2))$ numeral
+for $n$ and name $g(n)+1$. The numeral construction is the
+successive doubling template of Paper VII, Section~4. This fits
+in $n$ eventually. Paper VII constructs a set function on Baire
+space by translating every graph-oracle query into a membership
+test with a set parameter and using $\Tr$. The remaining type
+tables, applications and finite iterations are set constructions
+from that function. Thus $G^{63}$ has the required definition.
+In particular $F$ cannot have such a definition, although the
+next satisfaction class suffices to define it.
+
+For the first cost inequality insert a winning bracket formula for
+$v=F(n)$ once into a fixed context. That context names the least
+natural omitted by all pure formulas of length at most $v$.
+It exists by finiteness and is definable using $\Tr$, hence $J$.
+The resulting length is at most $cn+c$ after renaming, and its
+value needs more than $v$ pure symbols. Conversely every named
+value is at most $F(n)$ and can be written with a pure numeral.
+The weaker linear estimate displayed above suffices.
+\end{proof}
+
+\begin{theorem}[Fixed input]\label{fixed}
+In this spelling, with the typed operator and oracle budgets of
+Paper VII,
+\[
+         \Fish=G^{63}(B)<F(B)\le\mathrm{BF}_* .
+\]
+In fact one occurrence of $J$ suffices for the strict inequality.
+\end{theorem}
+\begin{proof}
+The accompanying generator \texttt{witness.mjs} builds a formula
+for $\Fish+1$. We describe its semantic verification in detail
+because defining the relative Rayo operator alone would not establish
+a bound on the cost of the entire iteration.
+
+\paragraph{Universe.}
+The formula quantifies a zero $z$, the least inductive set $N$,
+and $d$ with $J(z,d)$. It requires a table $H$ on $d+1$ with
+\[
+              x\in H_i\quad\longleftrightarrow\quad
+                     \exists j<i\ (x\subseteq H_j).
+\]
+Induction gives $H_i=V_i$. Thus $W=H_d\prec V$ and $W$ contains
+every real and every graph $f:\NN\to\NN$. Indeed $d$ exceeds the
+parameter-free definable ordinal $\omega+\omega$. All subsequent
+tables are constructed externally to $W$ in $V$.
+
+\paragraph{Oracle.}
+One table recognizes tree codes with their exact costs. For an
+atom this is $i+j+3$, for negation the child cost plus one, for
+conjunction the sum plus one and for a binder the child cost
+plus $i+2$. Child costs are strictly smaller, so induction on cost
+excludes spurious parses. A second table computes free indices by
+union and binder deletion. A third gives satisfaction for all
+valid trees, $f\in\NN^\NN$ and $a\in W^\omega$. The oracle clause
+requires $a_i\in\NN$ and $\langle a_i,a_j\rangle\in f$.
+The existential clause varies just the bound coordinate in
+$W^\omega$. Structural induction gives the intended truth values.
+For each budget $b$ take one plus the largest $m$ named, adjoining
+zero before taking the maximum. The test checks the free indices
+and equivalence to $a_0=m$ at every assignment. Elementarity with
+the graph and $m$ as parameters transfers precisely that test to
+$V$, formula by formula. Hence this table forces the entire
+operator $\Q$ of Paper VII, including its successor convention.
+
+\paragraph{Higher types.}
+Write $A_0=\NN^\NN$, $E_{m,0}=A_m$,
+$E_{m,i+1}=E_{m,i}^{E_{m,i}}$ and $A_{m+1}=\prod_i E_{m,i}$.
+The formula uses exact function graphs for these types. The
+mixing operation on a family $u:\NN\to E_{m,i}$ with default
+$v\in E_{m,i}$ is forced by the following equations, with $w=M_{m,i}(u,v)$:
+\begin{align*}
+ w(x)&=u(x)(x) &&(m=i=0),\\
+ w_0&=M_{m-1,0}(j\mapsto u(j)_0,v_0),\quad w_{j+1}=v_{j+1}
+       &&(m>0,\ i=0),\\
+ w(x)&=M_{m,i-1}(j\mapsto u(j)(x),x) &&(i>0).
+\end{align*}
+The first two indices decrease lexicographically in every dependency.
+For $f\in E_{m,i+1}$, the generator forms the entire power sequence
+starting at the identity and sets
+$P_{m,i}(f)=M_{m,i+1}(j\mapsto f^j,f)$.
+For each $a\in A_{m+1}$ it requires
+\[
+ c_{i,0}=a_i,\quad c_{i,j+1}=c_{i+1,j}(a_i),\qquad
+ D_m(a)_i=M_{m,i}(x\mapsto c_{i,\max(0,x-i-1)},a_i).
+\]
+Induction on $j$ determines all chains simultaneously. Canonical
+streams have first two coordinates $(x\mapsto x+1,\Q)$ at row zero
+and $(a^m,D_m)$ at row $m+1$. Coordinate $i+2$ of row $m$ is
+$P_{m,i}$. Finally $\rho_0$ is identity and
+$\rho_{m+1}(a)=\rho_m(a_0)$. Thus the step of the last table is
+exactly $G(n)=\rho_n(a^n_1(a^n_0))(n)$. It starts at $10^{100}$
+and the answer is the successor of entry 63. Addition and powers
+of ten are imposed by recursion on $N$.
+
+\paragraph{Existence, uniqueness and size.}
+All the preceding recursions are on sets. Their actual graphs
+satisfy the formula. Auxiliary tables need only have unique
+values at the specified keys. The inductions show that every
+solution agrees at all keys queried, so arbitrary unused entries
+cannot alter the answer. Ordered pairs, evaluation and derived
+connectives are expanded into the prefix grammar. The expanded
+formula has $1{,}277{,}906<B$ symbols (Section~\ref{checks}).
+Consequently $F(B)\ge\Fish+1$. The pure numeral for $B+1$
+also fits in $B$ by the explicit bound of Paper VII. Thus
+$F(B)>B$ and monotonicity gives the last inequality.
+\end{proof}
+
+Even this fixed comparison depends on coding. For example a fixed
+mandatory header of length $B+1$ in the bracket language would
+leave its envelope zero through $B$, while changing asymptotic
+translation costs by only an additive constant. We give no
+coding-independent ranking of individual entries.
+
+\section{When a rank budget has a maximum}
+
+Fish \cite[p.~258]{Fish} reports two 2017 proposals by Emlightened,
+Little Bigeddon in $\{\in,T\}$ and Sasquatch (Big Bigeddon) in
+$\{\in,Q\}$, with $Q(a,b)$ representing $R(a)=b$. Both use a
+unary formula and rank bound $q_*=12\uparrow\uparrow12$, a tower
+of twelve twelves. The account indicates stratification for $T$
+but omits its exact clauses and the construction of $R$. We analyze
+ordinary quantifier rank, with equality and a fixed binary relation
+in each case. Atoms have rank zero, negation preserves rank,
+conjunction takes the maximum and a quantifier adds one. Write
+$D_P(q)$ for the resulting maximum, with the uniqueness and empty
+list conventions of $L_P$.
+
+\begin{theorem}[Profiles]\label{profiles}
+For a fixed structure with $r\ge1$ binary relation slots including
+equality, the number of objects uniquely nameable without parameters
+at rank at most $q$ is at most $A(1,q)$, where
+\[
+ A(k,0)=2^{rk^2},\qquad A(k,q+1)=2^{rk^2}\,2^{A(k+1,q)} .
+\]
+An object is nameable exactly when its unary rank-$q$ profile
+has no other realization.
+\end{theorem}
+\begin{proof}
+We use the standard finite-type argument \cite[Ch.~3]{Libkin}.
+The zero profile of a $k$-tuple is its complete atomic diagram.
+The next profile consists of that diagram and the set of preceding
+profiles realized by extensions by one object. The recurrence
+counts all formal profiles, even inconsistent ones. Equal profiles
+preserve formulas of the given rank by structural induction.
+For existential quantification, match the witness extension by
+an extension of the other tuple with equal preceding profile.
+Both directions follow by symmetry.
+
+Conversely, describe the diagram by the conjunction of its positive
+and negative literals. For each formal preceding profile of an
+extension, assert or deny existence of an extension satisfying
+its characteristic formula. The conjunction describes exactly the
+given profile at the required depth. This proves the equivalence.
+A singleton consumes one profile, proving the bound.
+\end{proof}
+
+For a class structure the finite diagrams and finite sets of formal
+profiles still suffice. Use external satisfaction for the chosen
+structure. In particular both proposals have a finite maximum under
+these hypotheses, since zero is named at rank one. The recurrence
+bounds \emph{how many} objects may be named. It gives no uniform
+bound on their values as the extra predicate varies.
+
+\paragraph{Three failure modes.}
+If an arbitrary total function $R$ is allowed, take $R(x)=m$
+everywhere. Then $Q(x,x)$ names $m$ at rank zero, so even totality
+cannot determine Sasquatch. If arbitrary nested function terms
+are admitted at zero cost, $x=S^j(0)$ for successor names every
+natural at rank zero. And if the truth relation applies unrestrictedly
+to its own language, diagonalization gives a sentence equivalent
+to the negation of its own truth at a fixed assignment, contradicting
+compositionality. A fixed stratified predicate avoids this last
+problem only when the hierarchy actually defines the rows. Free
+parameters or infinitely many primitive predicate letters also
+require separate budget rules.
+
+\section{A fixed comparison that depends on the truth level}
+
+Let $\Tr^+$ be a single binary relation. On $(\langle 0,p\rangle,a)$
+it returns $\Tr(p,a)$, and on $(\langle 1,p\rangle,a)$ it returns
+satisfaction of $p$ in $(V,\in,J)$ with assignment $a$. It is
+false otherwise. The second row is available by translation into
+$(V,\in,\Tr)$. Assume external satisfaction for the structure with
+$\Tr^+$ when forming its whole envelope. Neither row evaluates
+formulas using $\Tr^+$ itself.
+
+\begin{theorem}[Fixed rank, two outcomes]\label{sandwich}
+For each $P\in\{J,\Tr\}$ in the stated spelling,
+\[
+ \boxed{\quad \Fish<F(B)< D_P(q_*) < F^2(B)
+              \le \mathrm{BF}_* < D_{\Tr^+}(q_*) .\quad}
+\]
+\end{theorem}
+\begin{proof}
+Put $q=q_*$. For the first rank bound, translate a winning formula
+of length at most $B$ into the $P$ language and name the successor
+of its value. The templates in Section~\ref{checks} increase depth
+by at most 33. Binding the old answer and giving the membership
+test for successor adds at most two more. Hence rank $B+35<q$
+suffices. The Fish~7 inequality is Theorem~\ref{fixed}.
+
+For the upper bound we need a short \emph{name for a length bound}
+rather than a short numeral for the winning number. Put
+\[
+ b_0=2^{(q+100)^4},\qquad b_{j+1}=2^{b_j^2},\qquad K=10^{10}b_q .
+\]
+For $r=3$, $k\ge1$ and $k+j\le q+1$, both $A(k,j)$ and the
+length of any characteristic formula in Theorem~\ref{profiles}
+are at most $b_j$. Use indices $0,\ldots,k-1$ and the next index
+for an extension. At the base, $3k^2$ literals and their conjunction
+cost at most $3k^2(2k+3)$. At the step the count is at most
+$2^{3(q+1)^2+b_j}\le b_{j+1}$. The length is at most
+\[
+       b_0+b_j(b_j+q+5)\le b_{j+1}
+\]
+by adjoining at most $b_j$ quantified tests, including their signs
+and conjunctions. Thus the winner at rank $q$ has a name of length
+at most $b_q$.
+
+Translating back to $J$ costs at most $10^9$ times the original
+length by Section~\ref{checks}. Swap indices 0 and 1, bind the
+old answer, and assert that the new answer is its successor.
+This at most doubles the translated length and adds fewer than
+100 symbols. Hence $F(K)>D_P(q)$. The pure budget formula of
+Section~\ref{checks} names $K$ within $B$, giving $F(B)\ge K$.
+By monotonicity $F^2(B)\ge F(K)$. Since $F(B)>B$ its iterates
+at $B$ are nondecreasing.
+
+Finally the second truth row gives the exact predicate for
+eligible names at every length. For each valid $p$ with free
+indices contained in $\{0\}$ use
+\[
+ \forall x\ \big(\Tr^+(\langle 1,p\rangle,\mathrm{const}_x)
+                         \leftrightarrow x=m\big),
+\]
+where $\mathrm{const}_x$ is the constant sequence on $\omega$.
+Every assignment agrees with one such sequence on the free
+indices. A table starting at $B$ and taking the largest eligible
+natural or zero at each step therefore iterates $F$. Returning the
+successor of its tenth entry gives a name of rank 34 by the
+generator. This proves the last strict inequality.
+\end{proof}
+
+The same finite-profile argument has an asymptotic consequence.
+For a fixed extra binary predicate $P$, if $h$ is a total
+parameter-free numerical function definable in that language and
+$h(n)\ge n+2$ eventually, then eventually
+\[
+             L_P(n)<D_P(h(n))<L_P(L_P(n)).
+\]
+The lower bound uses the successor of a length winner. For the
+upper bound the length estimate at $q=h(n)$, including the successor
+cost, is itself definable as a function of $n$. A fixed formula and
+a logarithmic numeral fit in $n$ eventually and name that budget.
+This argument needs no internal truth predicate for $P$.
+
+\section{Reproducible checks and scope}\label{checks}
+
+Run \texttt{node witness.mjs} with no dependencies. Each row below
+is expanded as a formula tree and reparsed from its prefix string.
+The parser checks the free slots, binder indices, full consumption,
+rank and count of atoms using the third relation. The optional
+flag \texttt{--emit} writes the first string to standard output.
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Formula & Symbols & Rank & Third-slot atoms\\
+\midrule
+$\Fish+1$ in $J$ & 1,277,906 & 37 & 1\\
+$\Tr(p,a)$ in $J$ & 544,603 & 33 & 1\\
+$J(\alpha,d)$ in $\Tr$ & 47,846 & 18 & 6\\
+$\mathrm{BF}_*+1$ in $\Tr^+$ & 732,394 & 34 & 4\\
+$K$ in pure set theory & 697,872 & 52 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+For $\Tr$ in $J$, the generator existentially selects a bracket
+value with the supplied assignment in $W^\omega$. It uses the
+same syntax and satisfaction clauses as in Theorem~\ref{fixed}
+with oracle atoms disabled and a singleton dummy index. For $J$
+in $\Tr$ it constructs the hierarchy through $d$, requires $d>\omega$
+and tests elementarity of $W=V_d$ by
+\[
+ \forall p\ \forall a\in W^\omega\
+ \big((\exists y\ \Tr(p,a[0\mapsto y]))
+         \ \longrightarrow\ \exists y\in W\ \Tr(p,a[0\mapsto y])\big).
+\]
+The unchanged coordinates and zeroth entry are tested on the
+assignment passed to $\Tr$, which itself checks that this is a
+function with domain $\omega$. Renaming the witness to index zero
+gives the full criterion. The same test selects all earlier points
+above $\omega$, and an increasing bijection from $\alpha$ to that
+set enforces the order type. No point at or below $\omega$ is
+elementary, since $\omega$ is uniquely definable.
+
+For the explicit translation estimate reserve indices 1 through
+100 for bound variables of the two templates. Keep zero fixed
+and shift all positive original indices by 100. Template indices
+0 and 1 are simultaneously replaced by the actual arguments and
+bound indices start at 2. For an atom on $i,j$ each symbol of
+the template contributes at most $i+j+103$ symbols after this
+operation. Since its length is below $10^6$ and the original cost
+is $i+j+3$, the factor $10^9$ suffices, including the shift on
+ordinary atoms and binders. The pure budget formula uses recursion
+for addition, multiplication and exponentiation, then iterates
+$x\mapsto12^x$ twelve times from one and the displayed recurrence
+for $b_j$ exactly $q$ times.
+
+\paragraph{Verification boundary.}
+\texttt{PaperVIII.lean} proves the abstract boundary obstruction,
+the reduction to earlier parameters given the substitution property,
+and the profile theorem including characteristic formulas for
+type-sized structures. The class semantics, the identification of
+the generated formulas and the inequalities are mathematical
+arguments. The program checks syntax and sizes only. No program
+computes the named integers.
+
+\paragraph{Source boundary and disclosure.}
+Our historical source is Fish's account. We could not verify the
+original FOOT page or the complete original clauses of Little
+Bigeddon and Sasquatch. We use the question in \cite{question}
+to identify an objection, without assuming its conclusion.
+Theorem~\ref{sandwich} compares specified reconstructions. It
+does not identify $J$ with Sasquatch's $Q$ or either truth predicate
+with Little Bigeddon's $T$. The latter identifications require
+the missing clauses, including the rank metric. This AI-assisted
+working draft has not been independently peer-reviewed.
+
+\begingroup
+\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{Fish} Fish, \href{https://gyafun.jp/ln/largenumber.pdf}
+{\emph{Kyodais\=uron}}, Sections 8.7--8.8, pp.~255--258.
+\bibitem{question} \href{https://math.stackexchange.com/questions/3552542/do-formulas-use-unary-functions-in-first-order-oodle-theory}
+{Do formulas use unary functions in first-order oodle theory?}
+Mathematics Stack Exchange, question 3552542, 2020.
+\bibitem{VII} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth}
+{Meta-Logical Growth}, Paper VII, \emph{A semantics for Fish 7},
+Sections 2--4.
+\bibitem{Libkin} L.~Libkin,
+\href{https://www.cmi.ac.in/~madhavan/courses/logic2012/reading/libkin-fmt-book.pdf}
+{\emph{Elements of Finite Model Theory}}, Chapter 3.
+\end{thebibliography}
+\endgroup
+\end{document}

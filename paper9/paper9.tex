@@ -1,0 +1,563 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=.9in,bottom=.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\Leg}{\mathcal L}
+\newcommand{\Mac}{\mathcal C}
+\newcommand{\lex}{<_{\mathrm{lex}}}
+\newcommand{\wdth}{\operatorname{wd}}
+\newcommand{\htm}{\operatorname{ht}}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\bits}{\operatorname{digits}}
+\setlength{\emergencystretch}{2em}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER IX \quad / \quad WORKING DRAFT}\\[8pt]
+{\Large\bfseries Description efficiency of Bashicu matrices}\\[4pt]
+{\large Exact length envelopes and the cost of writing out repeated rows}
+\end{center}
+\begin{abstract}
+We study standard BM4 matrices with the counter incremented before
+each expansion. In ordinary decimal column notation, every budget
+$N=4h+4+e$, $h\ge2$, $1\le e\le4$, has a maximizer consisting of
+$h$ identical rows $(0,1)$ and initial counter $10^e-1$.
+We prove an analogous binary result. Adding a single abbreviation
+for the number of repeated rows raises the optimal cost of translation
+back to decimal matrices to exactly $4\cdot10^{N-3}+1$ characters
+for $N\ge4$. This lower bound permits arbitrary value-preserving
+redescriptions. The proof uses a width condition for hitting a
+smaller matrix and a counter estimate along a run.
+\end{abstract}
+
+\section{Question and conventions}
+
+With twenty characters available, which matrix and argument give
+the largest output? Under the conventions below one answer is
+\[
+                 \texttt{(0,0,0)(1,1,1)[9999]} .
+\]
+A fourth row would leave no room for the argument. The less obvious
+issue is whether using fewer rows would allow a wider matrix or a
+larger argument to do better.
+
+We use the expansion $A[k]$ of Hunter \cite[Definition~1.1]{Hunter}.
+Our numerical operation $V$ takes the option of incrementing the
+counter before copying, as in the calculator guide \cite{Fish}.
+Explicitly, for $x\in\NN=\{0,1,\ldots\}$,
+\[
+ V(\varnothing,x)=x,\qquad
+ V(A,x)=V(A[x+1],x+1)\quad(A\ne\varnothing).
+\]
+Here $A[k]$ is one expansion, while brackets in a printed description
+supply the original counter to $V$. Changing the order of increment,
+squaring the counter, or using Hardy mode changes the problem.
+We do not assert that every calculator version uses the same rules.
+
+Write $S_h=(0^h)(1^h)$ for the two columns of $h$ zeroes and $h$
+ones, and $F_h(x)=V(S_h,x)$. In this notation $0^h$ denotes a
+repeated entry. A \emph{standard} matrix is generated from the
+$S_h$ by finitely many expansions at arbitrary nonnegative indices.
+Only standard matrices are admitted. Rows of zeroes at the bottom
+are removed. The zero-height matrix of width $w$ has $w$ empty
+columns and takes $w$ steps to disappear. In particular $S_0$ has
+width two. Write $w(A)$ and $s(A)$ for width and normalized height.
+When comparing columns, append zeroes indefinitely, so deleting a
+bottom zero row never changes an earlier column. The shorter of
+two sequences related by proper prefix comes first.
+
+\section{Expansion and comparison}
+
+For clarity, index rows from zero. The row-zero parent of a column
+is the nearest earlier column with a smaller entry in that row.
+For row $m>0$ impose the additional requirement that the parent
+be a strict ancestor in row $m-1$. Ancestors are obtained by
+iterating the corresponding parent map. For the final column $C$
+choose the highest row index $r$ with a parent. If none exists,
+delete $C$. Otherwise write $A=GB_0C$ with $B_0$ beginning at that
+parent $R$. Form $A[k]=GB_0B_1\cdots B_k$. In copy $i$, at row
+$m<r$ and column copied from $D$, add
+\[
+ i(C_m-R_m)
+ \quad\text{if $D=R$ as positions or $R$ is an $m$-ancestor of $D$.}
+\]
+All other entries are copied unchanged. Trim bottom zero rows.
+The empty sequence expands to itself.
+
+We invoke the well-ordering of standard BM4 under expansion
+\cite[Theorem~2.7]{Hunter}. This is the external well-foundedness
+input throughout. In particular every run with the specified counter
+ends. The arguments below do not require an identification with a
+particular proof-theoretic ordinal.
+
+\begin{lemma}[Order and prefixes]\label{order}
+On standard matrices lexicographic order agrees with reachability
+by nonempty descents. For $A\ne\varnothing$, removing its last
+column gives a prefix of $A[k]$, and $A[k]$ is a prefix of $A[l]$
+for $k\le l$. Each step reduces width by at most one.
+\end{lemma}
+\begin{proof}
+The prefix statements follow directly from copying. A proper step
+decreases lexicographic order. If there is a first new copy, its
+first column agrees with $C$ below index $r$ and is strictly
+smaller at $r$. Otherwise the result is a proper prefix.
+A prefix is reachable by expansions at zero. For completeness,
+all descendants of a given matrix are comparable by well-founded
+induction. Two proper descendants lie below two immediate expansions,
+the smaller of which is a prefix of the larger. Both are therefore
+descendants of the larger expansion, where induction applies.
+Since $S_{h+1}[1]=S_h$, any two standard matrices have a common
+seed above them. This also explains the order convention used in
+\cite[Lemmas~2.1--2.3]{Hunter}.
+\end{proof}
+
+\begin{lemma}[Hitting a smaller matrix]\label{hit}
+If $M\lex A$ are standard and $w(M)\le x+2$, the run from $(A,x)$
+visits $M$ at a counter strictly greater than $x$.
+For each fixed $A$, $V(A,x)$ is strictly increasing in $x$. Hence
+\[
+       M\lex A,\quad w(M)\le x+2,\quad y\le x
+             \quad\Longrightarrow\quad V(M,y)<V(A,x).
+\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{order}, $M$ is at or below some $A[k]$. If $k\le x+1$,
+then $M$ is at or below $A[x+1]$. This still holds if all expansions
+agree. Otherwise, for $k>x+1$, $A[x+1]$ is a prefix of $A[k]$
+of width at least $1+(x+1)=x+2$. A sequence of width at most
+that prefix length cannot lie strictly between the prefix and its
+extension. Thus the next step cannot skip $M$. The counter increases,
+so the same argument applies until the run reaches $M$, as termination
+precludes staying above it forever.
+
+For strict increase use well-founded induction on $A$. The empty
+case is immediate. For $x<y$, $A[x+1]$ is a prefix of $A[y+1]$.
+A run from the latter must visit this prefix since steps retain all
+but the last column and width falls by at most one. The counter
+there is at least $y+1>x+1$. Apply the induction hypothesis to
+the prefix. The final inequality follows from the two assertions.
+\end{proof}
+
+The width restriction matters. For instance $S_2$ exceeds
+$\texttt{(0)(1)(2)}$ in the order, yet $F_2(0)=5$, while the
+smaller matrix reaches three copies of $\texttt{(0)(1)}$ at
+counter two, forcing output at least eight.
+
+\begin{corollary}[Membership and evaluation]\label{effective}
+Standardness is decidable. Both length envelopes in Section~\ref{codes}
+are computable.
+\end{corollary}
+\begin{proof}
+A positive-height standard matrix begins with a two-column seed
+$S_j$ for $1\le j\le s(A)$, allowing padding. Indeed a step on
+width at least three preserves these columns. A step on $S_j$ with
+positive index gives the staircase of columns $0,1,\ldots,k$
+constant down $j-1$ rows. At index zero it leaves one zero column.
+A zero-height matrix cannot regain height. This proves the invariant
+from the seeds, and shows that width two and positive height force
+$S_{s(A)}$.
+
+For a normalized candidate $M$ of height $s$, every standard
+possibility is strictly below $S_{s+1}$, by the invariant and the
+padded comparison. Run from this seed at counter $w(M)$ and test
+for a visit to $M$. A visit certifies generation and the hitting
+lemma guarantees a visit for standard $M$. This terminating procedure
+need not be feasible. Finite parsing, the membership test and total
+evaluation now suffice to maximize over a length bound.
+\end{proof}
+
+\section{The gain from one more row}
+
+\begin{lemma}[Passage through a prefix]\label{pass}
+If a word has $p$ columns with positive first entry after a specified
+prefix, the counter at the first visit to that prefix is at least
+$2^p$ times the current counter.
+\end{lemma}
+\begin{proof}
+Partition the run at the first visits to successively shorter
+original prefixes, removing one original column at a time from right
+to left. This visit exists by
+termination and retention. At counter $t$ a positive last column has
+a row-zero parent because the initial column is zero. Its replacement
+appends at least $t+1$ columns to the preceding prefix. The expansion
+and at least $t+1$ further steps raise the counter to at least
+$2t+2$. Other passages cannot decrease the counter. Multiply the
+bounds over the original columns.
+\end{proof}
+
+\begin{theorem}[Row estimate]\label{row}
+For $r,x\ge1$, the run from $(S_{r+1},x)$ visits $S_r$ at some
+counter $t$ satisfying
+\[
+ t\ge (x+2)2^{2x+1},\qquad F_{r+1}(x)=F_r(t).
+\]
+Also $F_1(x)=2x+3$ for $x\ge0$, $F_2(x)\ge(x+2)2^{2x+2}$
+for $x\ge1$, and $F_2(1)\ge4\cdot2^{15}$.
+\end{theorem}
+\begin{proof}
+The first expansion produces the staircase $0,1,\ldots,x+1$
+of height $r$. Its last column has the preceding column as parent
+in every row. The second expansion deletes the last column and
+appends $x+2$ copies of the column with entries $x$, modified only
+by nonnegative increments. There are now $2x+3$ columns, all but
+the first positive in row zero, at counter $x+2$. After the prefix
+$S_r$ there are $2x+1$ positive columns. Apply Lemma~\ref{pass}.
+Counting through the empty prefix instead gives the stated general
+bound for $F_2$.
+
+For $S_1$ the first expansion leaves $x+2$ zero columns at
+counter $x+1$. For $S_2(1)$, writing a row as a string, the first
+three states after expansion are
+\[
+ (012,2),\qquad (01111,3),\qquad ((0111)^5,4).
+\]
+The last has fifteen positive entries. Apply Lemma~\ref{pass}.
+\end{proof}
+
+Every positive-height standard run visits $S_1$. It first reaches
+width two with the original seed prefix intact and then passes
+through each lower seed by the row estimate, using
+$S_{r+1}[1]=S_r$ if the counter is zero. Thus every such output
+is odd. This arithmetic restriction will be useful for translation
+costs.
+
+\section{Exact length envelopes}\label{codes}
+
+For a description system $\Leg$, let $K_{\Leg}(v)$ be the minimum
+length naming $v$ and $G_{\Leg}(N)$ the largest output at cost at
+most $N$, adjoining zero. We count characters, including the
+initial counter. Leading zeroes are disallowed and zero takes one
+digit. The blank matrix is legal, so every natural has a name.
+We use two spellings with no spaces.
+
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule
+System & Example for $S_3$ at $9$ & Cost lower bound\\
+\midrule
+Decimal $\Leg_{10}$ & \texttt{(0,0,0)(1,1,1)[9]} & $(2s+1)w+2+e$\\
+Binary entries $\Leg_2$ & \texttt{\#000\#111@1001} & $(s+1)w+1+e$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Here $s,w$ are normalized height and width, and $e$ is the number
+of digits of the argument in the specified base. In decimal use
+parentheses around each column, commas between entries and square
+brackets around the argument. An empty column is \texttt{()}.
+In the second spelling begin each column with \texttt{\#}, write
+zero or one as a single digit, and enclose the binary digits of
+a larger entry in two stars, as in \texttt{*101*}. Write \texttt{@}
+before the binary argument. This is a finite-alphabet symbol count,
+not a count of binary channel bits. Both bounds are exact on seeds.
+In either spelling a zero-height input has value $x+w$, smaller
+than $a^{N-c}$ for base $a$ and argument punctuation cost $c$
+(two or one respectively), since $x<a^e$ and $e+w\le N-c$.
+
+\begin{theorem}[Decimal optimum]\label{decimal}
+For $h\ge2$ and $1\le e\le4$,
+\[
+ \boxed{G_{\Leg_{10}}(4h+4+e)=F_h(10^e-1).}
+\]
+Thus for every $N\ge13$ a maximizer uses two columns and the
+largest height leaving room for at least one digit. Spend all
+remaining digits on nines.
+\end{theorem}
+\begin{proof}
+Write $N=4h+4+e$. The proposed description fits exactly. First
+suppose $h\ge3$. Let $t_d$
+be its counter at the first visit to $S_{h-d}$ for $0\le d<h$.
+The row estimate gives
+\[
+ t_0+1=10^e,\qquad t_d+1\ge10^{e+5d}
+\]
+since $2^{2x+1}\ge10^5$ for $x\ge9$. From the second descent
+onwards we can use $10^{12}$ in place of $10^5$, since then
+$x\ge20$ and $2^{41}>10^{12}$. In particular
+$t_{h-1}+1\ge10^{e+5+12(h-2)}\ge10^{N-2}$ for $h\ge3$.
+So $F_1(t_{h-1})$ beats all zero-height descriptions.
+
+A competitor of positive height $s$ has $s\le h$. If it has
+width two it is $S_s$ and can spend at most $4(h-s)+e$ digits
+on its argument. Its counter is therefore at most $t_{h-s}$,
+so strict increase in the argument suffices.
+
+For width $w\ge3$, put $d=h-s$. The available digits $f$ satisfy
+\[
+ 1\le f\le 4h+2+e-(2s+1)w\le 4d+e-2s-1 .
+\]
+Thus $d\ge1$ and $f\le e+5(d-1)$, the latter since $d+2s\ge4$
+when $h\ge3$. The competitor's input is at most $t_{d-1}$.
+Also $w\le t_{d-1}+2$. Indeed $(2s+1)w\le4s+4d+1+e$
+gives $w\le 3+2d$ using $s\ge1$, $e\le4$ and $d\ge1$,
+and $10^{1+5(d-1)}\ge 2+2d$ by induction.
+The competitor lies strictly below $S_{s+1}$, which is reached at
+$t_{d-1}$. Lemma~\ref{hit} proves strict domination in this case.
+
+For $h=2$ write $x=10^e-1\ge9$. At $x=9$, the second state consists of the columns $0$
+through $8$ followed by twelve nines. At the next step the bad
+block starts at the eight and ends immediately before the final
+nine. This block has twelve positive columns and is copied twelve
+more times. Hence the counter before termination is at least
+$12\cdot2^{144}$. By monotonicity this alone beats the zero-height
+bound for every $13\le N\le16$. Width two is covered by the same
+argument-digit comparison as above. Wider competitors have height one.
+If $w\ge4$ they have at most $e-2$ digits and $w\le5$, so apply
+Lemma~\ref{hit} directly from $S_2$. If $w=3$, they have at most
+$e+1$ digits. They are at or below the prefix $012$ of the first
+staircase. Indeed every such word lies below $S_2$, hence at or
+below one of its immediate expansions, all of which are staircases.
+The run from $S_2$ at $x$ visits $012$ at counter at least
+$(x+1)2^{x-1}>10^{e+1}$ by Lemma~\ref{pass}. Strict increase
+and Lemma~\ref{hit} finish the comparison.
+\end{proof}
+
+\begin{theorem}[Binary-entry optimum]\label{binary}
+For $h\ge2$ and $b\in\{0,1\}$,
+\[
+             \boxed{G_{\Leg_2}(2h+4+b)=F_h(2^{1+b}-1).}
+\]
+\end{theorem}
+\begin{proof}
+Write $N=2h+4+b$, and use the same visit counters. Theorem~\ref{row}
+gives $t_{d+1}\ge4(t_d+1)$ whenever the next seed has positive
+height. Thus $t_d\ge I_d=2^{2d+1+b}-1$. For $d\ge1$ we also have
+$I_d\ge 2d+5+b$ by induction. For $h=2$, the bound on $F_2(1)$
+beats $2^N$. For $h\ge3$, take $d=h-2$. Since
+$2I_d+2\ge N$, $F_2(t_d)\ge2^N$. This settles height zero.
+
+At width two and height $s>0$, at most $2(h-s)+1+b$ digits remain.
+Thus the initial counter is at most $I_{h-s}$ and the proposed
+seed wins. At width $w\ge3$ put $d=h-s-1$. We have $s<h$ since
+$3(h+1)+2>N$ for $h\ge2$. The digit count satisfies
+\[
+ 1\le f\le 2h+3+b-(s+1)w\le 2d+1+b .
+\]
+Also $w\le I_d+2$. For $d=0$, the cost gives $hw\le2h+2+b$,
+so $w\le3$. For $d\ge1$, $(s+1)w\le 2(s+1)+2d+2+b$
+gives $w\le d+4$. Now apply Lemma~\ref{hit} from $S_{s+1}$
+at counter $t_d$. This proves the upper bound, and the displayed
+seed is available at equality in the budget.
+\end{proof}
+
+\begin{corollary}[Short budgets]
+In decimal the maximum is $10^{N-2}-1$ for $3\le N\le11$.
+At $N=12$ the maximizer is \texttt{(0)(1)(2)[9]}.
+In binary-entry notation the maximum is $2^{N-1}-1$ for
+$2\le N\le7$. Smaller budgets have no names.
+\end{corollary}
+\begin{proof}
+Below the stated exceptional decimal length and below eight in
+binary, the only possible positive height is one and the only
+possible positive-height form is $S_1$. Its value $2x+3$ loses to
+the blank matrix with all available digits maximal, since its two
+columns alone cost six decimal or four binary-entry symbols.
+At decimal length twelve, width three first becomes possible with
+one digit. The staircase comparison in Theorem~\ref{decimal} puts
+$012$ at the top of this class, and it is standard since $S_2[2]$
+is precisely $012$. At counter nine, two expansions give
+$0\,1^{11}$ and then $(0\,1^{10})^{12}$ at counter eleven.
+The output is at least $11\cdot2^{120}$, beating both the blank
+and the width-two alternatives.
+\end{proof}
+
+These results allow arbitrary standard matrices as competitors.
+In particular they are stronger than optimizing over a list of
+two-column inputs. Neither theorem estimates output size by
+assigning an ordinal to a matrix.
+
+\section{Optimal value-preserving translation}
+
+Extend each literal language by one shorthand for a repeated row.
+In decimal write \texttt{h[x]} with $h\ge1$ in decimal, so
+\texttt{3[9]} denotes the first example in Section~\ref{codes}.
+In the binary-entry system write the two positive-length digit
+strings for $h,x$ separated by \texttt{@}. A macro begins with a
+digit, which no literal does. Denote the extensions by $\Mac_a$.
+The interpreter expands $h$ into the seed $S_h$ and makes no
+other change. Following Paper I \cite{I}, set
+\[
+ \tau_{\mathcal A\to\mathcal B}(N)
+     =\max\{K_{\mathcal B}(v):K_{\mathcal A}(v)\le N\}.
+\]
+
+\begin{theorem}[Exact cost of removing the abbreviation]\label{macro}
+For $N\ge4$,
+\begin{align*}
+ \tau_{\Mac_{10}\to\Leg_{10}}(N)&=4\cdot10^{N-3}+1,&
+ G_{\Mac_{10}}(N)&=F_{10^{N-3}-1}(9),\\
+ \tau_{\Mac_2\to\Leg_2}(N)&=2^{N-1}+2,&
+ G_{\Mac_2}(N)&=F_{2^{N-2}-1}(1).
+\end{align*}
+In both bases $\tau_{\Leg_a\to\Mac_a}(N)=N$ for $N\ge4$.
+\end{theorem}
+\begin{proof}
+Let $(a,c,l)$ be $(10,2,4)$ or $(2,1,2)$, where $l$ is the
+length increment per seed row. With $i$ height digits a macro
+has $h\le a^i-1$ and at most $N-c-i$ argument digits. Writing
+out its literal costs at most
+\[
+       l(a^i-1)+2+N-i .
+\]
+This is strictly increasing in $i$, so the maximum occurs at
+$i=N-c-1$. Put $H=a^{N-c-1}-1$. The bound $L=lH+3+c$
+also covers literals unchanged. The macro for $S_H$ at $a-1$
+achieves $G_{\Leg_a}(L)$ by the corresponding optimum theorem,
+hence it maximizes the extended language too.
+
+It remains to rule out a cheaper description of that \emph{value}.
+In decimal, the maximum at $L-1$ is $F_{H-1}(9999)$.
+The row estimate from $S_H$ at 9 reaches $S_{H-1}$ at a counter
+strictly above 9999. In binary the preceding maximum is
+$F_{H-1}(3)$, and the row estimate from argument one again gives
+strict inequality. The hypotheses of both preceding-budget formulas
+hold even for $N=4$, since $H\ge9$ or $H\ge3$, respectively.
+Thus the target complexity is exactly $L$.
+
+In reverse the identity costs at most $N$. Take the even value
+$a^{N-c-1}$, of literal length $N$ with blank matrix. No positive
+height can name it by the parity observation. No zero-height name
+of length below $N$ can reach it by the digit bound.
+\end{proof}
+
+For example, a twenty-character decimal abbreviation with seventeen
+nines before \texttt{[9]} requires exactly $400{,}000{,}000{,}000{,}000{,}001$
+literal characters for its value. This is an equality about a shortest
+description, independent of any attempt to evaluate that integer.
+The exponential change occurs under identical expansion rules.
+
+At the short boundary, the three-symbol binary macro
+\texttt{1@1} names five. This is the maximum there and its
+shortest literal is \texttt{@101}, of length four. It is the
+only nonempty budget below four at which a macro is available.
+
+\begin{theorem}[Changing the literal alphabet]\label{alphabet}
+For the two literal languages,
+\[
+ \tau_{\Leg_2\to\Leg_{10}}(N)=2N+O(1),\qquad
+ \tau_{\Leg_{10}\to\Leg_2}(N)=(\log_2 10)N+O(1).
+\]
+\end{theorem}
+\begin{proof}
+In the first direction each entry can be written in decimal
+with its following comma or closing parenthesis using at most
+twice its cost in the binary-entry notation. The opening
+parenthesis replaces a column marker. The counter costs at most
+its original length plus one. For the lower bound take
+$N=2h+4+b$ with $h\ge5$ and $b=0,1$. The winner reaches
+$S_{h-1}$ at counter at least 24 by Theorem~\ref{row}. At
+$S_{h-2}$ the counter therefore exceeds 9999. The value beats
+$F_{h-2}(9999)=G_{\Leg_{10}}(4h)$. Its decimal length is at least
+$4h+1\ge 2N-9$.
+
+In the other direction put $a=\log_2 10$. A decimal entry of $k$
+digits converts to at most $ak+3\le a(k+1)$ symbols, including
+both stars when needed. Charge the extra decimal character to
+the following comma or closing parenthesis. The column markers
+and counter respect the same factor, up to a constant. For a
+matching lower bound the blank decimal name for $10^{N-3}$ has
+length $N$. The value is even for $N\ge4$, forcing height zero.
+The zero-height bound then requires at least $a(N-3)+1$ binary-entry
+symbols. Thus different values witness the two leading constants.
+\end{proof}
+
+\section{Comparison with machine descriptions}
+
+Let $U$ be an optimal plain binary machine for numerical outputs,
+and $\BB_U(N)$ its maximum halting output within $N$ bits. For
+either base and either grammar $\mathcal A$, there are constants
+$c,C$ such that for all sufficiently large $N$,
+\[
+ \tau_{\mathcal A\to U}(N)=\Theta(N),\qquad
+ \BB_U(N)<\tau_{U\to\mathcal A}(N+c),\qquad
+ \tau_{U\to\mathcal A}(N)\le C+\lceil\log_2(\BB_U(N)+1)\rceil .
+\]
+The interpreter gives the linear upper bound, and blank matrices
+name exponentially many values, giving the matching counting
+bound. For the reverse lower bound, run a winning $U$-program to
+obtain $b=\BB_U(N)$. A fixed wrapper can then compute
+$G_{\mathcal A}(b)+1$ by Corollary~\ref{effective}, escaping every
+target description of length at most $b$. The upper bound uses
+blank-matrix numerals. In particular the envelopes here are total
+computable functions, eventually strictly dominated by $\BB_U$.
+These results give no fixed-input comparison with other named
+combinatorial functions such as TREE.
+
+\clearpage
+\section{Checks and limitations}
+
+\paragraph{Constructing a maximizer.}
+The script \texttt{winner.mjs} takes a character budget, base
+(10 or 2) and mode (\texttt{literal} or \texttt{macro}).
+It constructs a winning word without evaluating its output.
+Running \texttt{node winner.mjs 20 10 macro} gives the last
+decimal example below.
+
+\begin{center}
+\begin{tabular}{@{}rrllr@{}}
+\toprule
+Base & Budget & Mode & Maximizer & Minimum literal length\\
+\midrule
+10 & 11 & literal & \texttt{[999999999]} & 11\\
+10 & 12 & literal & \texttt{(0)(1)(2)[9]} & 12\\
+10 & 13 & literal & \texttt{(0,0)(1,1)[9]} & 13\\
+10 & 20 & literal & \texttt{(0,0,0)(1,1,1)[9999]} & 20\\
+10 & 20 & macro & \texttt{99999999999999999[9]} & $4\cdot10^{17}+1$\\
+2 & 8 & literal & \texttt{\#00\#11@1} & 8\\
+2 & 8 & macro & \texttt{111111@1} & 130\\
+\bottomrule
+\end{tabular}
+\end{center}
+The literal maxima increase strictly across successive nonempty
+budgets. Within a seed height this follows from strict increase
+in the argument. At height changes the row estimate beats the
+preceding maximum, and the short-budget comparisons above are
+strict at each transition. Thus the literal winner also has
+minimum literal cost equal to its budget.
+
+\paragraph{Lean.}
+\texttt{PaperIX.lean} uses the standard library of Lean 4.35.0.
+The theorem \texttt{amplify} counts active passages, and
+\texttt{derive\_seed} turns passage hypotheses into numerical bounds.
+The theorem \texttt{envelope} solves the binary optimization for
+three classes of competitors under explicit hypotheses.
+\texttt{previous}, \texttt{unpack} and \texttt{macro\_lower}
+check the preceding budget and binary translation bounds.
+The abstract no-skipping argument is also checked. The BM4 rules,
+their correspondence with those hypotheses, the decimal theorem
+and the machine comparison are mathematical arguments.
+
+\paragraph{Finite checks.}
+Run \texttt{node check.mjs}. One implementation follows parent
+chains and another constructs ancestor sets. Starting at seeds of
+heights one through five, close under indices zero through four,
+retaining results of width at most six and entries at most twelve.
+The implementations agree on 17,155 expansions from 3,431 distinct
+states. The script also checks 161,120 prefix comparisons, the
+initial traces used above and the digit and width inequalities
+for 20,433 binary and 8,836 decimal budget shapes through length
+128, starting at lengths 8 and 17 respectively. It separately
+checks the short decimal traces. These finite tests do not establish well-foundedness.
+
+\paragraph{Scope.}
+We specify the length charges and introduce the row abbreviation. The results
+require full rectangular columns, charged argument digits, the
+standard generated domain and the specified counter update.
+Free dimensions, omitted entries, general expressions inside cells
+or a different activation require separate estimates. This
+AI-assisted working draft has not been independently peer-reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{Hunter} R.~Hunter,
+\href{https://arxiv.org/abs/2307.04606v3}{Well-Orderedness of the
+Bashicu Matrix System}, arXiv:2307.04606v3, 2024.
+\bibitem{Fish} Fish, \href{https://kyodaisuu.github.io/basmat/definition.html}
+{Definition of Bashicu Matrix}, steps 1--3, and
+\href{https://gyafun.jp/ln/basmat.cgi}{Bashicu Matrix Calculator}.
+\bibitem{I} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth}
+{Meta-Logical Growth}, Paper I, growth envelopes and optimal
+translation costs.
+\end{thebibliography}
+\end{document}
