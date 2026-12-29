@@ -1,0 +1,434 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\cost}{\operatorname{cost}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\level}{\mathcal L}
+\newcommand{\plug}{\operatorname{plug}}
+\newcommand{\gap}{\operatorname{gap}}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER X \quad / \quad WORKING DRAFT}\\[8pt]
+{\Large\bfseries Recursive compression of numerical descriptions}\\[4pt]
+{\large Exact translation costs at every depth and an application to BM4}
+\end{center}
+\begin{abstract}
+A numerical description can supply a parameter of a second description.
+We give sufficient conditions under which the largest output and the
+worst cost of eliminating any number of these nested operations have
+the same witness. The proof translates all shorter words with the
+same additive allowance. For standard Bashicu matrices the new operation
+takes an evaluated expression as the height of a two-column seed.
+Each extra layer separates the envelopes under every affine rescaling.
+Unbounded finite nesting gives a further strict separation. Across
+all depths the first missing natural is unchanged. We give a counterexample showing why the growth condition on the
+literal cost matters even when every individual substitution is sharp.
+\end{abstract}
+
+\section{From repeated rows to computed heights}
+
+Paper IX \cite{IX} treats literal BM4 columns and a shorthand for a
+decimal number of identical rows. Here the height can itself be the
+output of an entire expression. For instance,
+\[
+                 \texttt{[999][9][9][9][9][9]}
+\]
+is a twenty-character word. Start with the natural 999. At each
+following bracket use the previous value as the height $h$ of
+$S_h=(0^h)(1^h)$, and evaluate that seed at the new counter.
+There are five such calls. The counter in a suffix is a literal
+decimal integer. No evaluation rule is applied recursively to itself
+at the same syntax depth.
+
+We ask two questions. Which split between the inner word and the
+last counter maximizes the result? When the target only allows $j$
+nested calls, how much space must one allow to translate \emph{every}
+source word up to length $N$? For systems $A,B$ write
+\[
+ G_A(N)=\max(\{0\}\cup\{v:K_A(v)\le N\}),\qquad
+ \tau_{A\to B}(N)=\max_{K_A(v)\le N}K_B(v)
+\]
+with the same empty maximum convention. Here $K_A$ is shortest
+description length as in Paper I \cite{I}. Only values occurring
+in the source need a target name. We allow every such name, with no
+requirement to preserve the original syntax or computation trace.
+
+\section{A general compression theorem}
+
+A language $L$ is described by a relation $L(n,v)$ meaning that $v$
+has a name of length at most $n$. We assume monotonicity in $n$ and
+finite sets of values per budget. For a literal language $L_0$ fix a
+minimum budget $m$. Each budget $n\ge m$ has an attained maximum
+$g(n)\ge n$ and $g$ is strictly increasing there. There are no
+shorter names. Symbols below denote nonnegative integers.
+
+Fix a minimum suffix length $q>0$. A relation $P(h,t,v)$ specifies
+that parameter $h$ can produce $v$ by some suffix of cost at most
+$q+t$. Require a function $c$ with
+\begin{align}
+ P(h,t,v)&\ \Longrightarrow\ L_0(c(h)+t,v),\label{decode}\\
+ P(h,0,g(c(h)))&\quad (h\ge m),\label{tight}\\
+ c(k)-c(h)&\ge k-h \quad(k\ge h),\qquad c(h)\ge h+q\quad(h\ge m).
+ \label{slope}
+\end{align}
+The first inequality in (\ref{slope}) uses ordinary integer differences
+and applies also below $m$. In (\ref{decode}) the cost is an upper
+bound in the base language. In (\ref{tight}) a cheapest suffix attains
+the literal record at the indicated budget. This is a substantive
+semantic condition. A decompression routine alone need not give it.
+
+Let $U(L)$ contain all literal names and all words obtained by applying
+one suffix to a name in $L$. Formally,
+\[
+ U(L)(N,v)\ \Longleftrightarrow\
+ L_0(N,v)\ \lor\
+ \exists i,h,t\ [i+q+t\le N\ \land\ L(i,h)\ \land\ P(h,t,v)] .
+\]
+Put $L_{d+1}=U(L_d)$, $L_\infty=\bigcup_{d<\omega}L_d$, and write
+$G_d$ for the respective maxima. The levels are nested. The argument
+requires no monotonicity of actual values in $h$ or the suffix data.
+
+\begin{theorem}[Exact envelope]\label{rec}
+Every level has strictly increasing attained maxima from $m$ on,
+with $G_d(n)\ge n$. For finite depth,
+\[
+ G_{d+1}(N)=
+ \begin{cases}
+ g(N)&m\le N<m+q,\\
+ g(c(G_d(N-q)))&N\ge m+q .
+ \end{cases}
+\]
+The same equation holds with both subscripts replaced by $\infty$.
+A maximizing word in the second case uses a maximizing inner word
+and a minimum-length suffix.
+\end{theorem}
+\begin{proof}
+Induct on depth. Put $n=N-q\ge m$. For a composite word naming
+$v$, write $i,h,t$ as in the definition. By strict increase on
+integer arguments,
+\[
+ G_d(n)\ge G_d(i)+n-i\ge h+t.
+\]
+Consequently $c(h)+t\le c(G_d(n))$. The proposed literal budget
+also covers the raw words since $c(G_d(n))\ge n+q$. This proves
+the upper bound by (\ref{decode}). For equality use (\ref{tight}).
+Strict increase and the lower estimate follow from (\ref{slope})
+and strict increase of $g$, including the transition at $m+q$.
+For the union observe that a word of length at most $N$ uses at
+most $\lfloor(N-m)/q\rfloor$ suffixes. Maximization therefore
+stabilizes at a finite level and the recurrence passes to the union.
+\end{proof}
+
+\begin{theorem}[Exact costs between levels]\label{transfer}
+Let $j,d\ge0$, $n\ge m$ and $N=n+(j+1)q$. Then
+\[
+ \boxed{\tau_{d+1+j\to j}(N)=c(G_d(n))+jq=:T,\qquad
+            G_{d+1+j}(N)=G_j(T).}
+\]
+The formulas hold for source $\infty$ with $G_\infty(n)$ on the
+right. At shorter nonempty budgets both systems have identical
+values within each budget and $\tau=N$. In the other direction inclusion gives an upper bound of $N$.
+\end{theorem}
+\begin{proof}
+A transfer from depth $a$ to $b$ at $u$ with slack $s$ consists of
+\[
+ \text{for every } k\le u,\quad L_a(k,v)\Rightarrow L_b(k+s,v),
+ \qquad G_a(u)=G_b(u+s).
+\]
+Take $u=n+q$, $s=c(G_d(n))-u\ge0$. First remove all suffixes
+of a word of depth at most $d+1$. For a last step with
+$i+q+t\le k$ the proof of Theorem~\ref{rec} gives the stronger
+estimate
+\[
+ c(h)+t\le c(G_d(n))-(n-i)+t\le k+s.
+\]
+Literal words are covered directly. The endpoint equality is the
+recurrence. Thus we have a transfer from $d+1$ to zero.
+
+Any transfer lifts from $a,b,u$ to $a+1,b+1,u+q$ with the
+\emph{same} slack. Keep the outer suffix and translate its inner
+word within the allowance. The endpoint equality follows by applying
+$g\circ c$ to both previous maxima. Repeat $j$ times. The endpoint
+winner costs at least $T$ at the target because $G_j$ is strictly
+increasing there. This proves optimality even among translations
+that change all the suffixes. The proof for the union uses finite
+stabilization at both budgets. If $N<m+(j+1)q$ there can be at most $j$ suffixes. Strict
+increase then gives equality of the cost with $N$. Inclusion
+proves the upward bound.
+\end{proof}
+
+\paragraph{When the assumptions fail.}
+Consider literal strings $1^h$ with value $h\ge1$. Set $q=1$,
+$c(h)=2h+5$ for even $h$ and $h+1$ for odd $h$. Give the unique
+suffix at $h$ the value $c(h)$. Equations (\ref{decode}) and
+(\ref{tight}) hold and $c(h)\ge h+1$. At every even budget
+$N\ge4$, the choice $h=N-2$ beats $h=N-1$. The missing condition
+is (\ref{slope}). Even with all conditions, upward translation can
+be cheaper. In the same literal system use $c(h)=2h+1$ everywhere
+and return this value with one suffix. At odd $N\ge3$ the literal
+winner is now cheaper, while $N-1$ still requires $N-1$ symbols.
+In that direction the cost is precisely $N-1$.
+
+\paragraph{A second model.}
+Let the base have two words of each length $k\ge1$, with values
+$k$ and $2k$ (for example, constant binary strings). A suffix of
+length $2+t$ at $h$ names $2(2h+2+t)$. Then $g(k)=2k$,
+$c(h)=2h+2$, $m=1$ and $q=2$ meet all assumptions. Each fixed
+depth has an affine envelope. The union grows exponentially since
+$G_\infty(n+2)=4G_\infty(n)+4$ for $n\ge1$. This example shows
+why strict separation under affine changes of budget needs a further
+growth hypothesis.
+
+\begin{corollary}[Separation]\label{sep}
+If $c(g(n))/n\to\infty$, then for each finite $j$ and constants
+$A,B\in\NN$,
+\[
+              G_{j+1}(N)>G_j(AN+B)
+              \quad\text{for all sufficiently large }N .
+\]
+The union has the same property against every fixed level.
+\end{corollary}
+\begin{proof}
+Use $d=0$ in Theorem~\ref{transfer}. Its target argument is
+$c(g(N-(j+1)q))+jq$, eventually larger than $AN+B$. Apply strict
+increase (or the empty maximum convention) and inclusion.
+\end{proof}
+
+\section{The BM4 hierarchy}
+
+Use the standard generated matrices, normalization and decimal
+spelling of Paper IX. For the underlying well-ordering see
+Hunter \cite{Hunter}. The counter is incremented \emph{before}
+expansion at each step. Write $F_h(x)$ for the output of the
+height-$h$ seed at $x$. The empty matrix with decimal argument $x$
+is printed \texttt{[x]}. Digits, commas, parentheses and brackets
+each cost one symbol. An extension $E\texttt{[x]}$ is allowed
+exactly when $E$ has positive value $h$. Its output is $F_h(x)$.
+Suffixes associate to the left. The only base expressions are
+literal matrix descriptions, so Paper IX's separate shorthand
+\texttt{h[x]} with bare digits for the height is not a base word
+here. No positive depth is compulsory.
+
+The minimum cost is $m=3$, $q=3$, and $c(h)=4h+5$. A suffix with
+$1+t$ digits costs $3+t$, and the literal spelling of the same
+call costs $4h+5+t$. This checks (\ref{decode}). The domain of
+the suffix relation excludes $h=0$. At $h\ge3$,
+\[
+                        g(4h+5)=F_h(9)
+\]
+by Paper IX, Theorem 4.1. That paper's short-budget comparisons and
+row estimate give strict increase of $g$ from length three onward.
+The blank matrix gives $g(n)\ge 10^{n-2}-1\ge n$. Thus all the
+hypotheses hold.
+
+\begin{theorem}[Computed heights]\label{bm}
+For $d\ge0$ and $N\ge6$,
+\[
+ \boxed{G_{d+1}(N)=F_{G_d(N-3)}(9).}
+\]
+Let $j<k$ be finite, $N\ge 3j+6$ and $t=N-3(j+1)$. Then
+\[
+ \boxed{\tau_{k\to j}(N)=4G_{k-j-1}(t)+5+3j.}
+\]
+Both formulas apply to the union by replacing the outer and inner
+depths with $\infty$. In particular the cost of removing one level
+from depth $j+1$ depends only on $g(t)$ and $j$. Every increase
+in depth gives strict separation under every affine rescaling.
+\end{theorem}
+\begin{proof}
+Apply Theorems~\ref{rec} and \ref{transfer} and
+Corollary~\ref{sep} with the data above.
+\end{proof}
+
+A maximizing word at depth $k$ can be constructed without any
+matrix evaluation. Put $r=\min(k,\lfloor(N-3)/3\rfloor)$.
+Take the literal winner for $N-3r$ from Paper IX and append
+$r$ copies of \texttt{[9]}. Write $f(h)=F_h(9)$. In the union,
+for $N=3r+3+s$, $0\le s<3$, this yields the exact formula
+\[
+               G_\infty(N)=f^r(10^{s+1}-1).
+\]
+Here $f^r$ means iteration. This union allows each finite expression
+and introduces no transfinite computation.
+
+\begin{center}
+\begin{tabular}{@{}cll@{}}
+\toprule
+Depth & A maximizing word at $N=20$ & Value\\
+\midrule
+0 & \texttt{(0,0,0)(1,1,1)[9999]} & $F_3(9999)$\\
+1 & \texttt{(0,0,0)(1,1,1)[9][9]} & $f^2(3)$\\
+2 & \texttt{(0,0)(1,1)[99][9][9]} & $f^2(F_2(99))$\\
+3 & \texttt{[999999999][9][9][9]} & $f^3(10^9-1)$\\
+4 & \texttt{[999999][9][9][9][9]} & $f^4(10^6-1)$\\
+5 or more & \texttt{[999][9][9][9][9][9]} & $f^5(999)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+At $N=14$ the one-layer maximum is \texttt{[999999999][9]}.
+Its shortest literal has $4{,}000{,}000{,}001$ characters. More
+generally the value of the maximizing word has target complexity
+equal to the stated downward cost, even when the target can choose
+another matrix and argument.
+
+\section{An invariant missed by maxima}
+
+Write $M_d(n)=\min\{v:K_d(v)>n\}$. The following calculation also
+settles all remaining upward costs.
+\begin{theorem}\label{missing}
+For every depth including $\infty$, every even $v$ has
+$K_d(v)=2+\operatorname{digits}_{10}(v)$, counting zero as one digit. Hence
+\[
+ M_d(n)=10^{n-2}\quad(n\ge3),\qquad
+ \tau_{i\to j}(n)=n\quad(i\le j,\ n\ge3).
+\]
+\end{theorem}
+\begin{proof}
+Every positive-height BM4 output is odd by the passage through
+$S_1$ in Paper IX. The outermost call of any nonliteral word
+has positive height. A name for an even value must therefore be
+a zero-height literal. At length $n$ it gives less than $10^{n-2}$
+including all steps contributed by empty columns. A blank matrix
+attains the asserted digit length. All values below $10^{n-2}$
+fit, while this even integer does not. For upward cost take the
+even value $10^{n-3}$ if $n\ge4$ and zero if $n=3$. In each case
+its shortest name costs $n$ at every level.
+\end{proof}
+
+In fact, for $n\ge3$, among $0,\ldots,M_d(n)-1$ all integers
+are present. Above that interval every named value lies in one
+residue class modulo two. Agreement of the entire first-missing-value
+function thus coexists with infinitely many inequivalent growth
+envelopes, even using the same literal grammar.
+
+\section{Several parameters and a single deep branch}\label{many}
+
+The preceding translation proof keeps a unary chain. For trees
+there may be several subexpressions at which a translator has to
+remove layers. The following extension controls the sum of the
+extra lengths. This section is a separate model with its own
+notation and assumptions.
+
+Keep the literal conditions of Section~2 with $m\ge1$, and assume
+$g(n+1)\ge2g(n)$ for $n\ge m$. An internal node of arity $k\ge2$
+costs $q+t$ in addition to its $k$ children, where $q\ge1$ is fixed
+and $t\ge0$. Assume tree syntax charges each occurrence, and a
+parent depends on child values alone. Put
+\[
+ b=q+(k-1)m,\qquad
+ W(z)=az+B,\qquad a\ge1,\quad 0\le B<m+b,\quad W(g(m))\ge m+b
+\]
+with integer constants. If the children have values $h_1,\ldots,h_k$,
+require that every available output has a literal description within
+\[
+                W\bigg(\sum_i h_i-(k-1)g(m)\bigg)+t .
+\]
+Use truncated subtraction at zero. When the first child has value
+$h\ge g(m)$ and the others have value $g(m)$, some choice at
+$t=0$ must attain $g(W(h))$. Assume the same menu of nodes at
+each depth. As before, depth counts internal operations on a
+longest path and level zero is literal.
+
+\begin{theorem}[Concentration]\label{manyThm}
+Under the preceding conditions the exact recurrence and downward
+translation formulas of Theorems~\ref{rec} and \ref{transfer} hold
+with $b$ in place of $q$ and $W$ in place of $c$. A maximizing
+tree can spend all budget above the minimum along one branch.
+\end{theorem}
+\begin{proof}
+A positive doubling sequence is increasing and discretely convex:
+its next increment is at least the current value, whereas its
+previous increment is at most the current value. For a convex
+sequence $u$ on budgets starting at $m$, moving one unit from a
+smaller budget above $m$ to a larger budget cannot decrease the
+sum. Thus
+\[
+ \sum_i u(n_i)\le
+ u\Big(m+\sum_i(n_i-m)\Big)+(k-1)u(m).
+\]
+Induct on the depth. Each child envelope has the same value $g(m)$
+at $m$ and doubles thereafter. Applying the inequality to the child
+budgets bounds their adjusted sum by $G_d(N-b-t)$, where $N$ is
+the total budget. The extra $t$ symbols are absorbed by strict
+increase of $W\circ G_d$. At $N\ge m+b$ the resulting literal cost
+$W(G_d(N-b))$ is at least $N$, by the hypothesis at $m$ and
+unit growth. The upper bound is attained by one large child and
+$k-1$ minimum winners. The new envelope doubles both within each
+piece and at the transition, completing the induction.
+
+For a fixed residual source depth $d+1$, define the extra expense
+of flattening to literals by
+\[
+ \delta(u)=
+ \begin{cases}
+ 0 & m\le u<m+b,\\
+ W(G_d(u-b))-u & u\ge m+b .
+ \end{cases}
+\]
+It is nondecreasing and discretely convex. Indeed the first jump
+is at most $a g(m)-1$ because $B<m+b$, and the following
+increment is at least $a g(m)-1$ by doubling. All subsequent
+increments are nondecreasing by convexity of $G_d$.
+
+Keep the first $j$ layers and flatten the subtrees rooted at depth
+$j$. If there are any such subtrees of lengths $u_i$, the retained
+tree has at least $j$ internal nodes. Every internal node of this
+tree costs at least $q$ and adds $k-1$ leaves. Counting a minimum
+of $m$ per leaf, including earlier literal leaves, gives
+$\sum_i(u_i-m)\le N-jb-m$. Hence the sum of the extra expenses
+is at most $\delta(N-jb)$ by convexity and $\delta(m)=0$.
+If there is no such subtree, leave the word unchanged.
+The total cost is at most $W(G_d(N-(j+1)b))+jb$.
+Repeated use of the recurrence matches the source peak to the
+target peak at this exact cost. Strict increase proves optimality,
+and finite stabilization handles the union.
+\end{proof}
+
+For example, take nonempty literal bit strings read as binary
+integers, with leading zeroes allowed. Form a pair
+$\texttt{(}E_1\texttt{,}E_2\texttt{)}$ and let its output be the
+number with $h_1+h_2+3$ binary ones. Here $g(n)=2^n-1$, $m=1$,
+$q=3$, $b=4$, $W(z)=z+4$. The result applies even if one child
+returns zero. Shared subtrees charged only once are outside this
+argument.
+
+\section{Verification and scope}
+
+\texttt{PaperX.lean} checks the transfer argument for an abstract
+\texttt{Frame} in Lean 4.35.0 with the standard library. Theorems
+\texttt{recurrence}, \texttt{exact\_cost} and \texttt{envelope\_shift}
+cover finite layers. Theorems \texttt{stabilize\_at},
+\texttt{short\_cost} and \texttt{unlimited\_exact} handle the union.
+Theorem \texttt{separation} proves the affine comparison for
+nonempty target budgets assuming eventual domination of every
+affine function by $c\circ g$. Theorem \texttt{protected\_cost}
+checks the upward argument given a literal witness excluded by
+all suffixes. Verifying the BM4 hypotheses, including parity and
+growth, uses the mathematical results of Paper IX on paper.
+
+Run \texttt{node levels.mjs 20 all 1} to produce the unbounded
+winner and the exact symbolic cost of translating its value to
+depth one. Run \texttt{node check.mjs} for regression checks and
+90 exhaustive small comparisons in the second model, using a
+backward minimum-cost calculation independent of the formula.
+A further 78 comparisons use the binary tree example restricted
+to literals consisting entirely of ones.
+The general theorem concerns single-parameter nesting with
+(\ref{decode})--(\ref{slope}). The branching theorem of Section~\ref{many} is proved on paper. Sharing and nesting in the counter require separate proofs.
+This AI-assisted working draft has not been independently reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{I} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth/blob/main/paper1/paper1.pdf}
+{Meta-Logical Growth, Paper I}, growth envelopes and translation costs.
+\bibitem{IX} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth/blob/02860bf14bc0d91ad8725714959a13ee1dddbaa0/paper9/paper9.pdf}
+{Meta-Logical Growth, Paper IX}, Sections 2--5.
+\bibitem{Hunter} R.~Hunter,
+\href{https://arxiv.org/abs/2307.04606v3}{Well-Orderedness of the
+Bashicu Matrix System}, arXiv:2307.04606v3, 2024.
+\end{thebibliography}
+\end{document}

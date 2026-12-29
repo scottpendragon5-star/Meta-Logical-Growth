@@ -1,0 +1,349 @@
+import Z2BM4.Equality
+
+-- INSERT PINNED CODE
+
+namespace PaperXI
+open YesMetaZFC.BMS StabilityFrame YesMetaZFC.Logic YesMetaZFC.Logic.FirstOrder
+open Item1SchemaChallenge Item1ArithmeticRoot Item1IntrinsicSevenCompiler
+open Item1IntrinsicQuantified (rank)
+open Item1IntrinsicSevenChallenger (FormulaR sentence comparisonOfArithmetic link externalP)
+open Item1IntrinsicArithmeticLeaves (Arithmetic)
+open Item1Reduction.Oracle (seedMatrix)
+open Z2BM4
+open Fast
+set_option maxHeartbeats 1600000
+
+inductive Plan where
+  | leaf (b : Nat)
+  | mp (a f : Nat) (x y : Plan)
+  | gen (r : Nat) (x : Plan)
+
+namespace Plan
+
+def additive : Plan → Nat
+  | .leaf b => b
+  | .mp a f x y => x.additive + y.additive + a + f + 4
+  | .gen r x => x.additive + r + 5
+
+def cap : Plan → Nat
+  | .leaf b => b
+  | .mp a f x y => max (max (x.cap+2) (y.cap+1)) (max (a+1) (f+1))
+  | .gen r x => max (x.cap+1) (r+3)
+
+def localMax : Plan → Nat
+  | .leaf b => b
+  | .mp a f x y => max (max x.localMax y.localMax) (max (a+1) (f+1))
+  | .gen r x => max x.localMax (r+3)
+
+def depth : Plan → Nat
+  | .leaf _ => 0
+  | .mp _ _ x y => max x.depth y.depth + 1
+  | .gen _ x => x.depth + 1
+
+theorem bounds (p : Plan) :
+    p.cap ≤ p.additive ∧ p.cap ≤ p.localMax + 2*p.depth := by
+  induction p with
+  | leaf b => simp [cap,additive,depth,localMax]
+  | mp a f x y ih jh =>
+    simp only [cap,additive,localMax,depth]
+    omega
+  | gen r x ih =>
+    simp only [cap,additive,localMax,depth]
+    omega
+
+end Plan
+
+variable {I : Structure sig} {T : Theory sig} {F : SortContext sig} {A : OpenFormula sig F}
+
+noncomputable def plan : {G : SortContext sig} → {B : OpenFormula sig G} →
+    (D : HilbertDerivation T G B) → Leaves I [] D → Plan
+  | _,_,.logical_axiom _,p => .leaf p.bound
+  | _,_,.theory_axiom _,p => .leaf p.bound
+  | _,_,@HilbertDerivation.modus_ponens _ _ _ a b x f,p =>
+      .mp (rank a) (rank (a.imp b)) (plan x p.1) (plan f p.2)
+  | _,_,@HilbertDerivation.forall_generalization _ _ _ _ a x,p =>
+      .gen (rank a) (plan x p)
+  | _,_,.free_substitution _ x,p => plan x p
+  | _,_,.free_strengthening x,p => plan x p
+
+theorem exact_accounting (D : HilbertDerivation T F A) (p : Leaves I [] D) :
+    (fastCompile [] D p).bound = (plan D p).cap ∧
+    (compile [] D p).bound = (plan D p).additive := by
+  induction D with
+  | logical_axiom ax => simp [plan,fastCompile,compile,Plan.cap,Plan.additive]
+  | theory_axiom ax => simp [plan,fastCompile,compile,Plan.cap,Plan.additive]
+  | modus_ponens x f ih jh =>
+    obtain ⟨a,b⟩ := ih p.1
+    obtain ⟨c,d⟩ := jh p.2
+    simp only [plan,fastCompile,compile,fastMp,mp,Plan.cap,Plan.additive,a,b,c,d,and_self]
+  | forall_generalization x ih =>
+    obtain ⟨a,b⟩ := ih p
+    simp only [plan,fastCompile,compile,fastGen,generalize,Plan.cap,Plan.additive,a,b,and_self]
+  | free_strengthening x ih =>
+    simpa only [plan,fastCompile,compile,strengthen] using ih p
+  | free_substitution σ x ih =>
+    simpa only [plan,fastCompile,compile,substitute] using ih p
+
+
+
+
+namespace Small
+open Item1IntrinsicQuantified (N read arrowRow)
+open Item1PeirceSetEquality (allowedTheory)
+open Item1IntrinsicArithmeticLeaves (peano)
+
+private noncomputable def env : (G : SortContext sig) → Env fullModel [] G
+  | [] => Env.empty
+  | s::G => (env G).pushFree (Classical.choice (fullModel.nonempty s))
+
+theorem close (a : OpenFormula sig F) (p : Producer fullModel a)
+    (fits : p.bound ≤ rank a + 20) :
+    ∃ q : Producer fullModel (Metatheory.Formula.forall_close a),
+      q.bound ≤ rank (Metatheory.Formula.forall_close a) + 20 := by
+  induction F with
+  | nil => exact ⟨p,fits⟩
+  | cons s G ih =>
+    have r : rank (a.forallFreeTop s) = rank a + 2 :=
+      congrArg Sigma.fst (Item1IntrinsicQuantified.read_all a (env G))
+    let b := fastGen (H := fun _ => []) (p.openIn (fun _ => [])) (fun _ _ => rfl)
+    apply ih _ b.closed
+    change max (p.bound+1) (rank a+3) ≤ rank (a.forallFreeTop s) + 20
+    omega
+
+theorem comp {G : SortContext sig} (φ : OpenFormula sig (N::G)) :
+    ∃ q : Producer fullModel (Formula.fromSentence (free := F)
+      (Item1IntrinsicComprehensionLeaf.sentence φ)),
+      q.bound ≤ rank (Item1IntrinsicComprehensionLeaf.sentence φ) + 20 := by
+  let a := Item1Comprehension.comprehension language.toMembership φ
+  let p : Producer fullModel a := {
+    bound := rank φ + 20
+    emit := fun η _ _ cap fuel {_} k =>
+      ⟨_,Item1IntrinsicStoredSource.sourced φ η cap (by omega) k⟩ }
+  have r : rank a = arrowRow (arrowRow (Item1IntrinsicComprehensionLeaf.iffRank
+      (rank φ) + 2) 0 + 2) 0 :=
+    congrArg Sigma.fst (Item1IntrinsicComprehensionLeaf.sourceType φ (env G))
+  have budget : p.bound ≤ rank a + 20 := by
+    change rank φ + 20 ≤ _
+    simp only [Item1IntrinsicComprehensionLeaf.iffRank,arrowRow] at r
+    omega
+  obtain ⟨q,uq⟩ := close a p budget
+  refine ⟨⟨q.bound,?_⟩,uq⟩
+  intro η V d cap fuel Γ k
+  rw [Source.readSentence] at k
+  exact q.emit Env.empty V d cap fuel k
+
+theorem theory {s : Sentence sig} (ax : Z2 s) (ok : allowedTheory s) :
+    ∃ p : Producer fullModel (Formula.fromSentence (free := F) s),
+      p.bound ≤ 3*rank s + 20 := by
+  cases ax with
+  | nonzero => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .nonzero peano.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | injective => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .injective peano.2.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | predecessor => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .predecessor peano.2.2.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | addZero => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .addZero peano.2.2.2.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | addSucc => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .addSucc peano.2.2.2.2.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | mulZero => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .mulZero peano.2.2.2.2.2.1,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | mulSucc => exact ⟨Item1IntrinsicSevenLeaves.arithmetic .mulSucc peano.2.2.2.2.2.2,
+      Nat.add_le_add_left (by decide : 2 ≤ 20) _⟩
+  | extensionality => exact False.elim (ok rfl)
+  | induction =>
+    exact ⟨⟨20,fun η _ _ wide room {_} k => Item1IntrinsicSevenInduction.source η wide room k⟩,
+      Nat.le_add_left _ _⟩
+  | comprehension φ =>
+    obtain ⟨p,hp⟩ := comp (F := F) φ
+    change ∃ p : Producer fullModel (Formula.fromSentence (free := F) (Item1IntrinsicComprehensionLeaf.sentence φ)), p.bound ≤ 3 * rank (Item1IntrinsicComprehensionLeaf.sentence φ) + 20
+    exact ⟨p, Nat.le_trans hp (by omega)⟩
+
+end Small
+
+open Item1PeirceSetEquality (allowedTheory)
+
+/-- Syntax-only pricing. The logical line uses the fixed template's numeric field. -/
+noncomputable def price : {G : SortContext sig} → {B : OpenFormula sig G} →
+    HilbertDerivation Z2 G B → Plan
+  | _,_,.logical_axiom ax => .leaf (Item1IntrinsicSevenLeaves.logical (I := fullModel) ax).bound
+  | _,_,@HilbertDerivation.theory_axiom _ _ _ s _ => .leaf (3*rank s + 20)
+  | _,_,@HilbertDerivation.modus_ponens _ _ _ a b x f =>
+      .mp (rank a) (rank (a.imp b)) (price x) (price f)
+  | _,_,@HilbertDerivation.forall_generalization _ _ _ _ a x =>
+      .gen (rank a) (price x)
+  | _,_,.free_substitution _ x => price x
+  | _,_,.free_strengthening x => price x
+
+theorem realize (D : HilbertDerivation Z2 F A) (safe : Item1SetTransportTranslation.Safe allowedTheory D) :
+    ∃ p : Leaves fullModel [] D, (plan D p).cap ≤ (price D).cap := by
+  induction D with
+  | logical_axiom ax =>
+    exact ⟨(Item1IntrinsicSevenLeaves.logical ax).openIn _, Nat.le_refl _⟩
+  | @theory_axiom G s ax =>
+    obtain ⟨p,hp⟩ := Small.theory (F := G) ax safe
+    exact ⟨p.openIn _,hp⟩
+  | modus_ponens x f ih jh =>
+    obtain ⟨p,hp⟩ := ih safe.1
+    obtain ⟨q,hq⟩ := jh safe.2
+    refine ⟨⟨p,q⟩,?_⟩
+    simp only [plan,price,Plan.cap]
+    omega
+  | forall_generalization a ih =>
+    obtain ⟨p,hp⟩ := ih safe
+    refine ⟨p,?_⟩
+    simp only [plan,price,Plan.cap]
+    omega
+  | free_strengthening a ih =>
+    obtain ⟨p,hp⟩ := ih safe
+    exact ⟨p,hp⟩
+  | free_substitution σ a ih =>
+    obtain ⟨p,hp⟩ := ih safe
+    exact ⟨p,hp⟩
+
+
+/-- An embedding of one strict seed segment in another forces the height bound. -/
+theorem segment_le {h k : Nat} (f : Matrix.SeedSegment h → Matrix.SeedSegment k)
+    (inc : ∀ a b, GeneratedStrictDescent a.val b.val →
+      GeneratedStrictDescent (f a).val (f b).val) : h ≤ k := by
+  have wo := bm4WellOrdered
+  have no (x : GeneratedArray) : ∀ p : GeneratedStrictDescent x (seedMatrix h),
+      ¬ GeneratedStrictDescent (f ⟨x,p⟩).val x := by
+    induction x using wo.wellFounded.induction with
+    | h x ih =>
+      intro p below
+      have b := wo.transitive below p
+      exact ih _ below b (inc ⟨_,b⟩ ⟨x,p⟩ below)
+  apply Nat.le_of_not_gt
+  intro lt
+  have b : GeneratedStrictDescent (seedMatrix k) (seedMatrix h) := by
+    apply Item1Reduction.below_taller_seed wo
+    simpa [seedMatrix, HeightDescent.height_l, raw_validSeed, seed, trimHeight,
+      supportHeight_replicate_zero, supportHeight_replicate_one] using lt
+  exact no _ b (f ⟨_,b⟩).property
+
+/-- The embedding uses the original challenger, code semantics and ranking. -/
+theorem budget_embedding (φ : FormulaR) (arith : Arithmetic φ)
+    (D : HilbertDerivation Z2 [] (sentence φ)) (p : Leaves fullModel [] D)
+    (total : ∀ x y : Nat, x=y ∨ interprets φ x y ∨ interprets φ y x) :
+    ∃ f : Nat → Matrix.SeedSegment ((plan D p).cap + 4*rank φ + 69),
+      ∀ x y, interprets φ x y ↔ GeneratedStrictDescent (f x).val (f y).val := by
+  let proof := (fastCompile [] D p).closed
+  let comp := comparisonOfArithmetic (R := interprets φ) arith (fun _ _ h => h)
+  let V := Item1IntrinsicSevenChallenger.cap comp proof
+  have bill : V+3 = (plan D p).cap + 4*rank φ + 69 := by
+    change (fastCompile [] D p).bound + (3*rank φ+2) + rank φ + 64 + 3 = _
+    rw [(exact_accounting D p).1]
+    omega
+  rw [← bill]
+  let cmd := link comp proof
+  obtain ⟨f,_,hf⟩ := Item1IntrinsicSourceRanking.embedClosed bm4WellOrdered
+    Item1IntrinsicDescriptorHeap.fullSupply total externalP V _ cmd.1 cmd.2
+  exact ⟨f,hf⟩
+
+theorem height_charge {h : Nat} (φ : FormulaR) (arith : Arithmetic φ)
+    (D : HilbertDerivation Z2 [] (sentence φ)) (p : Leaves fullModel [] D)
+    (total : ∀ x y : Nat, x=y ∨ interprets φ x y ∨ interprets φ y x)
+    (g : Matrix.SeedSegment h → Nat)
+    (cover : ∀ a b, GeneratedStrictDescent a.val b.val → interprets φ (g a) (g b)) :
+    h ≤ (plan D p).cap + 4*rank φ + 69 ∧
+    h ≤ (plan D p).localMax + 2*(plan D p).depth + 4*rank φ + 69 := by
+  obtain ⟨f,hf⟩ := budget_embedding φ arith D p total
+  have low := segment_le (fun a => f (g a)) (fun a b e => (hf _ _).mp (cover a b e))
+  have up := (plan D p).bounds
+  exact ⟨low,by omega⟩
+
+theorem safe_height {h : Nat} (φ : FormulaR) (arith : Arithmetic φ)
+    (D : HilbertDerivation Z2 [] (sentence φ)) (safe : Item1SetTransportTranslation.Safe allowedTheory D)
+    (total : ∀ x y : Nat, x=y ∨ interprets φ x y ∨ interprets φ y x)
+    (g : Matrix.SeedSegment h → Nat)
+    (cover : ∀ a b, GeneratedStrictDescent a.val b.val → interprets φ (g a) (g b)) :
+    h ≤ (price D).localMax + 2*(price D).depth + 4*rank φ + 69 := by
+  obtain ⟨p,hp⟩ := realize D safe
+  have low := (height_charge φ arith D p total g cover).1
+  have up := (price D).bounds
+  omega
+
+theorem every_presentation (P : Presentation) :
+    ∃ D : HilbertDerivation Z2 [] (sentence P.formula),
+    Item1SetTransportTranslation.Safe allowedTheory D ∧
+    ∀ (h : Nat) (g : Matrix.SeedSegment h → Nat),
+      (∀ a b, GeneratedStrictDescent a.val b.val → P.lt (g a) (g b)) →
+      h ≤ (price D).localMax + 2*(price D).depth + 4*rank P.formula + 69 := by
+  let safe := Item1PeirceSetEquality.prepareRestricted P.formula P.arithmetic P.derivation
+  exact ⟨safe.val,safe.property,fun _ g c =>
+    safe_height P.formula P.arithmetic safe.val safe.property P.comparable g c⟩
+
+theorem cofinal_cost (h : Nat) :
+    ∃ (P : Presentation) (g : Matrix.SeedSegment h → Nat),
+     (∀ a b, GeneratedStrictDescent a.val b.val → P.lt (g a) (g b)) ∧
+     (∃ D : HilbertDerivation Z2 [] (sentence P.formula),
+        Item1SetTransportTranslation.Safe allowedTheory D) ∧
+     ∀ D : HilbertDerivation Z2 [] (sentence P.formula),
+       Item1SetTransportTranslation.Safe allowedTheory D →
+       h ≤ (price D).localMax + 2*(price D).depth + 4*rank P.formula + 69 := by
+  obtain ⟨P,g,hg⟩ := fixedHeightCovers h
+  obtain ⟨D,ok,_⟩ := every_presentation P
+  exact ⟨P,g,hg,⟨D,ok⟩,fun D' good =>
+    safe_height P.formula P.arithmetic D' good P.comparable g hg⟩
+
+
+/-- A real Hilbert proof family with repeated subproofs. -/
+def pad (D : HilbertDerivation Z2 F A) : Nat → HilbertDerivation Z2 F A
+  | 0 => D
+  | n+1 => .modus_ponens (pad D n)
+      (.modus_ponens (pad D n) (.logical_axiom (.weakening A A)))
+
+theorem pad_safe (D : HilbertDerivation Z2 F A)
+    (ok : Item1SetTransportTranslation.Safe allowedTheory D) (n : Nat) :
+    Item1SetTransportTranslation.Safe allowedTheory (pad D n) := by
+  induction n with
+  | zero => exact ok
+  | succ n ih =>
+    rw [pad]
+    exact ⟨ih, ih, by intro h; cases h⟩
+
+noncomputable def padLeaves (D : HilbertDerivation Z2 F A) (p : Leaves fullModel [] D) :
+    (n : Nat) → Leaves fullModel [] (pad D n)
+  | 0 => p
+  | n+1 => ⟨padLeaves D p n,padLeaves D p n,
+      (Item1IntrinsicSevenLeaves.logical (.weakening A A)).openIn _⟩
+
+noncomputable def paddedPlan (D : HilbertDerivation Z2 F A) (p : Leaves fullModel [] D)
+    (n : Nat) := plan (pad D n) (padLeaves D p n)
+
+theorem exponential_gap (D : HilbertDerivation Z2 F A) (p : Leaves fullModel [] D) :
+    ∃ C : Nat, ∀ n, 2^n ≤ (paddedPlan D p n).additive + 1 ∧
+                      (paddedPlan D p n).cap ≤ C + 4*n := by
+  let a := rank A
+  let b := rank (A.imp A)
+  let c := rank (A.imp (A.imp A))
+  let t := (Item1IntrinsicSevenLeaves.logical (I := fullModel) (.weakening A A)).bound
+  refine ⟨(plan D p).cap + a + b + c + t + 5,?_⟩
+  intro n
+  induction n with
+  | zero =>
+    change 1 ≤ (plan D p).additive + 1 ∧ (plan D p).cap ≤ _
+    omega
+  | succ n ih =>
+    have e : paddedPlan D p (n+1) = Plan.mp a b (paddedPlan D p n)
+        (.mp a c (paddedPlan D p n) (.leaf t)) := by
+      simp only [paddedPlan,padLeaves,pad,plan]
+      rfl
+    rw [e,Nat.pow_succ]
+    simp only [Plan.additive,Plan.cap]
+    omega
+
+end PaperXI
+#print axioms PaperXI.Plan.bounds
+#print axioms PaperXI.Small.comp
+#print axioms PaperXI.pad_safe
+#print axioms PaperXI.segment_le
+#print axioms PaperXI.exponential_gap
+#print axioms PaperXI.exact_accounting
+#print axioms PaperXI.budget_embedding
+#print axioms PaperXI.height_charge
+#print axioms PaperXI.realize
+#print axioms PaperXI.safe_height
+#print axioms PaperXI.every_presentation
+#print axioms PaperXI.cofinal_cost

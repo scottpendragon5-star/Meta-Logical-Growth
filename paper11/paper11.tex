@@ -1,0 +1,508 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in,top=0.9in,bottom=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,array}
+\usepackage[colorlinks=true,linkcolor=blue,urlcolor=blue,citecolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\NN}{\mathbb N}
+\newcommand{\cost}{\operatorname{cost}}
+\setlength{\emergencystretch}{2em}
+\newcommand{\Z}{Z_2}
+\newcommand{\rk}{\rho}
+\newcommand{\Seg}{\mathcal B}
+\newcommand{\Cmax}{C}
+\newcommand{\proofsize}{\ell}
+\newcommand{\BB}{\mathrm{BB}}
+\newcommand{\up}[2]{\href{https://github.com/apgoucher/z2_eq_bm4/blob/9bd7bb00bf9f6f191be45704c38b9f019278765c/Z2BM4/#1.lean}{\texttt{#2}}}
+\begin{document}
+\begin{center}
+{\small META-LOGICAL GROWTH \quad / \quad PAPER XI \quad / \quad WORKING DRAFT}\\[8pt]
+{\Large\bfseries Proof budgets for Bashicu seed segments}\\[4pt]
+{\large A depth bound for a compiler from second-order arithmetic}
+\end{center}
+\begin{abstract}
+We change the resource accounting of a Lean compiler from Hilbert
+proofs in full second-order arithmetic to order embeddings below
+Bashicu matrix seeds. With the same input leaves, the new bound
+is never larger than the additive bound. It depends on the longest
+path and the largest local charge. An explicit family separates
+these two compiler estimates exponentially. We also bound the charge
+of universally closed comprehension axioms. For a specified normalized
+proof format, a presentation covering the segment at height $h$
+requires length $\Omega(h)$, including for DAG proofs. A uniform
+comparison with a computed height connects this result to the recursive
+description hierarchy of Paper X. We distinguish the checked compiler
+bounds from the mathematical arguments about formula lengths and proof
+search.
+\end{abstract}
+
+\section{The budget question}
+
+Let $S_h$ be the standard BM4 seed consisting of a column of $h$
+zeroes and a column of $h$ ones. Write $\Seg_h$ for the ordered set
+of generated matrices strictly below $S_h$ in the descent order.
+We say an order \emph{covers height $h$} if there is an order
+embedding of $\Seg_h$ into it. This is an external condition.
+The numerical evaluation of a matrix in Papers IX--X and an
+embedding of its initial segment are different objects.
+
+We use the public Lean development \cite{upstream} at commit
+\texttt{9bd7bb00bf9f}. Its \up{Comparison}{Presentation} consists
+of an arithmetic comparison formula $\varphi(y,x)$, evidence that
+the relation is recursive, transitive and comparable on the standard
+naturals, and a two-sorted Hilbert derivation of its minimum principle.
+Write $\mathrm{Min}(\varphi)$ for the particular sentence used there.
+It says that every nonempty set of naturals has a minimal member.
+A presentation is well-founded by soundness in the full model.
+The proof-theoretic ordinal in that development takes the supremum
+over these presentations. The theorem \up{Equality}{z2\_eq\_bm4}
+is upstream work. We use its two directions separately.
+
+For any fixed $h$ the upstream construction supplies a presentation
+covering $h$. Conversely its compiler embeds a presentation below
+a seed depending on the derivation and comparison. The present
+question is how the height depends on the proof. Counting the lines
+of a Lean development that establishes existence for all $h$ does
+not measure the length of an object-language derivation at one $h$.
+
+\section{A smaller sufficient height}
+
+Write $\rk$ for \up{Source/IntrinsicQuantified}{rank}, the resource
+rank of a formula. It ignores the sizes of arithmetic terms. For
+example atoms have rank zero, a universal quantifier adds two,
+and $\rk(A\to B)=\max(\rk(A),\rk(B)+1)+1$. Other connectives
+use the finite templates of the same module. This is separate from
+the quantifier rank of Paper VIII.
+
+Fix a Hilbert tree with a compatible producer at each leaf. A
+producer with bound $b$ can emit code at any allowed row limit
+$V\ge b$ and initial grade $d\ge b$. The grade controls allocations
+within a command. It is not elapsed running time. Let $A(D)$ be the
+additive accounting of
+\up{Source/IntrinsicSevenCompiler}{IntrinsicSevenCompiler} for these
+leaves, and $C(D)$ the new accounting. At a leaf of budget $b$
+both return $b$. Substitution and free strengthening preserve
+both. For modus ponens with proofs $X$ of $P$ and $Y$ of $P\to Q$,
+put $a=\rk(P)$ and $f=\rk(P\to Q)$. The rules are
+\begin{align*}
+ A(\mathrm{mp}(X,Y))&=A(X)+A(Y)+a+f+4,\\
+ C(\mathrm{mp}(X,Y))&=\max\{C(X)+2,C(Y)+1,a+1,f+1\}.
+\end{align*}
+For generalization of a proof $X$ with premise of rank $r$ use
+\[
+ A(\forall X)=A(X)+r+5,\qquad
+ C(\forall X)=\max\{C(X)+1,r+3\}.
+\]
+
+\begin{theorem}[Recompilation]\label{cap}
+The new bounds suffice for the original instruction bodies with
+their grades instantiated at the new bounds. Let $D_*$ be the
+maximum number of modus ponens and generalization nodes along
+a path. Let $M$ be the maximum of leaf budgets and the local charges
+$a+1,f+1,r+3$ at the corresponding rules. Then
+\[
+                  C(D)\le\min\{A(D),M+2D_*\}.
+\]
+\end{theorem}
+\begin{proof}
+In the allocation rule a body of grade $e$ is saved and a continuation
+of grade $d$ is entered. The rule has grade $d+1$ with premise
+$e\le d$. In modus ponens, save the consumer of the function
+at grade $C(X)+1$. Its body saves a consumer of the argument at
+grade zero and runs $X$ at grade $C(X)$. The outer continuation
+runs $Y$ at the remaining grade. Thus the initial grade must cover
+$C(X)+2$ and $C(Y)+1$. The two continuation slots require row
+bounds $f+1$ and $a+1$. These are simultaneous inequalities.
+The larger bound suffices for each, even when the proof trees of
+$X$ and $Y$ share lines. Generalization needs one new allocation,
+with the stored producer at its previous grade and a return slot
+covered by $r+3$. The unchanged typing and source conditions are
+checked when Lean elaborates the modified emitters. Induction on
+the tree proves both numerical inequalities.
+\end{proof}
+
+The bound can also be computed on a proof DAG by dynamic programming,
+provided a shared line has the same context, formula and leaf data
+at each use. Its unfolding has the same maximum and path length.
+No assertion about the total space occupied by an execution follows
+from this observation.
+
+\begin{theorem}[A separation of estimates]\label{padding}
+Fix a closed Hilbert proof $D_0$ of $P$ with its leaves. Define
+$D_{i+1}$ by deriving $P\to P$ from $D_i$ and the weakening axiom
+$P\to(P\to P)$, then applying this implication to $D_i$.
+There is a constant $c$ such that for every $i$,
+\[
+              A(D_i)+1\ge 2^i,\qquad C(D_i)\le c+4i .
+\]
+\end{theorem}
+\begin{proof}
+Both premises use the same copy of $D_i$ in the DAG. On unfolding,
+the additive rule counts it twice and has positive overhead.
+The new proof adds two charged nodes to any longest path and
+introduces only fixed ranks and one fixed logical template.
+\end{proof}
+The conclusion stays $P$. The original proof $D_0$ is still
+available. This example separates two estimates assigned to the
+same derivation family, without giving a lower bound on the
+shortest proof of $P$.
+
+\section{From a proof to an order embedding}
+
+Retain the challenger and source ranking of
+\up{Source/IntrinsicZ2Ranking}{IntrinsicZ2Ranking}. With
+$r=\rk(\varphi)$ the arithmetic comparison producer uses $3r+2$.
+Linking adds a further $r+64$, and the ranking theorem takes a
+seed three rows higher. Thus the total is
+\[
+                C(D)+(3r+2)+r+64+3=C(D)+4r+69 .
+\]
+
+\begin{theorem}[Height charge]\label{height}
+For an arithmetic comparison with comparable interpretation,
+a proof of $\mathrm{Min}(\varphi)$ with the supplied leaf producers
+gives an embedding into $\Seg_{C(D)+4r+69}$. If its order covers
+height $h$, then
+\[
+                  \boxed{h\le C(D)+4r+69\le M+2D_*+4r+69.}
+\]
+\end{theorem}
+\begin{proof}
+Apply the upstream linking construction to the recompiled producer
+for the literal sentence. The external name, correctness of the
+arithmetic comparison and the closed-code ranking hypotheses
+are unchanged. The upstream theorem
+\up{Source/IntrinsicSourceRanking}{embedClosed} gives the embedding
+with the calculated height. This is the argument formalized by
+\texttt{budget\_embedding}.
+
+For the lower bound compose with the given cover. An increasing
+map of $\Seg_h$ into $\Seg_k$ cannot have $k<h$. Otherwise $S_k$
+itself lies in $\Seg_h$ by strict increase of the seeds. Its image
+is strictly smaller, and repeated application gives a descent.
+The formal proof uses well-founded induction to exclude the first
+decrease. Apply Theorem~\ref{cap}.
+\end{proof}
+
+\section{Normalization and local charges}
+
+Call a tree \emph{safe} when it satisfies the upstream predicate
+\up{Source/SetTransportTranslation}{Safe} with
+\up{Source/PeirceSetEquality}{allowedTheory}. In particular it
+does not use the extensionality sentence as a theory leaf, and
+excludes logical axioms requiring the designated set transport.
+This restriction is on Hilbert proofs. The upstream normalization
+\texttt{prepareRestricted} supplies such a proof of the same
+minimum sentence for every presentation. Its construction uses
+choice, and we make no size estimate for this transformation.
+
+A difficulty in measuring the original compiler is that mere choice
+of a producer from a nonempty set need not select a small one.
+We instead prove existence under an explicit cap. Price a theory
+leaf of sentence $s$ at $3\rk(s)+20$. Price a logical leaf by
+the numerical bound of its fixed logical template. Apply the rules
+of Section~2 to these prices. Denote their maximum together with
+the local rule charges by $M_D$.
+
+\begin{lemma}[Comprehension]\label{comp}
+A comprehension sentence $s$ with all parameters universally closed
+admits a producer of bound at most $\rk(s)+20$ in every free context
+of the full model.
+\end{lemma}
+\begin{proof}
+For body $\psi$, the upstream unclosed source and its provenance
+proof require row bound $\rk(\psi)+20$ and grade 20. Use
+$\rk(\psi)+20$ for both. The unclosed comprehension formula has
+rank at least $\rk(\psi)$ by the type of that source. Now suppose
+a producer has bound $p\le r+20$ at a formula of rank $r$.
+Closing one parameter gives bound
+$\max(p+1,r+3)\le(r+2)+20$, and the rank becomes $r+2$.
+Iterate over the free context. The closed formula reads identically
+in an arbitrary free context, so the same bound works there.
+\end{proof}
+
+\begin{theorem}[Normalized proof budget]\label{safe}
+Every safe derivation $D$ of a minimum sentence for a presentation
+covering $h$ satisfies
+\[
+                      h\le M_D+2D_*+4\rk(\varphi)+69.
+\]
+Every presentation has such a safe derivation. For each $h$ at
+least one such presentation covers $h$.
+\end{theorem}
+\begin{proof}
+The seven elementary arithmetic theory axioms have bound
+$3\rk(s)+2$. The induction source has bound 20. Use
+Lemma~\ref{comp} for comprehension. The excluded theory axiom
+cannot occur. Logical producers come with their specified price.
+Induct on the tree, choosing leaves with each cap preserved by
+the maximum rules. Apply Theorem~\ref{height}. For existence use
+upstream normalization and \up{Equality}{fixedHeightCovers}.
+\end{proof}
+
+\paragraph{From local charges to written proofs.}
+Fix a finite-alphabet spelling of the two-sorted Hilbert system.
+Each line records its formula tree, free context and rule. Axioms
+give their schema and explicit instantiating formulas and terms.
+Use ordinary variable indices and explicit pointers to earlier
+lines in a DAG. The conclusion includes the comparison or lists
+it separately. Do not permit arbitrary formula abbreviations.
+Proof checking with these annotations and the safety check are
+effective syntactic tests. Let $\ell(D)$ count all printed symbols.
+
+\begin{corollary}\label{size}
+For this format there is a constant $c$ independent of the
+comparison, height and proof such that
+\[
+                  h\le c(\ell(D)+1).
+\]
+The estimate applies to tree proofs and DAGs.
+\end{corollary}
+\begin{proof}
+Formula rank is at most a constant times formula size by induction
+on the fixed constructors. A path has at most as many charged
+nodes as written lines. It remains to control the logical templates.
+For quantifier and equality schemata
+\up{Source/IntrinsicLogical}{IntrinsicLogical} uses one or
+$r+s+16$, where $r,s$ are instantiating ranks, allowing zero.
+The propositional cases use a fixed finite list of command templates
+in \up{Source/IntrinsicPropositional}{IntrinsicPropositional}.
+Each starts from the continuation of the type of the axiom.
+A saved slot enters either its continuation argument or its procedure
+argument and a continuation for the result. Reading the fixed
+template therefore selects subtypes of the root type with at most
+a fixed number of additional continuation constructors.
+In \up{Source/IntrinsicQuantifiedProof}{checkRows}, a continuation
+adds one to the nominal row, a procedure uses $\max(r,s+1)+1$,
+and checking a branch takes a maximum. The initial type has
+nominal row bounded by the rank of the instantiated axiom plus one,
+by the clauses for \texttt{value}. Even allowing two additional
+row units per command in the fixed template gives a linear bound.
+The other term in the maximum is the constant command grade.
+Thus $M_D=O(\ell(D)+1)$. Apply Theorem~\ref{safe}.
+\end{proof}
+
+The passage to written length is a source-level argument. The Lean
+theorem retains the actual numeric charge of each logical template.
+In particular the corollary gives no lower bound of this form for
+the length of a proof \emph{before} the safety transformation.
+
+\section{Short comparisons with large proof budgets}
+
+We give the details needed for a uniform use of the converse
+construction. The fact that each height has some presentation
+would not by itself bound the length of its defining formula.
+
+\begin{lemma}[Uniform parameter]\label{uniform}
+There is a fixed arithmetic formula $R(u,y,x)$ such that, for
+every standard $h$, its specialization at the numeral for $h$
+presents a recursive order covering height $h$ and its minimum
+sentence holds in every Henkin model of $\Z$.
+\end{lemma}
+\begin{proof}
+We specialize the formulas of
+\up{Converse/CertifiedPresentationRaw}{the raw comparison module}
+and \up{Converse/CertifiedPresentationResult}{its correctness proof}
+with explicit choices of the four graph formulas. In the former
+module the table fields are activity, width, step and ancestry.
+The last three are fixed primitive recursive functions, with no
+dependence on $h$. Activity tests canonical coding and whether
+the decoded height is at most $h$. Use the graph for the one
+primitive recursive function on pairs $(u,n)$ returning that
+Boolean. Supply the pair by the fixed arithmetic pairing formula
+and existential quantification. This gives a fixed template for
+the fourth graph too. The table field \texttt{Primitive.Graph}
+requires only number quantifiers and correct graph semantics in
+the standard model. The four templates have these properties
+for each standard specialization.
+
+In the remaining formula, replace the height numeral in the
+position test and the certificate checker by the same free
+parameter, with capture-free substitution. All other syntax
+is fixed, including the guarded path comparison and padding.
+For each $h$ this is an instance of the raw construction with
+the tables just specified. The proof of the standard comparison
+uses the table graph properties through the candidate, step and
+path lemmas. It gives the same padded order, recursive with the
+same embedding of $\Seg_h$. The proof for arbitrary models uses
+the candidate's forward condition and the certificate checker
+at the internal numeral for $h$. Specifically, the model-dependent
+initial representation comes from \texttt{CertificateRank.initial}
+at the externally fixed $h$, and the transfer uses
+\texttt{CertificateTraceSound.transfer}. Neither step infers
+correctness of a chosen primitive recursive graph on nonstandard
+arguments from its standard semantics. These arguments apply
+with the replacement tables. This produces a uniform formula
+template, without asserting a uniform internal well-ordering proof.
+\end{proof}
+
+\begin{theorem}[Encoding an evaluated height]\label{alias}
+Fix any partial computable numerical evaluator $E$ on finite
+binary words. There is an effective map $e\mapsto\varphi_e$
+to arithmetic comparisons of length $O(|e|+1)$ and bounded
+formula rank. When $E(e)=h$ is defined, the comparison presents
+an order covering $h$, has a safe Hilbert proof of its minimum
+principle and every such proof has length at least $h/c-1$.
+\end{theorem}
+\begin{proof}
+Encode $e$ by the positive integer with binary spelling $1e$.
+Use the term obtained by starting at one and repeatedly multiplying
+by the constant two and adding the next bit. Each step inserts
+the previous term once. Terms have no effect on $\rk$.
+
+Fix an arithmetic test for a finite halting computation of $E$
+with output encoded in the certificate. Use an explicit finite
+trace coding with bounded local checks, including the input
+and output fields. For example a code may contain the two
+parameters of a G\"odel beta sequence, its length, a bound on all
+configuration codes and an output field. Unpair fields with
+bounded searches, check configurations step by step, and use
+bounded division with remainder. The machine can be fixed as
+a register machine. All searches verifying a given certificate
+can be bounded by arithmetic terms in the code and input.
+Require the output field to be bounded by the code. Define
+$H(e,u)$ by selecting the \emph{least} accepted certificate
+and reading its unique output $u$.
+
+For a halting standard input, a least standard certificate exists.
+It passes the finite checks in every model since arithmetic on
+standard numerals is correct and every initial segment bounded
+by a standard numeral has exactly its standard members.
+No smaller code passes, and no larger, possibly nonstandard,
+code can be selected. The output field is standard too. Thus
+$H(e,u)$ defines precisely the internal numeral for $h$ in every
+such model. This argument uses only one fixed halting computation.
+Take
+\[
+             \varphi_e(y,x)=\exists u\,(H(e,u)\land R(u,y,x)).
+\]
+Lemma~\ref{uniform} applies model by model. The minimum sentence
+therefore has a Hilbert proof by the two-sorted completeness
+theorem used in \cite{upstream}. Normalize it and apply
+Corollary~\ref{size}. For divergent inputs we require no
+presentation or proof.
+\end{proof}
+
+\begin{corollary}[Application to Paper X]
+For a fixed depth $d$, including unbounded finite nesting, let
+$P_d(n)$ be the maximum, over legal words of length at most $n$,
+of the shortest safe proof lengths for the corresponding comparisons
+of Theorem~\ref{alias}. For one fixed evaluator for all the words,
+\[
+                      P_d(n)\ge G_d(n)/c-1 .
+\]
+For $d\ge1$ and $n\ge6$ the right side is
+$F_{G_{d-1}(n-3)}(9)/c-1$, interpreting $\infty-1=\infty$.
+\end{corollary}
+\begin{proof}
+Use a fixed binary encoding of the finite alphabet of Paper X
+and its terminating evaluator on legal inputs. Apply the theorem
+to the winner at the specified depth and length. In particular the
+proof bound concerns the presentation selected by the output,
+not a proof that the word evaluates to that number.
+\end{proof}
+
+\section{Two ways to fix the input budget}
+
+Let $U$ be an optimal plain binary machine for numerical output
+and $\BB(n)$ its largest halting output on programs of length at
+most $n$, with empty maximum zero. For each comparison of length
+at most $n$ admitting a presentation, consider its shortest safe
+proof length and the largest height it covers. Write $P(n)$ and
+$H(n)$ for the respective maxima, adjoining zero. The height
+maximum exists by Theorem~\ref{safe}. The two maximizing formulas
+need not be the same.
+
+\begin{theorem}[Formula budgets]\label{bb}
+With the spelling of Corollary~\ref{size}, both $P$ and $H$ are
+equivalent to $\BB$ under affine changes of input. The result
+already holds for a sufficiently large fixed upper bound on
+$\rk(\varphi)$.
+\end{theorem}
+\begin{proof}
+Apply Theorem~\ref{alias} to the evaluator returning $(U(e)+1)^2$
+when $U(e)$ halts. At a winning input $e$ of length at most $n$
+the height covered is at least $(\BB(n)+1)^2$. The shortest safe
+proof length is at least $(\BB(n)+1)^2/c-1$, eventually greater
+than $\BB(n)$. The rank is bounded independently of $n$.
+
+Conversely a fixed program with a literal copy of the formula
+enumerates all annotated safe proofs in length order until it finds
+the requested conclusion. This succeeds on every eligible formula,
+regardless of whether eligibility itself is decidable. Outputting
+the length bounds $P$ by $\BB(an+b)$ for constants $a,b$. A program
+outputting instead $c'(\ell+1)$ with a sufficiently large fixed
+integer $c'$ bounds $H$ by the same argument. The formula fits
+in $O(n+1)$ bits by choice of syntax.
+\end{proof}
+
+If one instead fixes a \emph{proof} budget $L$, the maximum height
+covered by any comparison with a safe proof within $L$ is at most
+$c(L+1)$. It is unbounded as $L$ grows by fixed-height coverage.
+For the family of Lemma~\ref{uniform} one can obtain a total
+computable upper bound on the required proof length at $h$ by
+enumerating proofs of that particular comparison. An analogous
+search works after evaluating a legal word from Paper X.
+This does not yield a useful asymptotic upper bound matching the
+linear lower bound in $h$. The formula-budget theorem should
+not be read as a result about the speed of that specific search
+on canonical height numerals.
+
+\clearpage
+\section{Reproduction and limitations}
+
+The companion script \texttt{bridge.mjs} checks the upstream revision
+and generates an auxiliary Lean file in the external checkout's
+\texttt{.lake} directory. It imports the original equality module,
+reuses the two instruction bodies under new names with the revised
+bounds and supplies a context lemma from the pinned source.
+No upstream tracked file is changed. The local template
+\texttt{PaperXI.lean.in} contains the additional proofs.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.44\linewidth}>{\raggedright\arraybackslash}p{.49\linewidth}@{}}
+\toprule
+Checked declaration & What the declaration establishes\\
+\midrule
+\texttt{exact\_accounting}, \texttt{Plan.bounds} &
+Actual old and new producer bounds on the same leaves, and their inequalities\\
+\texttt{exponential\_gap}, \texttt{pad\_safe} &
+Repeated Hilbert derivations and their two charges\\
+\texttt{segment\_le}, \texttt{budget\_embedding}, \texttt{height\_charge} &
+Embeddings and the seed-height constraint\\
+\texttt{Small.close}, \texttt{Small.comp}, \texttt{realize} &
+Bounded producers including comprehension and existence of suitable leaf data\\
+\texttt{safe\_height}, \texttt{every\_presentation}, \texttt{cofinal\_cost} &
+Price bound for all safe proofs, and normalization and coverage consequences\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+We built the upstream theorem and checked this extension using the
+upstream Lean 4.33.0-rc1 and pinned mathlib. The reported main
+declarations use only propositional extensionality, classical choice
+and quotient soundness. The generated code checks a modified compiler,
+not a claim about executing the original compiler at a smaller
+parameter. The conversion to written lengths, specialization of
+uniform tables, halting-certificate argument and Busy Beaver
+comparisons are on paper. We have no bound on blow-up in the
+unrestricted-to-safe proof transformation or on the length of a
+particular derivation chosen by completeness.
+This AI-assisted working draft has not been independently reviewed.
+
+\begin{thebibliography}{9}
+\bibitem{upstream} apgoucher and contributors,
+\href{https://github.com/apgoucher/z2_eq_bm4/tree/9bd7bb00bf9f6f191be45704c38b9f019278765c}
+{The proof-theoretic ordinal of second-order arithmetic and the
+Bashicu matrix system}, Lean source at the indicated revision.
+See also the \href{https://mathoverflow.net/questions/518288/}{MathOverflow discussion}.
+\bibitem{Hunter} R.~Hunter,
+\href{https://arxiv.org/abs/2307.04606v3}{Well-Orderedness of the
+Bashicu Matrix System}, 2024.
+\bibitem{series} \href{https://github.com/scottpendragon5-star/Meta-Logical-Growth}
+{Meta-Logical Growth}, Papers I, III, IX and X, machine descriptions,
+proof lengths, literal BM4 and computed heights.
+\end{thebibliography}
+\end{document}

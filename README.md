@@ -1,6 +1,6 @@
 # Meta-Logical Growth Theory
 
-This repository contains a series of nine working papers on *growth envelopes* and
+This repository contains a series of eleven working papers on *growth envelopes* and
 *optimal translation costs* of description systems for natural numbers, together with a
 Lean 4 formalization of parts of the series.
 
@@ -12,7 +12,9 @@ systems with oracles (Paper I), set-theoretic definitions (Paper II), proofs in 
 (Paper III), operations on oracles (Paper IV), and the Fish 4 function and finite
 Lévy ranks (Paper V), infinite-time programs, iterated queries and Loader's
 proof search (Paper VI), the semantics of Fish 7 (Paper VII), BIG FOOT
-and rank-bounded naming (Paper VIII), and Bashicu matrices (Paper IX).
+and rank-bounded naming (Paper VIII), Bashicu matrices (Paper IX),
+recursive compression (Paper X) and proof budgets for seed segments
+in second-order arithmetic (Paper XI).
 
 ## Status
 
@@ -35,6 +37,8 @@ checked in the original and which only through secondary literature.
 | [`paper7/paper7.pdf`](paper7/paper7.pdf) | Paper VII: *A Semantics for Fish 7* | 7 |
 | [`paper8/paper8.pdf`](paper8/paper8.pdf) | Paper VIII: *BIG FOOT and Rank-Bounded Naming* | 7 |
 | [`paper9/paper9.pdf`](paper9/paper9.pdf) | Paper IX: *Description Efficiency of Bashicu Matrices* | 7 |
+| [`paper10/paper10.pdf`](paper10/paper10.pdf) | Paper X: *Recursive compression of numerical descriptions* | 6 |
+| [`paper11/paper11.pdf`](paper11/paper11.pdf) | Paper XI: *Proof budgets for Bashicu seed segments* | 7 |
 
 **Paper I** studies five machine systems relative to an oracle $X$: halting programs relative
 to $X$ and $X'$, max and min approximations, and co-singleton enumerations. It determines all
@@ -148,7 +152,23 @@ It gives exact worst-case costs for replacing a repeated-row abbreviation
 by any literal description of the same value. A [generator](paper9/winner.mjs)
 prints a maximizing word without evaluating the number it names.
 
-Paper I is the base of the series. Papers II–IX use its definitions.
+**Paper X** ([source](paper10/paper10.tex), [verification](paper10/README.md))
+lets an expression supply the height of a BM4 seed. It determines the maximum
+output and the exact cost of translating between nesting depths, including
+the union over all finite depths. The first missing value stays the same
+at every depth even as the maxima separate under affine rescaling.
+The general proof gives sufficient conditions on a numerical language and
+its operations. A separate theorem treats trees with several arguments.
+
+**Paper XI** ([source](paper11/paper11.tex), [verification](paper11/README.md))
+uses a modified compiler from second-order arithmetic to bound the height
+of the BM4 seed segment covered by a provably well-founded order. The bound
+depends on the largest local charge, the proof depth and the comparison
+rank. The paper relates outputs of Paper X to lower bounds on normalized
+proof lengths. With a budget on the comparison formula alone, the worst
+minimum length of a safe proof grows like Busy Beaver under affine rescaling.
+
+Paper I introduces the definitions of growth envelopes and translation costs used throughout the series.
 
 ### Building the papers
 
@@ -233,6 +253,7 @@ lean +leanprover/lean4:v4.35.0 paper5/PaperV.lean
 lean +leanprover/lean4:v4.35.0 paper5/Extensions.lean
 lean +leanprover/lean4:v4.35.0 paper6/PaperVI.lean
 lean +leanprover/lean4:v4.35.0 paper9/PaperIX.lean
+lean +leanprover/lean4:v4.35.0 paper10/PaperX.lean
 ```
 
 | File | Contents |
@@ -244,9 +265,15 @@ lean +leanprover/lean4:v4.35.0 paper9/PaperIX.lean
 | `paper5/Extensions.lean` | Agreement of well-founded tables, block sizes, depth preservation, threshold transfer and elementary properties of the outcome rules. |
 | `paper6/PaperVI.lean` | Abstract cost inequalities, the iterated logarithm of the accumulator, a finite recurrence and the initial height given the length and record bounds. |
 | `paper9/PaperIX.lean` | Counter amplification and binary budget optimization under the passage, monotonicity and candidate hypotheses of Paper IX. |
+| `paper10/PaperX.lean` | Abstract single-parameter recurrence, exact translation costs, stabilization and conditional separation. |
 
 Paper VIII uses the mathlib environment in `lean/`. See the
 [Paper VIII instructions](paper8/README.md) for the proof and syntax checks.
+
+Paper XI uses a separate pinned checkout of
+[z2_eq_bm4](https://github.com/apgoucher/z2_eq_bm4/tree/9bd7bb00bf9f6f191be45704c38b9f019278765c)
+with Lean 4.33.0-rc1. The [verification instructions](paper11/README.md)
+cover the compiler, comprehension, embedding and normalized height bounds.
 
 ### Scope of the formalization
 
@@ -338,6 +365,8 @@ The following arguments are on paper only:
 - The truth-class and reflection arguments, numeral templates, translation from the duel syntax, expression tree and cofinal-sequence example in Paper VII.
 - The class semantics, interpretation of the generated formulas and fixed-input inequalities in Paper VIII.
 - The BM4 interpretation of the passage hypotheses, decimal optimization, literal recoding and machine comparisons in Paper IX.
+- The BM4 specialization, parity calculation and several-argument tree theorem in Paper X.
+- The estimates in written symbols, uniform comparison construction and formula-budget results in Paper XI.
 
 The Lean definitions (for example the Hilbert calculus and its length measure in
 `PAEmbed.lean`) have been checked against the papers' conventions only by the authors.
@@ -353,5 +382,6 @@ The Lean definitions (for example the Hilbert calculus and its length measure in
 ## Notes
 
 The disclosure sections of the papers mention unpublished AI-assisted research notes and
-internal reviews. They are not part of this repository. Every file that the papers cite by
-name (the Lean files above) is included.
+internal reviews. They are not part of this repository. The Paper XI Lean
+module is generated from the included template and the external sources
+identified in its verification instructions.
